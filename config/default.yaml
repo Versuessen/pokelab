@@ -1,0 +1,48 @@
+# PokeLab defaults. The UI writes your live settings to config/current.yaml,
+# which layers on top of this file. Edit either; current.yaml wins.
+
+run_name: baseline
+battle_format: gen9ou
+seed: 20260817
+
+server:
+  host: localhost
+  port: 8000
+  ps_root: external/pokemon-showdown
+  auto_start: true
+
+teams:
+  mine: ""
+  meta_dir: teams/meta/gen9ou
+  holdout: []
+
+engines:
+  my_seat: foulplay        # foulplay | scripted
+  opp_seat: foulplay
+  scripted:
+    kind: heuristic        # random | maxbp | heuristic
+  foulplay:
+    root: external/foul-play
+    python: ""             # set in Settings; needs its own venv
+    search_time_ms: 250
+    search_parallelism: 2
+
+batch:
+  battles_per_matchup: 200
+  workers: 4
+  shard_size: 25
+  timeout_per_battle_s: 300
+
+storage:
+  battlelogs: data/battlelogs
+
+optimize:
+  space_file: config/space.yaml
+  sweeps: 3
+  rungs: [60, 180, 500]
+  target_wr: 0.55
+
+ui:
+  theme: dark
+  sound_on_finish: true
+  show_tips: true

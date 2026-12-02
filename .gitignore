@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+external/
+data/*
+!data/.gitkeep
+reports/*
+!reports/.gitkeep
+config/current.yaml
+.pytest_cache/

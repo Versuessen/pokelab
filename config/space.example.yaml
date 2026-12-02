@@ -1,0 +1,47 @@
+# Optimizer search space.
+#
+# Copy to config/space.yaml and edit for YOUR team. One top-level key per
+# Pokemon, named exactly as it appears in your team export.
+#
+# Why a shortlist and not the full space: EVs alone are ~10^8 combinations per
+# Pokemon; with natures, items, movesets and tera the six-Pokemon space is
+# roughly 10^90. You curate the candidates worth testing; the optimizer decides
+# between them with statistics. Keep 3-5 options per attribute — every extra
+# option costs real battles.
+#
+# Use "Estimate cost" in the Optimize tab before starting.
+
+Great Tusk:
+  ability: Protosynthesis
+  spreads:
+    - {name: max_atk_spe, nature: Jolly,  evs: "252 Atk / 4 Def / 252 Spe"}
+    - {name: bulky_spe,   nature: Jolly,  evs: "252 HP / 4 Atk / 252 Spe"}
+    - {name: phys_def,    nature: Impish, evs: "252 HP / 4 Atk / 252 Def"}
+  items: [Booster Energy, Heavy-Duty Boots, Leftovers, Rocky Helmet]
+  tera: [Ground, Steel, Water, Fire]
+  move_variants:
+    - [Headlong Rush, Close Combat, Ice Spinner, Rapid Spin]
+    - [Headlong Rush, Close Combat, Knock Off, Rapid Spin]
+    - [Headlong Rush, Close Combat, Stealth Rock, Rapid Spin]
+
+Gholdengo:
+  ability: Good as Gold
+  spreads:
+    - {name: max_spa,   nature: Timid,  evs: "252 SpA / 4 SpD / 252 Spe"}
+    - {name: bulky,     nature: Bold,   evs: "252 HP / 4 SpA / 252 Def"}
+    - {name: spdef,     nature: Calm,   evs: "252 HP / 4 SpA / 252 SpD"}
+  items: [Air Balloon, Heavy-Duty Boots, Leftovers, Choice Specs]
+  tera: [Flying, Fairy, Steel, Water]
+  move_variants:
+    - [Make It Rain, Shadow Ball, Nasty Plot, Recover]
+    - [Make It Rain, Shadow Ball, Thunder Wave, Recover]
+    - [Make It Rain, Shadow Ball, Focus Blast, Recover]
+
+# ... add one block per Pokemon on your team.
+#
+# Notes:
+# - `ability` is fixed per Pokemon (not searched) — set it to the legal one.
+# - `name` values for spreads are labels only; they must be unique per Pokemon.
+# - Every generated candidate is validated against the real Showdown rules
+#   before it plays, so an illegal combination fails loudly rather than
+#   silently skewing your results.

@@ -1,0 +1,65 @@
+PRAGMA journal_mode=WAL;
+PRAGMA synchronous=NORMAL;
+
+CREATE TABLE IF NOT EXISTS runs (
+  run_id        TEXT PRIMARY KEY,
+  run_name      TEXT, started_at TEXT, finished_at TEXT,
+  battle_format TEXT, my_engine TEXT, opp_engine TEXT,
+  my_team_id    TEXT, my_team_name TEXT,
+  config_hash   TEXT, config_json TEXT, git_sha TEXT, notes TEXT,
+  status        TEXT DEFAULT 'running'
+);
+
+CREATE TABLE IF NOT EXISTS matchups (
+  run_id TEXT, matchup_id TEXT, opp_team_id TEXT, opp_team_name TEXT,
+  target_battles INTEGER, is_holdout INTEGER DEFAULT 0,
+  PRIMARY KEY (run_id, matchup_id)
+);
+
+CREATE TABLE IF NOT EXISTS battles (
+  battle_id  TEXT PRIMARY KEY,
+  run_id     TEXT, matchup_id TEXT,
+  won        INTEGER, turns INTEGER,
+  my_remaining INTEGER, opp_remaining INTEGER,
+  my_lead    TEXT, opp_lead TEXT,
+  end_reason TEXT, seed TEXT,
+  duration_s REAL, replay_path TEXT, log_path TEXT,
+  my_username TEXT, created_at TEXT,
+  ingested   INTEGER DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS mon_battle (
+  battle_id TEXT, side TEXT, species TEXT, slot INTEGER,
+  brought INTEGER, turns_active INTEGER, switch_ins INTEGER,
+  dmg_dealt_pct REAL, dmg_taken_pct REAL,
+  kos INTEGER, fainted INTEGER, faint_turn INTEGER,
+  fainted_to_species TEXT, fainted_to_move TEXT,
+  hp_left_pct REAL, status_turns INTEGER, terastallized INTEGER,
+  PRIMARY KEY (battle_id, side, species)
+);
+
+CREATE TABLE IF NOT EXISTS work (
+  run_id TEXT, matchup_id TEXT, shard INTEGER,
+  target INTEGER, completed INTEGER DEFAULT 0,
+  status TEXT DEFAULT 'pending',
+  attempts INTEGER DEFAULT 0, last_error TEXT,
+  PRIMARY KEY (run_id, matchup_id, shard)
+);
+
+CREATE TABLE IF NOT EXISTS opt_history (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  run_id TEXT, sweep INTEGER, mon TEXT, change TEXT,
+  new_wr REAL, new_n INTEGER, inc_wr REAL, inc_n INTEGER,
+  accepted INTEGER, created_at TEXT
+);
+
+CREATE INDEX IF NOT EXISTS ix_battles_run ON battles(run_id, matchup_id);
+CREATE INDEX IF NOT EXISTS ix_mon_battle ON mon_battle(battle_id, side);
+CREATE INDEX IF NOT EXISTS ix_battles_ingested ON battles(ingested);
+
+CREATE TABLE IF NOT EXISTS seat_map (
+  username TEXT PRIMARY KEY,
+  run_id TEXT, matchup_id TEXT, shard INTEGER,
+  is_me INTEGER, created_at TEXT
+);
+CREATE INDEX IF NOT EXISTS ix_seatmap_run ON seat_map(run_id);

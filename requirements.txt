@@ -1,0 +1,4 @@
+# PokeLab core dependencies
+poke-env>=0.15,<0.16
+PyYAML>=6.0
+websockets>=12
