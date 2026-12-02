@@ -74,3 +74,31 @@ Within each archetype with ≥ 2 teams, a quarter (at least one) goes to hold-ou
 ## D16. Sample teams: pkmn teams API first, fill default stats before validating (Phase 1)
 
 `data.pkmn.cc/teams/<format>.json` replaces forum scraping as the primary source. The scraper and the v13 seed list remain as fallbacks. The API's JSON omits default stats (`"ivs": {"atk": 0}` means the other five are 31), and Showdown's validator read the missing IVs as imperfect. That rejected 13 of 21 gen9ou sample teams ("must have at least three perfect IVs"). `teams_tool.js` now fills default IVs/EVs before validating, packing or exporting: 21/21 valid. The API also returns 403 to Python's default User-Agent, so PokeLab sends its own.
+
+## D17. Acceptance = paired SPRT on fresh battles, with bounds that guarantee α (Phase 2)
+
+A change is accepted only by a Wald SPRT on *paired* battles: candidate and incumbent each play the same opponent, with the opponent drawn by field weight. Only discordant pairs count. Under "no difference", a discordant pair favours the candidate with probability exactly ½, whatever the opponent mix, so the null is exact. The defaults are δ0 = 0, δ1 = +5 win-rate points, α = 5 %, β = 20 %, truncated at 1,500 pairs; truncation means "not shown better", so the incumbent stays. Wald's classical thresholds only bound the false-positive rate by α/(1−β) = 6.25 %, and simulation with δ1 = 10 points produced 6.3 %. PokeLab therefore uses the conservative thresholds ln(1/α) and ln β, which guarantee FPR ≤ α. Measured over 40 heterogeneous weighted opponents (`pokelab sprt-sim`, 1,000 runs each):
+
+| δ1 | false-positive rate | power at δ1 | pairs under H0 | pairs under H1 |
+|---:|---:|---:|---:|---:|
+| 3 pts | 0.8 % | 23 % | 1,065 | 1,345 |
+| 5 pts | 2.9 % | 75 % | 573 | 809 |
+| 8 pts | 5.0 % | 86 % | 252 | 347 |
+
+The test suite asserts FPR ≤ α on 3,000 simulated runs each for δ1 = 5 and 8 points. **Practical consequence:** proving a single 5-point improvement costs about 1,600 battles. At the scripted tier that is minutes; at Metamon's measured 125 battles/h on the 2-core dev box it is hours. Phase 3's multi-fidelity design exists for exactly this reason. The challenge only uses battles played *after* the candidate was selected, so the screening data that picked it (winner's curse) cannot leak into the test, and the incumbent is re-measured in every challenge.
+
+## D18. Screening = top-two Thompson sampling on the chosen objective (Phase 2)
+
+Each candidate × opponent gets a Beta(1+wins, 1+losses) posterior. A posterior draw of a candidate's objective is the field-weighted mean, mean − λ·(mean − CVaR_α) (default λ = 0.5, α = 10 %, per the master prompt), or the worst case. Top-two Thompson allocates battles between the current leader and a resampled challenger. A slot's screening ends when one neighbour is P ≥ 0.8 best or the slot's battle budget runs out. If P(best neighbour beats incumbent) falls below 0.15, the slot is skipped without a challenge. With a CVaR objective, an SPRT pass must also show P(candidate's objective > incumbent's) ≥ 0.5 on the fresh challenge battles. The SPRT itself tests the mean.
+
+## D19. Sessions are state machines whose state is SQLite rows (Phase 2)
+
+A session (`optimize`, `confirm`, `ablate`) stores its mode state as JSON plus the pickled-to-JSON `random.Random` state. Planned jobs are written in the same transaction as the state that planned them. Counts and posteriors are always recomputed from `battles` rows tagged with `job_id`, never cached. Decisions happen only between jobs, so a resumed session makes the same decisions an uninterrupted one would. `tests/test_phase2.py` runs one 40-battle session and one 20 + 20 split session with the same seed and deterministic fake outcomes, and asserts identical decisions and job plans. On resume, jobs left "running" by a killed process get their finished battles recovered from Showdown's logs via `seat_map` (`recover_orphans`). `scripts/killtest.py` SIGKILLs a real training run's whole process group and audits the result: 258 battles, 258 server-logged, 0 lost, 0 duplicated, 0 jobs over target (repeated twice). A session also stores its field id, usage month, Showdown commit and full config. On resume, `drift()` reports a newer field or a changed Showdown, and `--remeasure` starts a new epoch whose posteriors ignore older battles.
+
+## D20. Confirmation and ablation are sessions too (Phase 2)
+
+`confirm <optimize-session>` plays the champion and the original on the **hold-out** split, paired by opponent (default 20 battles each per hold-out team). It reports the field-weighted delta with a 95 % CI from those fresh battles only. That number, not the optimizer's own search estimate, is the one to believe. `ablate` replaces each slot in turn with one fixed filler and measures paired value per slot. The default filler is the median-usage top-60 species not on the team with its most common set ("replacement level"); `--filler dead` uses Magikarp (Splash), which is closer to a 5-vs-6. Per-slot values are causal for that filler, unlike the associational per-mon telemetry.
+
+## D21. One sqlite connection per thread (Phase 2)
+
+A connection shared by the session's main thread and its job threads raised "database is locked" mid-transaction. The runner's progress reads were also unlocked on a shared connection, and that is the likely cause of the intermittent `int() ... NoneType` shard failure seen in Phase 1. Job threads now open their own connection, and shared-connection reads happen under the runner's lock.

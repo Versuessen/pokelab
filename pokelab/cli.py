@@ -17,7 +17,8 @@ from . import db, meta, report, teams as teamlib
 
 COMMANDS = ["run", "analyze", "report", "teams", "metateams", "smoke", "calibrate",
             "leaderboard", "serve", "datasheet", "probe-caps", "probe-metamon",
-            "formats", "caps", "build-field", "field", "candidates"]
+            "formats", "caps", "build-field", "field", "candidates",
+            "train", "resume", "sessions", "status", "confirm", "ablate", "sprt-sim"]
 
 
 def _server(cfg, need: bool = True):
@@ -49,6 +50,15 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--cutoff", type=int, default=None, help="usage rating cutoff (default 1500)")
     ap.add_argument("--id", default="latest", help="field id (field)")
     ap.add_argument("--species", default=None, help="species (candidates)")
+    ap.add_argument("--mode", default="optimize", help="train mode: optimize (build/novel: Phase 3)")
+    ap.add_argument("--budget", default=None, help="time budget, e.g. 2h, 90m (train/resume)")
+    ap.add_argument("--battles", type=int, default=None, help="battle budget (train/resume)")
+    ap.add_argument("--name", default="", help="session name")
+    ap.add_argument("--team", default=None, help="team file (default teams.mine)")
+    ap.add_argument("--filler", default="replacement", choices=["replacement", "dead"])
+    ap.add_argument("--remeasure", action="store_true",
+                    help="on resume: start a new epoch and re-measure the incumbent")
+    ap.add_argument("session", nargs="?", default=None, help="session id (resume/status/confirm)")
     return ap
 
 
@@ -202,6 +212,50 @@ def main(argv: list[str]) -> int:
             print(f"  {k:<10} " + ", ".join(f"{n} {p*100:.0f}%" for n, p in c[k]))
         return 0
 
+    if cmd in ("train", "resume", "confirm", "ablate"):
+        return _session_cmd(cfg, args)
+
+    if cmd == "sessions":
+        con = db.connect(cfg.path_of("storage.db"))
+        rows = con.execute("SELECT session_id, mode, status, format, used_s, budget_s, "
+                           "(SELECT COUNT(*) FROM battles b WHERE b.run_id=s.session_id) n "
+                           "FROM sessions s ORDER BY created_at DESC LIMIT 30").fetchall()
+        for r in rows:
+            print(f"{r['session_id']:<40} {r['mode']:<9} {r['status']:<8} {r['format']:<16} "
+                  f"{(r['used_s'] or 0)/60:6.1f} min  {r['n']:>6} battles")
+        if not rows:
+            print("no sessions yet: pokelab train --mode optimize --budget 1h")
+        return 0
+
+    if cmd == "status":
+        from .session import status_text
+        if not args.session:
+            print("usage: pokelab status <session-id>")
+            return 2
+        print(status_text(cfg, args.session))
+        return 0
+
+    if cmd == "sprt-sim":
+        import random as _r
+        from .seqstats import SPRT, simulate_sprt
+        from .session import DEFAULTS
+        c = {**DEFAULTS["sprt"], **((cfg.get("optimize") or {}).get("session", {}) or {}).get("sprt", {})}
+        rng = _r.Random(1)
+        w = [rng.random() for _ in range(40)]
+        base = [min(0.95, max(0.05, rng.gauss(0.5, 0.15))) for _ in w]
+        print(f"paired SPRT, alpha={c['alpha']} beta={c['beta']} max_pairs={c['max_pairs']}, "
+              "40 heterogeneous opponents (simulated)")
+        print(f"{'delta1':>7} {'FPR':>6} {'power':>6} {'pairs|H0':>9} {'pairs|H1':>9}")
+        for d1 in (0.03, 0.05, 0.08, 0.10):
+            t = SPRT(delta1=d1, alpha=c["alpha"], beta=c["beta"], max_pairs=c["max_pairs"])
+            a = simulate_sprt(t, base, base, w, sims=args.n or 600, seed=1)
+            b = simulate_sprt(t, [min(.99, x + d1) for x in base], base, w,
+                              sims=args.n or 600, seed=2)
+            print(f"{d1:>7.2f} {a['accept_rate']:>6.3f} {b['accept_rate']:>6.3f} "
+                  f"{a['asn_pairs']:>9.0f} {b['asn_pairs']:>9.0f}")
+        print("one pair = 2 battles. FPR = chance a no-better change is accepted.")
+        return 0
+
     if cmd == "probe-metamon":
         from .metamon_probe import probe_metamon
         return probe_metamon(cfg, as_json=args.json)
@@ -262,3 +316,68 @@ def main(argv: list[str]) -> int:
         return 0
 
     return 1
+
+
+def _session_cmd(cfg, args) -> int:
+    import signal
+    from . import session as sm
+    srv = _server(cfg)
+    sess = None
+    try:
+        if args.command == "train":
+            if args.mode != "optimize":
+                print(f"mode {args.mode!r} arrives in Phase 3 (generators); "
+                      "Phase 2 ships --mode optimize")
+                return 2
+            team_p = Path(args.team) if args.team else cfg.path_of("teams.mine")
+            team = teamlib.load_team(team_p, "mine")
+            ok, msg = teamlib.validate(team, cfg["battle_format"], cfg.path_of("server.ps_root"))
+            if not ok:
+                print(f"your team is not legal for {cfg['battle_format']}: {msg[:300]}")
+                return 1
+            sess = sm.Session.create(cfg, "optimize", name=args.name,
+                                     budget_s=sm.parse_budget(args.budget),
+                                     budget_battles=args.battles, team_export=team.export)
+            res_kw = {}
+        elif args.command == "resume":
+            if not args.session:
+                print("usage: pokelab resume <session-id> [--budget 1h]")
+                return 2
+            sess = sm.Session.open(cfg, args.session)
+            for d in sess.drift():
+                print(f"[drift] {d}")
+                if not args.remeasure:
+                    print("        (continuing with the session's own field; pass "
+                          "--remeasure to re-measure the incumbent first)")
+            if args.remeasure:
+                sess.remeasure()
+            res_kw = {"extra_budget_s": sm.parse_budget(args.budget),
+                      "extra_battles": args.battles}
+        elif args.command == "confirm":
+            if not args.session:
+                print("usage: pokelab confirm <optimize-session-id> [--n per-opponent]")
+                return 2
+            sess = sm.start_confirmation(cfg, args.session,
+                                         params={"confirm_per_opp": args.n} if args.n else None)
+            res_kw = {}
+        else:  # ablate
+            team_p = Path(args.team) if args.team else cfg.path_of("teams.mine")
+            sess = sm.start_ablation(cfg, teamlib.load_team(team_p).export, kind=args.filler,
+                                     params={"ablate_per_opp": args.n} if args.n else None,
+                                     budget_s=sm.parse_budget(args.budget))
+            res_kw = {}
+        signal.signal(signal.SIGINT, lambda *_: (print("\nstopping after current jobs "
+                                                       "(Ctrl-C again to kill)"),
+                                                 sess.stop(),
+                                                 signal.signal(signal.SIGINT,
+                                                               signal.default_int_handler)))
+        res = sess.run(**res_kw)
+        print(sm.status_text(cfg, sess.id))
+        if res["status"] == "paused":
+            print(f"\nresume with:  python pokelab.py resume {sess.id} --budget 1h")
+        elif sess.row["mode"] == "optimize":
+            print(f"\nconfirm on the hold-out set:  python pokelab.py confirm {sess.id}")
+        return 0
+    finally:
+        if srv:
+            srv.stop()

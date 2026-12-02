@@ -101,5 +101,11 @@ python pokelab.py probe-caps --engine foulplay
 python pokelab.py probe-metamon
 python pokelab.py build-field    # weighted opponent field: sample teams + cohesive synthetic, hold-out split
 python pokelab.py candidates --species "Great Tusk"
+python pokelab.py train --mode optimize --budget 2h   # resumable; Ctrl-C pauses
+python pokelab.py resume <session> --budget 1h
+python pokelab.py status <session>
+python pokelab.py confirm <session>                   # champion vs original on the hold-out set
+python pokelab.py ablate --n 10                       # causal value of each slot
+python pokelab.py sprt-sim                            # what your acceptance test costs
 python pokelab.py --doctor
 ```

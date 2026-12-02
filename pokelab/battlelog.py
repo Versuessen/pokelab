@@ -111,13 +111,21 @@ class ServerLogWatcher:
     they appeared in.
     """
 
-    def __init__(self, ps_root: Path, battle_format: str, since: float | None = None):
-        self.root = Path(ps_root) / "logs"
+    def __init__(self, ps_root: Path, battle_format: str, since: float | None = None,
+                 logs_root: Path | None = None):
+        self.root = Path(logs_root) if logs_root else Path(ps_root) / "logs"
         self.format = battle_format
         self.since = (since if since is not None else time.time()) - 5.0
         self._seen: set[Path] = set()
         self._by_player: dict[str, list[ServerBattle]] = {}
         self._lock = threading.Lock()
+
+    @classmethod
+    def for_cfg(cls, cfg, battle_format: str | None = None, since: float | None = None):
+        """`server.logs_root` overrides <ps_root>/logs (tests, unusual installs)."""
+        lr = cfg.get("server.logs_root") or ""
+        return cls(cfg.path_of("server.ps_root"), battle_format or cfg["battle_format"],
+                   since=since, logs_root=cfg.path_of("server.logs_root") if lr else None)
 
     def _candidates(self) -> list[Path]:
         if not self.root.exists():

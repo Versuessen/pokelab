@@ -222,7 +222,7 @@ def _team_slots(team: tuple) -> dict[str, int]:
 def record_server_battle(con: sqlite3.Connection, b, *, run_id: str, matchup_id: str,
                          my_username: str, my_engine: str = "", opp_engine: str = "",
                          my_team_id: str = "", opp_team_id: str = "",
-                         shard: int | None = None) -> bool:
+                         shard: int | None = None, job_id: str | None = None) -> bool:
     """Insert ONE battle (from a Showdown server log) plus its per-mon rows.
 
     Returns False if the battle was already recorded (idempotent: resuming or
@@ -245,13 +245,13 @@ def record_server_battle(con: sqlite3.Connection, b, *, run_id: str, matchup_id:
         "INSERT OR IGNORE INTO battles (battle_id, run_id, matchup_id, won, turns, "
         "my_remaining, opp_remaining, my_lead, opp_lead, end_reason, seed, log_path, "
         "my_username, created_at, ingested, room_id, format, p1, p2, my_side, end_type, "
-        "source, my_engine, opp_engine, my_team_id, opp_team_id, shard) "
-        "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,1,?,?,?,?,?,?, 'server_log', ?,?,?,?,?)",
+        "source, my_engine, opp_engine, my_team_id, opp_team_id, shard, job_id) "
+        "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,1,?,?,?,?,?,?, 'server_log', ?,?,?,?,?,?)",
         (b.battle_id, run_id, matchup_id, won, b.turns or st.turns, my_left, opp_left,
          st.leads.get(my_side), st.leads.get(opp_side),
          "tie" if won is None else ("win" if won else "loss"), b.seed, str(b.path),
          my_username, datetime_now(), b.room_id, b.format, b.p1, b.p2, my_side,
-         b.end_type, my_engine, opp_engine, my_team_id, opp_team_id, shard))
+         b.end_type, my_engine, opp_engine, my_team_id, opp_team_id, shard, job_id))
     if cur.rowcount == 0:
         return False
 

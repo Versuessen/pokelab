@@ -34,6 +34,9 @@ ADDED_COLUMNS = [
     ("matchups", "archetype", "TEXT"),
     ("matchups", "source", "TEXT"),
     ("runs", "field_id", "TEXT"),
+    ("battles", "job_id", "TEXT"),
+    ("seat_map", "job_id", "TEXT"),
+    ("seat_map", "peer", "TEXT"),
 ]
 
 _lock = threading.Lock()
@@ -58,6 +61,8 @@ def migrate(con: sqlite3.Connection) -> None:
             con.execute(f"ALTER TABLE {table} ADD COLUMN {col} {typ}")
     # Indexes on added columns must come after the columns exist.
     con.execute("CREATE INDEX IF NOT EXISTS ix_battles_room ON battles(room_id)")
+    con.execute("CREATE INDEX IF NOT EXISTS ix_battles_job ON battles(job_id)")
+    con.execute("CREATE INDEX IF NOT EXISTS ix_seatmap_job ON seat_map(job_id)")
 
 
 def run_summary(con: sqlite3.Connection, run_id: str) -> dict:

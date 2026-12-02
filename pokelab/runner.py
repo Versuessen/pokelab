@@ -44,7 +44,8 @@ class BatchRunner:
     """Drives the matchup matrix. Thread-based so the UI stays responsive."""
 
     def __init__(self, cfg, log=print, on_progress=None, kind: str = "batch",
-                 skip_preflight: bool = False, mine=None, metas=None):
+                 skip_preflight: bool = False, mine=None, metas=None,
+                 jobs_only: bool = False):
         self.cfg = cfg
         self.log = log
         self.on_progress = on_progress or (lambda *_: None)
@@ -61,6 +62,15 @@ class BatchRunner:
         self._sampler_stop = threading.Event()
         self.used_fallback = False
 
+        self.watcher = None
+        if jobs_only:
+            # Used by sessions (session.py): no matchup matrix, the caller
+            # hands over (my team, opponent team, k) jobs via play_job().
+            self.mine, self.metas, self.field, self.weights = None, [], None, {}
+            self.holdout = set()
+            self.my_engine = cfg.get("engines.my_seat")
+            self.opp_engine = cfg.get("engines.opp_seat")
+            return
         if not skip_preflight:
             from .preflight import check_run, report
             problems = check_run(cfg, log=log)
@@ -160,8 +170,7 @@ class BatchRunner:
         for line in self._mechanic_warnings():
             self.log(f"[warn] {line}")
 
-        self.watcher = ServerLogWatcher(self.cfg.path_of("server.ps_root"),
-                                        self.cfg["battle_format"])
+        self.ensure_watcher()
         self.started = time.time()
         completed = 0
         mem_thread = threading.Thread(target=self._sample_memory, daemon=True)
@@ -192,6 +201,20 @@ class BatchRunner:
         self.log(f"run {status}: {s['n']} battles, win rate {s['wr']*100:.1f}%")
         return {"done": completed, "status": status, "seconds": time.time() - self.started, **s}
 
+    def ensure_watcher(self, since: float | None = None) -> ServerLogWatcher:
+        if self.watcher is None:
+            self.watcher = ServerLogWatcher.for_cfg(self.cfg, since=since)
+        return self.watcher
+
+    def play_job(self, mine, opp_team, k: int, run_id: str, matchup: str,
+                 job_id: str, shard: int = 0) -> tuple[int, BaseException | None]:
+        """Play k battles of `mine` vs `opp_team`; record them under run_id/job_id."""
+        self.ensure_watcher()
+        if not self.started:
+            self.started = time.time()
+        return self._play_pair(matchup, shard, k, mine=mine, opp_team=opp_team,
+                               run_id=run_id, job_id=job_id)
+
     def _mechanic_warnings(self) -> list[str]:
         try:
             from .capabilities import run_warnings
@@ -201,12 +224,12 @@ class BatchRunner:
             return [f"could not check engine capabilities: {exc}"]
 
     def _emit_progress(self) -> None:
-        done, total = db.progress(self.con, self.run_id)
+        with self.db_lock:          # shared connection: never use it unlocked from threads
+            done, total = db.progress(self.con, self.run_id)
+            s = db.run_summary(self.con, self.run_id)
         elapsed = max(time.time() - self.started, 1e-6)
-        played = done
-        rate = played / elapsed if played else 0.0
+        rate = done / elapsed if done else 0.0
         eta = (total - done) / rate if rate > 0 else 0.0
-        s = db.run_summary(self.con, self.run_id)
         self.on_progress({"done": done, "total": total, "rate_per_s": rate,
                           "eta_s": eta, "wr": s["wr"], "n": s["n"],
                           "rss_total_mb": self.mem_total_peak})
@@ -253,9 +276,13 @@ class BatchRunner:
             raise exc
         return got
 
-    def _play_pair(self, matchup: str, shard: int, k: int) -> tuple[int, BaseException | None]:
+    def _play_pair(self, matchup: str, shard: int, k: int, mine=None, opp_team=None,
+                   run_id: str | None = None, job_id: str | None = None
+                   ) -> tuple[int, BaseException | None]:
         cfg = self.cfg
-        opp_team = next(t for t in self.metas if t.path.stem == matchup)
+        mine = mine or self.mine
+        run_id = run_id or self.run_id
+        opp_team = opp_team or next(t for t in self.metas if t.path.stem == matchup)
         uid = uuid.uuid4().hex[:8]
         # Showdown names: <=18 chars. Unique per shard attempt, so a pair can
         # only ever match its own battles in the server logs.
@@ -266,14 +293,15 @@ class BatchRunner:
             for uname, is_me, eng in ((my_name, 1, self.my_engine), (opp_name, 0, self.opp_engine)):
                 self.con.execute(
                     "INSERT OR REPLACE INTO seat_map (username,run_id,matchup_id,shard,"
-                    "is_me,created_at,engine) VALUES (?,?,?,?,?,?,?)",
-                    (uname, self.run_id, matchup, shard, is_me, _now(), eng))
+                    "is_me,created_at,engine,job_id,peer) VALUES (?,?,?,?,?,?,?,?,?)",
+                    (uname, run_id, matchup, shard, is_me, _now(), eng, job_id,
+                     opp_name if is_me else my_name))
 
         opp = make_seat(self.opp_engine, cfg,
                         SeatSpec(opp_name, opp_team.export, fmt, k, "acceptor", my_name),
                         log_dir, self.log)
         me = make_seat(self.my_engine, cfg,
-                       SeatSpec(my_name, self.mine.export, fmt, k, "challenger", opp_name),
+                       SeatSpec(my_name, mine.export, fmt, k, "challenger", opp_name),
                        log_dir, self.log)
         seats = [("opp", opp), ("my", me)]
         error: BaseException | None = None
@@ -300,7 +328,8 @@ class BatchRunner:
                 except Exception:
                     pass
                 self._untrack(s)
-        return self._record(matchup, shard, my_name, opp_name, me, opp_team), error
+        return self._record(matchup, shard, my_name, opp_name, me, opp_team,
+                            mine=mine, run_id=run_id, job_id=job_id), error
 
     def _track(self, item) -> None:
         with self._seat_lock:
@@ -342,7 +371,8 @@ class BatchRunner:
                                    f"({seen}/{k} done)")
             time.sleep(0.5)
 
-    def _record(self, matchup, shard, my_name, opp_name, me, opp_team) -> int:
+    def _record(self, matchup, shard, my_name, opp_name, me, opp_team, mine=None,
+                run_id: str | None = None, job_id: str | None = None) -> int:
         """Persist the pair's battles. Server logs first; engine stdout only as fallback."""
         # The server writes a log just after |win|. The engine's own count (when
         # it has one) tells us how many logs to wait for, briefly.
@@ -356,15 +386,17 @@ class BatchRunner:
             time.sleep(0.5)
 
         from .telemetry import record_server_battle
+        mine = mine or self.mine
+        run_id = run_id or self.run_id
         n = 0
         with self.db_lock:
             if battles:
                 for b in battles:
                     n += record_server_battle(
-                        self.con, b, run_id=self.run_id, matchup_id=matchup,
+                        self.con, b, run_id=run_id, matchup_id=matchup,
                         my_username=my_name, my_engine=self.my_engine,
-                        opp_engine=self.opp_engine, my_team_id=self.mine.team_id,
-                        opp_team_id=opp_team.team_id, shard=shard)
+                        opp_engine=self.opp_engine, my_team_id=mine.team_id,
+                        opp_team_id=opp_team.team_id, shard=shard, job_id=job_id)
                 return n
             results = me.own_results()
             if results:
@@ -378,12 +410,12 @@ class BatchRunner:
                     cur = self.con.execute(
                         "INSERT OR IGNORE INTO battles (battle_id,run_id,matchup_id,won,"
                         "end_reason,my_username,created_at,ingested,source,my_engine,"
-                        "opp_engine,my_team_id,opp_team_id,shard,format) "
-                        "VALUES (?,?,?,?,?,?,?,1,'worker_log',?,?,?,?,?,?)",
-                        (f"{my_name}:{i}", self.run_id, matchup, int(won),
+                        "opp_engine,my_team_id,opp_team_id,shard,format,job_id) "
+                        "VALUES (?,?,?,?,?,?,?,1,'worker_log',?,?,?,?,?,?,?)",
+                        (f"{my_name}:{i}", run_id, matchup, int(won),
                          "win" if won else "loss", my_name, _now(), self.my_engine,
-                         self.opp_engine, self.mine.team_id, opp_team.team_id, shard,
-                         self.cfg["battle_format"]))
+                         self.opp_engine, mine.team_id, opp_team.team_id, shard,
+                         self.cfg["battle_format"], job_id))
                     n += cur.rowcount
         return n
 

@@ -729,13 +729,13 @@ class App(tk.Tk):
         info.pack(fill="x", pady=10)
         ttk.Label(info, style="Panel.TLabel", justify="left", wraplength=1020,
                   foreground=p["mut"], text=(
-                      "Coordinate descent over a curated candidate set, with successive-halving "
-                      "races. The raw space (EVs × natures × items × moves × tera) is about 10^90 "
-                      "for six Pokemon — unsearchable. You define a shortlist per Pokemon in "
-                      "config/space.yaml; the optimizer walks one attribute at a time and only "
-                      "accepts a change when its confidence interval clears the incumbent's.\n\n"
-                      "Overfitting warning: you are optimizing against THIS bot on THIS gauntlet. "
-                      "Keep hold-out teams, and re-confirm winners against a second engine."
+                      "Resumable session (v2). For each Pokemon in turn, single-change neighbours "
+                      "(your config/space.yaml shortlist, else common items/Tera/spreads/moves "
+                      "from usage stats) are screened with Thompson sampling against the "
+                      "weighted field; the most promising one must then beat your current team "
+                      "in a paired SPRT on fresh battles (false-positive rate <= 5%).\n\n"
+                      "Stop any time: Stop pauses, and the same session resumes later. Confirm "
+                      "winners on the hold-out set (python pokelab.py confirm <session>)."
                   )).pack(anchor="w")
 
         row = ttk.Frame(f)
@@ -744,9 +744,9 @@ class App(tk.Tk):
         self.sweeps = tk.IntVar(value=int(self.cfg.get("optimize.sweeps", 3)))
         ttk.Spinbox(row, from_=1, to=20, textvariable=self.sweeps, width=6).pack(
             side="left", padx=8)
-        ttk.Label(row, text="Rungs (battles per stage)").pack(side="left", padx=(14, 0))
+        ttk.Label(row, text="Time budget (e.g. 1h, 90m)").pack(side="left", padx=(14, 0))
         self.rungs = ttk.Entry(row, width=18)
-        self.rungs.insert(0, ",".join(str(x) for x in self.cfg.get("optimize.rungs")))
+        self.rungs.insert(0, "1h")
         self.rungs.pack(side="left", padx=8)
         self.btn_opt = ttk.Button(row, text="▶  Start optimizing", style="Accent.TButton",
                                   command=self.start_optimize)
@@ -787,92 +787,50 @@ class App(tk.Tk):
                  "(racing usually cuts this 5–20×)")
 
     def start_optimize(self) -> None:
-        from ..optimize import (candidate_from_export, coordinate_descent,
-                                load_space, to_export)
-        sp_path = self.root_dir / "config" / "space.yaml"
-        if not sp_path.exists():
-            messagebox.showinfo("No space file",
-                                "Create config/space.yaml first (copy space.example.yaml).")
-            return
+        """v2: a resumable optimize session (session.py), not v13's racer."""
         self._persist_run_cfg()
+        if not self.cfg.get("teams.field"):
+            self.cfg.set("teams.field", "latest")
 
         def work():
-            import copy as _copy
-
-            space = load_space(sp_path)
+            import json as _json
+            from .. import session as sm
             mine = teamlib.load_team(self.cfg.path_of("teams.mine"), "mine")
-            start = candidate_from_export(mine.export, space)
-            rungs = tuple(int(x) for x in self.rungs.get().split(",") if x.strip())
-            rng = random.Random(int(self.cfg.get("seed", 7)))
-            base_dir = self.root_dir / "data" / "candidates"
-            base_dir.mkdir(parents=True, exist_ok=True)
+            self.cfg.set("optimize.session", {**(self.cfg.get("optimize.session") or {}),
+                                              "sweeps": int(self.sweeps.get())})
+            sess = sm.Session.create(self.cfg, "optimize", budget_s=sm.parse_budget(
+                self.rungs.get().strip() or "1h"), team_export=mine.export, log=self.log)
+            self.runner = sess          # Stop button calls .stop()
+            seen = {"id": 0}
+            stop_poll = threading.Event()
 
-            fmt = self.cfg["battle_format"]
-            metad = self.root_dir / "teams" / "meta" / fmt
-            n_meta = max(len(list(metad.glob("*.txt"))), 1)
+            def poll():
+                con = db.connect(self.cfg.path_of("storage.db"))
+                while not stop_poll.is_set():
+                    rows = con.execute(
+                        "SELECT id, kind, payload_json FROM session_events WHERE session_id=? "
+                        "AND id>? AND kind IN ('accept','reject','pruned') ORDER BY id",
+                        (sess.id, seen["id"])).fetchall()
+                    for r in rows:
+                        seen["id"] = r["id"]
+                        pl = _json.loads(r["payload_json"])
+                        rec = (pl.get("slot", 0), pl.get("change") or pl.get("best"),
+                               f"{pl.get('cand_only_wins', '')}", f"{pl.get('inc_only_wins', '')}",
+                               r["kind"])
 
-            # Make Stop work during optimization too.
-            class _Flag:
-                def __init__(self):
-                    self.ev = threading.Event()
-                def stop(self):
-                    self.ev.set()
-                @property
-                def stop_flag(self):
-                    return self.ev
-            self.runner = _Flag()
-            seen: dict[str, tuple[int, int]] = {}
-
-            def evaluate(cand, n):
-                """Play `n` more battles for this candidate; return the DELTA.
-
-                Racing calls this repeatedly with increasing budgets, so it must
-                report only the new battles, not the running total.
-                """
-                from ..runner import BatchRunner
-                from ..telemetry import ingest_pending
-
-                path = base_dir / f"cand_{cand.key}.txt"
-                path.write_text(to_export(cand, space))
-
-                sub = cfgmod.Config(_copy.deepcopy(self.cfg.raw))
-                sub.set("teams.mine", str(path))
-                sub.set("run_id_override", f"opt-{cand.key}")
-                prev_w, prev_n = seen.get(cand.key, (0, 0))
-                target = max(1, (prev_n + n) // n_meta)
-                sub.set("batch.battles_per_matchup", target)
-
-                r = BatchRunner(sub, log=lambda m: None)
-                r.stop_flag = self.runner.stop_flag
-                r.run()
-                con = db.connect(sub.path_of("storage.db"))
-                ingest_pending(sub, con, log=lambda m: None)
-                s = db.run_summary(con, sub.run_id)
-                tot_w, tot_n = int(s["wins"]), int(s["n"])
-                seen[cand.key] = (tot_w, tot_n)
-                return max(tot_w - prev_w, 0), max(tot_n - prev_n, 0)
-
-            def on_step(rec):
-                def paint():
-                    self.tree_opt.insert("", "end", values=(
-                        rec["sweep"] + 1, rec["mon"], rec["change"],
-                        f"{rec['new_wr']*100:.1f}% n={rec['new_n']}",
-                        f"{rec['inc_wr']*100:.1f}% n={rec['inc_n']}",
-                        "ACCEPTED" if rec["accepted"] else "rejected"),
-                        tags=("acc" if rec["accepted"] else "rej",))
-                    self.tree_opt.see(self.tree_opt.get_children()[-1])
-                self.ui(paint)
-
-            best, hist = coordinate_descent(
-                start, space, evaluate, rng, sweeps=int(self.sweeps.get()),
-                rungs=rungs, log=self.log, on_step=on_step,
-                should_stop=lambda: self.runner.stop_flag.is_set())
-            out = self.root_dir / "teams" / "mine" / self.fmt_var.get() / "optimized.txt"
-            out.parent.mkdir(parents=True, exist_ok=True)
-            out.write_text(to_export(best, space))
-            self.log(f"optimized team written to {out}")
-            self.log("Re-run it as a normal batch against the hold-out set before trusting it.")
-            self.runner = None
+                        def paint(rec=rec):
+                            self.tree_opt.insert("", "end", values=(
+                                "", f"slot {rec[0]+1}", rec[1], rec[2], rec[3], rec[4].upper()),
+                                tags=("acc" if rec[4] == "accept" else "rej",))
+                        self.ui(paint)
+                    stop_poll.wait(3)
+            threading.Thread(target=poll, daemon=True).start()
+            try:
+                sess.run()
+                self.log(sm.status_text(self.cfg, sess.id))
+            finally:
+                stop_poll.set()
+                self.runner = None
         self.bg(work, name="optimize")
 
     # ---------------- Results tab ----------------

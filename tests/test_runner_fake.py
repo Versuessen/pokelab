@@ -55,7 +55,8 @@ class FakeSeat(engines.Seat):
 
     def _play(self):
         tmpl = json.loads(Path(self.cfg.raw["_fixture_log"]).read_text())
-        day = (Path(self.cfg.get("server.ps_root")) / "logs" / time.strftime("%Y-%m")
+        logs = self.cfg.get("server.logs_root") or str(Path(self.cfg.get("server.ps_root")) / "logs")
+        day = (Path(logs) / time.strftime("%Y-%m")
                / self.spec.battle_format / time.strftime("%Y-%m-%d"))
         day.mkdir(parents=True, exist_ok=True)
         crash = CRASH_AFTER.pop(self.cfg.raw.get("_crash_key", ""), None)

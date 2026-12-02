@@ -101,3 +101,33 @@ CREATE TABLE IF NOT EXISTS field_teams (
   archetype TEXT, weight REAL, holdout INTEGER, path TEXT,
   PRIMARY KEY (field_id, idx)
 );
+
+-- v2 Phase 2: sessions ------------------------------------------------------
+CREATE TABLE IF NOT EXISTS sessions (
+  session_id TEXT PRIMARY KEY, mode TEXT, name TEXT, status TEXT,
+  created_at TEXT, updated_at TEXT,
+  format TEXT, field_id TEXT, usage_key TEXT, ps_commit TEXT, git_sha TEXT,
+  my_engine TEXT, opp_engine TEXT, engine_detail TEXT,
+  config_json TEXT, config_hash TEXT,
+  budget_s REAL, budget_battles INTEGER, used_s REAL DEFAULT 0, used_battles INTEGER DEFAULT 0,
+  rng_state TEXT, state_json TEXT, epoch INTEGER DEFAULT 0,
+  original_key TEXT, champion_key TEXT, parent_session TEXT
+);
+-- Every team version ever evaluated, with lineage (which change produced it).
+CREATE TABLE IF NOT EXISTS session_candidates (
+  session_id TEXT, key TEXT, export TEXT, parent_key TEXT, change TEXT,
+  slot INTEGER, created_at TEXT, status TEXT,
+  PRIMARY KEY (session_id, key)
+);
+-- Planned units of work. Persisted BEFORE they run, so a killed process
+-- resumes the same plan. Completed counts are derived from battles.job_id.
+CREATE TABLE IF NOT EXISTS session_jobs (
+  job_id TEXT PRIMARY KEY, session_id TEXT, step INTEGER, epoch INTEGER,
+  purpose TEXT, candidate_key TEXT, matchup_id TEXT, target INTEGER,
+  pair_group TEXT, status TEXT, created_at TEXT, error TEXT
+);
+CREATE INDEX IF NOT EXISTS ix_sjobs ON session_jobs(session_id, status);
+CREATE TABLE IF NOT EXISTS session_events (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, session_id TEXT, at TEXT, kind TEXT,
+  payload_json TEXT
+);

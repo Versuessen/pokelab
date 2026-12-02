@@ -1,5 +1,49 @@
 # Changelog
 
+## v2 Phase 2: sessions and statistics (2026-12-02)
+
+Design notes: `docs/DECISIONS.md` D17–D21.
+
+### Added
+- `pokelab train --mode optimize --budget 2h | --battles N`, `pokelab resume <id> [--budget 1h] [--remeasure]`, `pokelab sessions`, `pokelab status <id>`.
+  - Time or battle budgets, kill-safe checkpoints after every job, recovery of battles finished by killed jobs, and meta-drift warnings on resume.
+  - The status view shows best so far with CI, the original, the accepted changes with their SPRT evidence, battles by purpose, and how much more time would narrow the champion's CI to ±2 points (from calibration).
+- `seqstats.py`:
+  - paired, opponent-sampled **SPRT** with FPR ≤ α guaranteed;
+  - Beta posteriors and **top-two Thompson** allocation;
+  - objectives: mean, mean − λ·CVaR, worst;
+  - weighted estimates, paired deltas, and `simulate_sprt`.
+- `pokelab sprt-sim`: false-positive rate / power / expected pairs for your SPRT settings.
+- Optimize mode (v13's coordinate descent, re-founded):
+  - per slot, legal single-change neighbours from `space.yaml` or, new, from usage stats (items, Tera, spreads, single-move swaps);
+  - Thompson screening;
+  - an SPRT challenge on fresh battles;
+  - lineage of every team version in `session_candidates`.
+- `pokelab confirm <optimize-session> [--n 20]`: champion vs original on the hold-out split. The delta reported comes from this run only.
+- `pokelab ablate [--team F] [--filler replacement|dead] [--n 4]`: causal per-slot value.
+- `scripts/killtest.py`: Phase 2 acceptance (SIGKILL mid-run → resume → audit lost/duplicated battles).
+- 12 new tests, 58 in total:
+  - FPR ≤ α on simulated data;
+  - power;
+  - CVaR and objectives;
+  - Thompson allocation;
+  - RNG and budget persistence;
+  - a split session making the same decisions as a single one;
+  - orphan recovery.
+
+### Changed
+- The Tk Optimize tab now starts a resumable session with a time budget. v13's `optimize.coordinate_descent` and its non-overlapping-CI rule are kept in `optimize.py` for reference but unused, because they were biased and almost never accepted anything. v13's lead-order neighbours are not searched in v2 yet; team preview and leads are Phase 3/5 work.
+- `runner.BatchRunner` can run individual jobs (`jobs_only`, `play_job`), and `seat_map` records the job and the peer username, so interrupted jobs can be audited.
+- `server.logs_root` can point battle-log discovery elsewhere (tests).
+
+### Fixed
+- Shared sqlite connection used from several threads ("database is locked"; likely the cause of the intermittent `int() ... NoneType` shard failure).
+
+### Measured (dev sandbox, scripted vs scripted, 2 workers)
+- Optimize session: incumbent 70.2% [64.9–75.4] after 304 battles; ~100 battles/min.
+- Kill test: SIGKILL at 50 s with 2 jobs in flight; resume recovered 2 finished battles from server logs; audit: 258 recorded = 258 server-logged, 0 lost, 0 duplicated. Repeated: PASS.
+- Ablation (1 battle per opponent, 322 battles): runs end to end. CIs are ±20 points at that n, as expected, so use `--n 10`+ for real conclusions.
+
 ## v2 Phase 1: data and meta model (2026-12-02)
 
 Design notes: `docs/DECISIONS.md` D12–D16.
