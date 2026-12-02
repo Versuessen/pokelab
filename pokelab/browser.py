@@ -6,6 +6,7 @@ in and out of your gauntlet.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import urllib.request
@@ -22,6 +23,8 @@ UA = {"User-Agent": "Mozilla/5.0 (compatible; pokelab/1.0)"}
 CATALOG_SOURCES: list[dict] = [
     {"format": "gen9ou", "tier": "OU", "gen": 9, "singles": True,
      "url": "https://www.smogon.com/forums/threads/sv-ou-sample-teams-new-samples-added-post-scl-and-olt.3712513/"},
+    {"format": "gen9championsou", "tier": "Champions OU", "gen": 9, "singles": True,
+     "url": ""},
     {"format": "gen9ubers", "tier": "Ubers", "gen": 9, "singles": True,
      "url": "https://www.smogon.com/forums/forums/ubers.62/"},
     {"format": "gen9uu", "tier": "UU", "gen": 9, "singles": True,
@@ -157,13 +160,45 @@ def seed_teams() -> list[dict]:
         for pid, name, author, arch in SEED_CATALOG]
 
 
+def from_pkmn_api(src: dict, log=print) -> list[dict]:
+    """Validated sample teams from data.pkmn.cc (v2 primary source).
+
+    The API aggregates the sample-team threads linked from Showdown's
+    config/formats.ts and Smogon's RoA, re-validated daily. Entries carry the
+    team text, so installing needs no pokepaste fetch.
+    """
+    from . import usage as usage_mod
+    try:
+        teams, fetched = usage_mod.fetch_sample_teams(src["format"], log=log)
+    except Exception as exc:
+        log(f"[browser] pkmn API {src['format']}: {exc}")
+        return []
+    if not teams:
+        return []
+    out = []
+    for t in teams:
+        sets = t.get("data") or []
+        tid = hashlib.sha256(json.dumps(sets, sort_keys=True).encode()).hexdigest()[:16]
+        out.append(dict(BrowserTeam(
+            id=tid, name=t.get("name") or tid, author=t.get("author") or "",
+            paste_url="", battle_format=src["format"], tier=src["tier"], gen=src["gen"],
+            archetype=_classify(t.get("name") or ""), source="pkmn").dict(), sets=sets,
+            fetched_at=fetched))
+    log(f"[browser] {src['format']}: {len(out)} team(s) from the pkmn teams API")
+    return out
+
+
 def refresh(cfg, formats: list[str] | None = None, log=print) -> list[dict]:
-    """Rebuild the catalog. Falls back to the seed list when scraping fails."""
+    """Rebuild the catalog: pkmn teams API first, forum scraping and the
+    built-in seed list only as fallbacks (v13 scraped forum HTML only)."""
     wanted = [s for s in CATALOG_SOURCES
               if not formats or s["format"] in formats]
     out: list[dict] = []
     for src in wanted:
-        out += [t.dict() for t in scrape_thread(src, log=log)]
+        got = from_pkmn_api(src, log=log)
+        if not got and src.get("url"):
+            got = [t.dict() for t in scrape_thread(src, log=log)]
+        out += got
 
     if not out:
         log("[browser] scraping returned nothing (Smogon blocks bots); "
@@ -236,7 +271,12 @@ def install(cfg, team_id: str, log=print) -> Path:
     if not t:
         raise RuntimeError(f"unknown team id {team_id}")
 
-    raw = _fetch(t["paste_url"].rstrip("/") + "/raw")
+    if t.get("sets"):
+        from .sdtools import ShowdownTools
+        with ShowdownTools(cfg) as sd:
+            raw = sd.export(t["sets"])
+    else:
+        raw = _fetch(t["paste_url"].rstrip("/") + "/raw")
     if "@" not in raw and "Ability:" not in raw:
         raise RuntimeError("paste did not look like a Showdown export")
 
@@ -246,7 +286,7 @@ def install(cfg, team_id: str, log=print) -> Path:
     dest = d / f"{safe}.txt"
     # Slash options (e.g. "Stone Edge / Crunch") are not legal for validation.
     cleaned, notes = _resolve_slashes(raw)
-    header = (f"# pokelab-id: {t['id']}\n# source: {t['paste_url']}\n"
+    header = (f"# pokelab-id: {t['id']}\n# source: {t['paste_url'] or 'pkmn teams API'}\n"
               f"# name: {t['name']}\n")
     dest.write_text(header + cleaned, encoding="utf-8")
     if notes:

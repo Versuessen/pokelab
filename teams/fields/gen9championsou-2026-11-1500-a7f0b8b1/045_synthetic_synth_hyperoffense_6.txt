@@ -1,0 +1,53 @@
+Sinistcha @ Miracle Seed
+Ability: Heatproof
+EVs: 32 HP / 32 SpA / 2 SpD
+Modest Nature
+- Calm Mind
+- Matcha Gotcha
+- Shadow Ball
+- Strength Sap
+
+Garchomp @ Rocky Helmet
+Ability: Rough Skin
+EVs: 32 HP / 32 Def / 2 Spe
+Impish Nature
+- Poison Jab
+- Stone Edge
+- Swords Dance
+- Dragon Tail
+
+Annihilape @ Life Orb
+Ability: Defiant
+EVs: 32 HP / 31 SpD / 3 Spe
+Careful Nature
+- Bulk Up
+- Ice Punch
+- Drain Punch
+- Taunt
+
+Excadrill @ Air Balloon
+Ability: Mold Breaker
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Rapid Spin
+- Stealth Rock
+- Iron Head
+- Earthquake
+
+Kingambit @ Black Glasses
+Ability: Supreme Overlord
+EVs: 32 Atk / 2 SpD / 32 Spe
+Jolly Nature
+- Sucker Punch
+- Swords Dance
+- Iron Head
+- Kowtow Cleave
+
+Golisopod-Mega @ Golisopite
+Ability: Tough Claws
+EVs: 5 HP / 32 Atk / 1 Def / 28 Spe
+Adamant Nature
+- Leech Life
+- Swords Dance
+- Close Combat
+- Iron Head

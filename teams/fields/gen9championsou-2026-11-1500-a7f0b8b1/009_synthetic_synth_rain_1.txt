@@ -1,0 +1,53 @@
+Pelipper @ Sitrus Berry
+Ability: Drizzle
+EVs: 2 HP / 32 SpA / 32 Spe
+Modest Nature
+- Tailwind
+- Hurricane
+- Ice Beam
+- Weather Ball
+
+Golisopod-Mega @ Golisopite
+Ability: Tough Claws
+EVs: 5 HP / 32 Atk / 1 Def / 28 Spe
+Adamant Nature
+- Bulk Up
+- Swords Dance
+- Leech Life
+- Liquidation
+
+Rillaboom @ Miracle Seed
+Ability: Grassy Surge
+EVs: 32 Atk / 2 SpD / 32 Spe
+Adamant Nature
+- High Horsepower
+- U-turn
+- Knock Off
+- Wood Hammer
+
+Clefable @ Leftovers
+Ability: Magic Guard
+EVs: 32 HP / 32 SpA / 2 SpD
+Modest Nature
+- Thunder Wave
+- Encore
+- Flamethrower
+- Moonlight
+
+Skarmory @ Rocky Helmet
+Ability: Sturdy
+EVs: 32 HP / 32 Def / 2 SpD
+Impish Nature
+- Body Press
+- Roost
+- Spikes
+- Whirlwind
+
+Rotom-Wash @ Choice Scarf
+Ability: Levitate
+EVs: 32 HP / 2 Def / 32 SpD
+Sassy Nature
+- Volt Switch
+- Trick
+- Thunderbolt
+- Hydro Pump

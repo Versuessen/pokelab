@@ -1,0 +1,59 @@
+Kingambit @ Air Balloon
+Ability: Supreme Overlord
+Tera Type: Ghost
+EVs: 240 HP / 252 Atk / 16 Spe
+Adamant Nature
+- Sucker Punch
+- Low Kick
+- Swords Dance
+- Iron Head
+
+Raging Bolt @ Choice Specs
+Ability: Protosynthesis
+Tera Type: Ghost
+EVs: 252 HP / 252 Def / 4 SpA
+Bold Nature
+- Draco Meteor
+- Volt Switch
+- Thunderbolt
+- Dragon Pulse
+
+Hatterene @ Eject Button
+Ability: Magic Bounce
+Tera Type: Bug
+EVs: 252 HP / 4 Def / 252 SpD
+Relaxed Nature
+- Psyshock
+- Healing Wish
+- Calm Mind
+- Psychic Noise
+
+Great Tusk @ Booster Energy
+Ability: Protosynthesis
+Tera Type: Fighting
+EVs: 248 HP / 4 Atk / 4 Def / 252 Spe
+Jolly Nature
+- Ice Spinner
+- Headlong Rush
+- Rapid Spin
+- Stealth Rock
+
+Glimmora @ Focus Sash
+Ability: Toxic Debris
+Tera Type: Ghost
+EVs: 252 SpA / 4 SpD / 252 Spe
+Timid Nature
+- Power Gem
+- Energy Ball
+- Toxic
+- Earth Power
+
+Cinderace @ Heavy-Duty Boots
+Ability: Libero
+Tera Type: Fire
+EVs: 252 Atk / 4 Def / 252 Spe
+Jolly Nature
+- Pyro Ball
+- U-turn
+- Court Change
+- High Jump Kick

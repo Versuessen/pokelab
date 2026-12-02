@@ -1,0 +1,62 @@
+Dragonite (M) @ Life Orb
+Ability: Multiscale
+Tera Type: Fire
+EVs: 252 Atk / 4 Def / 252 Spe
+Adamant Nature
+- Dragon Dance
+- Extreme Speed
+- Fire Punch
+- Outrage
+
+Deoxys-Speed @ Focus Sash
+Ability: Pressure
+Tera Type: Ghost
+EVs: 248 HP / 8 Def / 252 Spe
+Timid Nature
+IVs: 0 Atk
+- Skill Swap
+- Spikes
+- Stealth Rock
+- Taunt
+
+Gholdengo @ Custap Berry
+Ability: Good as Gold
+Tera Type: Fairy
+EVs: 248 HP / 176 Def / 72 SpA / 12 Spe
+Modest Nature
+IVs: 0 Atk
+- Make It Rain
+- Nasty Plot
+- Recover
+- Shadow Ball
+
+Great Tusk @ Booster Energy
+Ability: Protosynthesis
+Hidden Power: Fighting
+Tera Type: Ghost
+EVs: 248 HP / 4 Atk / 4 Def / 252 Spe
+Jolly Nature
+- Bulk Up
+- Headlong Rush
+- Ice Spinner
+- Taunt
+
+Iron Valiant @ Booster Energy
+Ability: Quark Drive
+Tera Type: Ghost
+EVs: 4 Atk / 252 SpA / 252 Spe
+Naive Nature
+- Destiny Bond
+- Knock Off
+- Moonblast
+- Taunt
+
+Zamazenta @ Life Orb
+Ability: Dauntless Shield
+Tera Type: Steel
+EVs: 252 Atk / 4 SpD / 252 Spe
+Adamant Nature
+- Close Combat
+- Crunch
+- Heavy Slam
+- Ice Fang

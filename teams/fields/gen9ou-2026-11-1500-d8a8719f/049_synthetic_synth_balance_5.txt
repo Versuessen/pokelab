@@ -1,0 +1,59 @@
+Clodsire @ Heavy-Duty Boots
+Ability: Unaware
+Tera Type: Water
+EVs: 252 HP / 4 Def / 252 SpD
+Careful Nature
+- Earthquake
+- Recover
+- Spikes
+- Poison Jab
+
+Alomomola @ Leftovers
+Ability: Regenerator
+Tera Type: Dragon
+EVs: 252 HP / 4 Atk / 252 Def
+Relaxed Nature
+- Protect
+- Flip Turn
+- Body Slam
+- Wish
+
+Latios @ Choice Scarf
+Ability: Levitate
+Tera Type: Steel
+EVs: 4 Def / 252 SpA / 252 Spe
+Timid Nature
+- Luster Purge
+- Draco Meteor
+- Shadow Ball
+- Psychic Noise
+
+Keldeo @ Heavy-Duty Boots
+Ability: Justified
+Tera Type: Water
+EVs: 8 Def / 248 SpA / 252 Spe
+Timid Nature
+- Vacuum Wave
+- Surf
+- Icy Wind
+- Calm Mind
+
+Ogerpon @ Heavy-Duty Boots
+Ability: Defiant
+Tera Type: Grass
+EVs: 252 Atk / 4 SpD / 252 Spe
+Jolly Nature
+- Rock Tomb
+- U-turn
+- Swords Dance
+- Ivy Cudgel
+
+Hatterene @ Rocky Helmet
+Ability: Magic Bounce
+Tera Type: Water
+EVs: 252 HP / 204 Def / 52 Spe
+Bold Nature
+- Psychic Noise
+- Draining Kiss
+- Nuzzle
+- Psyshock

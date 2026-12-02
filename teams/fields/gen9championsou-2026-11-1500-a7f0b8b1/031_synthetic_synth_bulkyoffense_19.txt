@@ -1,0 +1,53 @@
+Dragapult @ Life Orb
+Ability: Clear Body
+EVs: 2 Atk / 32 SpA / 32 Spe
+Hasty Nature
+- Shadow Ball
+- Dragon Darts
+- U-turn
+- Fire Blast
+
+Golisopod-Mega @ Golisopite
+Ability: Tough Claws
+EVs: 32 HP / 32 Atk / 2 Spe
+Adamant Nature
+- Leech Life
+- Sucker Punch
+- Iron Head
+- First Impression
+
+Hippowdon @ Rocky Helmet
+Ability: Sand Stream
+EVs: 32 HP / 2 Atk / 32 SpD
+Relaxed Nature
+- Stealth Rock
+- Earthquake
+- Slack Off
+- Whirlwind
+
+Meowscarada @ Choice Scarf
+Ability: Protean
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- U-turn
+- Flower Trick
+- Knock Off
+- Triple Axel
+
+Primarina @ Mystic Water
+Ability: Liquid Voice
+EVs: 19 HP / 15 Def / 32 SpA
+Modest Nature
+- Psychic Noise
+- Moonblast
+- Sparkling Aria
+- Draining Kiss
+
+Slowking-Galar @ Sitrus Berry
+Ability: Regenerator
+EVs: 28 HP / 16 SpA / 20 SpD
+Quiet Nature
+- Ice Beam
+- Chilly Reception
+- Future Sight
+- Flamethrower

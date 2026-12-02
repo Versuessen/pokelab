@@ -72,3 +72,6 @@ class ShowdownTools:
 
     def moves(self, fmt: str, names: list[str]) -> dict[str, dict | None]:
         return self.call(op="moves", format=fmt, names=list(names))["moves"]
+
+    def rules(self, fmt: str) -> set[str]:
+        return set(self.call(op="rules", format=fmt)["rules"])

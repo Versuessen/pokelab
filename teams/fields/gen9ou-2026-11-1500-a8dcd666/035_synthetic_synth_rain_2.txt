@@ -1,0 +1,59 @@
+Raging Bolt @ Life Orb
+Ability: Protosynthesis
+Tera Type: Bug
+EVs: 4 Def / 252 SpA / 252 Spe
+Modest Nature
+- Calm Mind
+- Dragon Pulse
+- Thunderclap
+- Thunderbolt
+
+Pelipper @ Damp Rock
+Ability: Drizzle
+Tera Type: Ground
+EVs: 252 HP / 4 SpA / 252 SpD
+Quiet Nature
+- Ice Beam
+- Roost
+- Hurricane
+- Weather Ball
+
+Glimmora @ Red Card
+Ability: Toxic Debris
+Tera Type: Ghost
+EVs: 252 HP / 252 Def / 4 SpD
+Bold Nature
+- Stealth Rock
+- Sludge Bomb
+- Earth Power
+- Mortal Spin
+
+Zapdos @ Heavy-Duty Boots
+Ability: Static
+Tera Type: Fire
+EVs: 252 HP / 252 Def / 4 Spe
+Bold Nature
+- Hurricane
+- Thunder Wave
+- Roost
+- Heat Wave
+
+Samurott-Hisui @ Choice Band
+Ability: Sharpness
+Tera Type: Poison
+EVs: 200 HP / 252 Atk / 56 Spe
+Adamant Nature
+- Sucker Punch
+- Flip Turn
+- Razor Shell
+- Knock Off
+
+Cinderace @ Heavy-Duty Boots
+Ability: Libero
+Tera Type: Fire
+EVs: 4 HP / 252 Atk / 252 Spe
+Jolly Nature
+- U-turn
+- Court Change
+- Sucker Punch
+- Pyro Ball

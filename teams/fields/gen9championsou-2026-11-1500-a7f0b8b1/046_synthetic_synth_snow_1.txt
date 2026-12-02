@@ -1,0 +1,53 @@
+Ninetales-Alola @ Life Orb
+Ability: Snow Warning
+EVs: 2 Def / 32 SpA / 32 Spe
+Timid Nature
+- Aurora Veil
+- Moonblast
+- Blizzard
+- Freeze-Dry
+
+Pawmot @ Leppa Berry
+Ability: Iron Fist
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Revival Blessing
+- Ice Punch
+- Mach Punch
+- Close Combat
+
+Glimmora @ Air Balloon
+Ability: Toxic Debris
+EVs: 2 Atk / 32 SpA / 32 Spe
+Naive Nature
+- Power Gem
+- Memento
+- Mortal Spin
+- Earth Power
+
+Kleavor @ Focus Sash
+Ability: Sharpness
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Defog
+- X-Scissor
+- Stone Axe
+- Counter
+
+Dragapult @ Choice Scarf
+Ability: Infiltrator
+EVs: 2 Atk / 32 SpA / 32 Spe
+Hasty Nature
+- Fire Blast
+- Draco Meteor
+- Shadow Ball
+- Flamethrower
+
+Garchomp @ Rocky Helmet
+Ability: Rough Skin
+EVs: 32 Atk / 32 Spe
+Jolly Nature
+- Dragon Tail
+- Dragon Claw
+- Poison Jab
+- Spikes

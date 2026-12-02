@@ -1,0 +1,59 @@
+Gholdengo @ Leftovers
+Ability: Good as Gold
+Tera Type: Flying
+EVs: 252 SpA / 4 SpD / 252 Spe
+Timid Nature
+- Recover
+- Hex
+- Dazzling Gleam
+- Make It Rain
+
+Weavile @ Heavy-Duty Boots
+Ability: Pressure
+Tera Type: Ice
+EVs: 252 Atk / 4 SpD / 252 Spe
+Jolly Nature
+- Brick Break
+- Ice Shard
+- Triple Axel
+- Knock Off
+
+Great Tusk @ Leftovers
+Ability: Protosynthesis
+Tera Type: Water
+EVs: 252 Atk / 4 Def / 252 Spe
+Jolly Nature
+- Ice Spinner
+- Rapid Spin
+- Stealth Rock
+- Headlong Rush
+
+Kingambit @ Black Glasses
+Ability: Supreme Overlord
+Tera Type: Ghost
+EVs: 252 HP / 252 Atk / 4 SpD
+Adamant Nature
+- Swords Dance
+- Sucker Punch
+- Iron Head
+- Low Kick
+
+Iron Moth @ Choice Specs
+Ability: Quark Drive
+Tera Type: Grass
+EVs: 124 Def / 132 SpA / 252 Spe
+Timid Nature
+- Fiery Dance
+- Energy Ball
+- Solar Beam
+- Sludge Wave
+
+Torkoal @ Heat Rock
+Ability: Drought
+Tera Type: Fire
+EVs: 252 HP / 4 Def / 252 SpD
+Sassy Nature
+- Will-O-Wisp
+- Stealth Rock
+- Rapid Spin
+- Earth Power

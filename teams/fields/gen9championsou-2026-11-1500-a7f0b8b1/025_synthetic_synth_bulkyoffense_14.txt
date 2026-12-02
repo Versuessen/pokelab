@@ -1,0 +1,53 @@
+Slowking-Galar @ Shuca Berry
+Ability: Regenerator
+EVs: 32 HP / 2 Def / 32 SpD
+Calm Nature
+- Chilly Reception
+- Psyshock
+- Future Sight
+- Psychic
+
+Aegislash @ Air Balloon
+Ability: Stance Change
+EVs: 32 HP / 32 Atk / 2 SpA
+Brave Nature
+- King's Shield
+- Iron Head
+- Poltergeist
+- Swords Dance
+
+Pawmot @ Choice Scarf
+Ability: Iron Fist
+EVs: 32 HP / 2 Atk / 32 Spe
+Jolly Nature
+- Close Combat
+- Double Shock
+- Supercell Slam
+- Ice Punch
+
+Rillaboom @ Terrain Extender
+Ability: Grassy Surge
+EVs: 32 HP / 32 Atk
+Adamant Nature
+- Taunt
+- Drain Punch
+- Grassy Glide
+- Superpower
+
+Floette-Mega @ Floettite
+Ability: Fairy Aura
+EVs: 2 Def / 32 SpA / 32 Spe
+Timid Nature
+- Moonblast
+- Synthesis
+- Calm Mind
+- Draining Kiss
+
+Quaquaval @ Rocky Helmet
+Ability: Moxie
+EVs: 32 HP / 32 Def / 2 SpD
+Bold Nature
+- Taunt
+- Flip Turn
+- Close Combat
+- Aqua Step

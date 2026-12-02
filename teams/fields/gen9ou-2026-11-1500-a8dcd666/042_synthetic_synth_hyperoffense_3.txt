@@ -1,0 +1,59 @@
+Glimmora @ Focus Sash
+Ability: Toxic Debris
+Tera Type: Ghost
+EVs: 252 HP / 252 Def / 4 SpD
+Bold Nature
+- Mortal Spin
+- Earth Power
+- Stealth Rock
+- Power Gem
+
+Iron Valiant @ Booster Energy
+Ability: Quark Drive
+Tera Type: Ghost
+EVs: 252 SpA / 4 SpD / 252 Spe
+Timid Nature
+- Moonblast
+- Calm Mind
+- Destiny Bond
+- Encore
+
+Ogerpon-Wellspring @ Wellspring Mask
+Ability: Water Absorb
+Tera Type: Water
+EVs: 252 Atk / 4 SpD / 252 Spe
+Jolly Nature
+- U-turn
+- Ivy Cudgel
+- Horn Leech
+- Knock Off
+
+Gholdengo @ Rocky Helmet
+Ability: Good as Gold
+Tera Type: Steel
+EVs: 200 HP / 252 Def / 56 SpA
+Bold Nature
+- Hex
+- Trick
+- Nasty Plot
+- Focus Blast
+
+Corviknight @ Rocky Helmet
+Ability: Pressure
+Tera Type: Ground
+EVs: 248 HP / 140 Def / 120 Spe
+Impish Nature
+- Body Press
+- U-turn
+- Iron Defense
+- Light Screen
+
+Great Tusk @ Heavy-Duty Boots
+Ability: Protosynthesis
+Tera Type: Fairy
+EVs: 208 HP / 48 SpD / 252 Spe
+Jolly Nature
+- Rapid Spin
+- Ice Spinner
+- Headlong Rush
+- Close Combat

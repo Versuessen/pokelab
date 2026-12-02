@@ -1,0 +1,59 @@
+Rillaboom @ Terrain Extender
+Ability: Grassy Surge
+Tera Type: Grass
+EVs: 4 HP / 252 Atk / 252 Spe
+Jolly Nature
+- Knock Off
+- Wood Hammer
+- U-turn
+- Earthquake
+
+Walking Wake @ Choice Specs
+Ability: Protosynthesis
+Tera Type: Water
+EVs: 12 HP / 244 SpA / 252 Spe
+Timid Nature
+- Draco Meteor
+- Flamethrower
+- Dragon Pulse
+- Hydro Steam
+
+Hatterene @ Red Card
+Ability: Magic Bounce
+Tera Type: Fairy
+EVs: 252 HP / 100 SpA / 104 SpD / 52 Spe
+Modest Nature
+- Psychic Noise
+- Draining Kiss
+- Mystical Fire
+- Psychic
+
+Great Tusk @ Eject Pack
+Ability: Protosynthesis
+Tera Type: Ghost
+EVs: 252 HP / 4 Atk / 252 Spe
+Jolly Nature
+- Stealth Rock
+- Rapid Spin
+- Headlong Rush
+- Ice Spinner
+
+Iron Moth @ Booster Energy
+Ability: Quark Drive
+Tera Type: Fairy
+EVs: 72 HP / 8 Def / 176 SpA / 252 Spe
+Timid Nature
+- Sludge Wave
+- Psychic
+- Toxic Spikes
+- Bug Buzz
+
+Cinderace @ Heavy-Duty Boots
+Ability: Blaze
+Tera Type: Ghost
+EVs: 252 Atk / 4 SpA / 252 Spe
+Naive Nature
+- Pyro Ball
+- Will-O-Wisp
+- Court Change
+- Trailblaze

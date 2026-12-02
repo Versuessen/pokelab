@@ -1,0 +1,53 @@
+Samurott-Hisui @ Choice Scarf
+Ability: Sharpness
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Ceaseless Edge
+- Sucker Punch
+- Flip Turn
+- Razor Shell
+
+Dragapult @ Spell Tag
+Ability: Infiltrator
+EVs: 32 HP / 2 SpA / 32 Spe
+Timid Nature
+- Fire Blast
+- Shadow Ball
+- Will-O-Wisp
+- Thunderbolt
+
+Meowscarada @ Life Orb
+Ability: Protean
+EVs: 32 Atk / 2 Def / 32 Spe
+Jolly Nature
+- Flower Trick
+- U-turn
+- Play Rough
+- Knock Off
+
+Cinderace @ Focus Sash
+Ability: Blaze
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Sucker Punch
+- Will-O-Wisp
+- U-turn
+- Pyro Ball
+
+Lopunny-Mega @ Lopunnite
+Ability: Scrappy
+EVs: 32 Atk / 2 Def / 32 Spe
+Adamant Nature
+- Triple Axel
+- Mach Punch
+- Mega Kick
+- Fake Out
+
+Toxapex @ Rocky Helmet
+Ability: Regenerator
+EVs: 32 HP / 11 Def / 23 SpD
+Careful Nature
+- Recover
+- Poison Jab
+- Surf
+- Toxic

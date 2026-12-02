@@ -1,0 +1,59 @@
+Iron Valiant @ Booster Energy
+Ability: Quark Drive
+Tera Type: Steel
+EVs: 252 SpA / 4 SpD / 252 Spe
+Timid Nature
+- Shadow Ball
+- Moonblast
+- Calm Mind
+- Vacuum Wave
+
+Kyurem @ Loaded Dice
+Ability: Pressure
+Tera Type: Fairy
+EVs: 252 SpA / 4 SpD / 252 Spe
+Timid Nature
+- Freeze-Dry
+- Dragon Dance
+- Body Press
+- Draco Meteor
+
+Cinderace @ Heavy-Duty Boots
+Ability: Libero
+Tera Type: Fire
+EVs: 4 HP / 252 Atk / 252 Spe
+Jolly Nature
+- Gunk Shot
+- Pyro Ball
+- U-turn
+- Court Change
+
+Landorus-Therian @ Rocky Helmet
+Ability: Intimidate
+Tera Type: Water
+EVs: 248 HP / 12 Def / 248 Spe
+Timid Nature
+- Psychic
+- Stealth Rock
+- Earth Power
+- Taunt
+
+Kingambit @ Leftovers
+Ability: Supreme Overlord
+Tera Type: Fairy
+EVs: 240 HP / 252 Atk / 16 Spe
+Adamant Nature
+- Kowtow Cleave
+- Sucker Punch
+- Swords Dance
+- Iron Head
+
+Gholdengo @ Rocky Helmet
+Ability: Good as Gold
+Tera Type: Ghost
+EVs: 252 SpA / 4 SpD / 252 Spe
+Timid Nature
+- Hex
+- Shadow Ball
+- Recover
+- Nasty Plot

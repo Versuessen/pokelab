@@ -1,0 +1,53 @@
+Corviknight @ Rocky Helmet
+Ability: Pressure
+EVs: 32 HP / 15 Def / 19 SpD
+Impish Nature
+- Roost
+- Bulk Up
+- Defog
+- U-turn
+
+Mamoswine @ Life Orb
+Ability: Oblivious
+EVs: 2 HP / 32 Atk / 32 Spe
+Adamant Nature
+- Ice Shard
+- Earthquake
+- Trailblaze
+- Icicle Crash
+
+Meganium-Mega @ Meganiumite
+Ability: Mega Sol
+EVs: 2 HP / 32 Def / 32 SpA
+Modest Nature
+- Synthesis
+- Solar Beam
+- Weather Ball
+- Dazzling Gleam
+
+Hydreigon @ Choice Scarf
+Ability: Levitate
+EVs: 2 HP / 32 SpA / 32 Spe
+Timid Nature
+- Draco Meteor
+- Flamethrower
+- Earth Power
+- Dark Pulse
+
+Arcanine-Hisui @ Focus Sash
+Ability: Rock Head
+EVs: 1 HP / 32 Atk / 1 SpD / 32 Spe
+Jolly Nature
+- Extreme Speed
+- Will-O-Wisp
+- Flare Blitz
+- Head Smash
+
+Absol-Mega-Z @ Absolite Z
+Ability: Sharpness
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Knock Off
+- Sucker Punch
+- Close Combat
+- Swords Dance

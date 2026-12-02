@@ -1,0 +1,53 @@
+Rotom-Wash @ Sitrus Berry
+Ability: Levitate
+EVs: 2 HP / 32 SpA / 32 Spe
+Timid Nature
+- Hydro Pump
+- Pain Split
+- Will-O-Wisp
+- Volt Switch
+
+Scizor @ Metal Coat
+Ability: Swarm
+EVs: 32 HP / 32 Atk / 2 SpD
+Adamant Nature
+- Bullet Punch
+- U-turn
+- Swords Dance
+- Close Combat
+
+Mamoswine @ Life Orb
+Ability: Thick Fat
+EVs: 32 Atk / 2 SpA / 32 Spe
+Naughty Nature
+- Earthquake
+- Stealth Rock
+- Icicle Crash
+- Trailblaze
+
+Corviknight @ Leftovers
+Ability: Pressure
+EVs: 32 HP / 32 Def / 2 Spe
+Hardy Nature
+- Defog
+- Taunt
+- Body Press
+- Roost
+
+Primarina @ Mystic Water
+Ability: Liquid Voice
+EVs: 32 SpA / 32 SpD
+Modest Nature
+- Draining Kiss
+- Calm Mind
+- Encore
+- Moonblast
+
+Slowking-Galar @ Rocky Helmet
+Ability: Regenerator
+EVs: 32 HP / 2 Def / 32 SpD
+Sassy Nature
+- Sludge Bomb
+- Ice Beam
+- Future Sight
+- Thunder Wave

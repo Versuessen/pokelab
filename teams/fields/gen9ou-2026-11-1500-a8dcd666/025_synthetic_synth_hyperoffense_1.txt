@@ -1,0 +1,59 @@
+Ogerpon @ Life Orb
+Ability: Defiant
+Tera Type: Grass
+EVs: 252 Atk / 4 SpD / 252 Spe
+Jolly Nature
+- Ivy Cudgel
+- Knock Off
+- Low Kick
+- U-turn
+
+Darkrai @ Choice Scarf
+Ability: Bad Dreams
+Tera Type: Dark
+EVs: 252 SpA / 4 SpD / 252 Spe
+Timid Nature
+- Shadow Ball
+- Ice Beam
+- Focus Blast
+- Sludge Bomb
+
+Dragonite @ Loaded Dice
+Ability: Multiscale
+Tera Type: Fire
+EVs: 248 HP / 172 Atk / 68 Def / 20 Spe
+Adamant Nature
+- Fire Punch
+- Extreme Speed
+- Ice Spinner
+- Earthquake
+
+Dragapult @ Choice Specs
+Ability: Infiltrator
+Tera Type: Dragon
+EVs: 252 Atk / 252 Spe
+Adamant Nature
+- Dragon Darts
+- Phantom Force
+- U-turn
+- Will-O-Wisp
+
+Alomomola @ Assault Vest
+Ability: Regenerator
+Tera Type: Water
+EVs: 252 HP / 4 Def / 252 SpD
+Sassy Nature
+- Body Slam
+- Scald
+- Protect
+- Flip Turn
+
+Kingambit @ Leftovers
+Ability: Supreme Overlord
+Tera Type: Fire
+EVs: 252 HP / 252 Atk / 4 SpD
+Adamant Nature
+- Iron Head
+- Sucker Punch
+- Swords Dance
+- Kowtow Cleave

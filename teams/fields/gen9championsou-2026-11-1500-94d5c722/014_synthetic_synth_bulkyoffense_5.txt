@@ -1,0 +1,53 @@
+Hawlucha @ Grassy Seed
+Ability: Unburden
+EVs: 32 HP / 32 Atk / 2 Def
+Adamant Nature
+- Substitute
+- Acrobatics
+- U-turn
+- Close Combat
+
+Corviknight @ Rocky Helmet
+Ability: Pressure
+EVs: 32 HP / 32 Def / 2 SpD
+Impish Nature
+- Body Press
+- Brave Bird
+- Iron Defense
+- Roost
+
+Hatterene @ Sitrus Berry
+Ability: Magic Bounce
+EVs: 32 HP / 32 Def / 2 SpA
+Bold Nature
+- Calm Mind
+- Mystical Fire
+- Psyshock
+- Draining Kiss
+
+Toxapex @ Leftovers
+Ability: Regenerator
+EVs: 32 HP / 32 Def / 2 SpD
+Impish Nature
+- Infestation
+- Hydro Pump
+- Recover
+- Poison Jab
+
+Charizard-Mega-X @ Charizardite X
+Ability: Tough Claws
+EVs: 32 HP / 28 SpD / 6 Spe
+Impish Nature
+- Roost
+- Earthquake
+- Dragon Claw
+- Fire Punch
+
+Staraptor-Mega @ Staraptite
+Ability: Contrary
+EVs: 32 HP / 32 Atk / 2 SpD
+Adamant Nature
+- Blaze Kick
+- Roost
+- Close Combat
+- Brave Bird

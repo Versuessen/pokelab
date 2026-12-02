@@ -1,0 +1,59 @@
+Pecharunt @ Heavy-Duty Boots
+Ability: Poison Puppeteer
+Tera Type: Dark
+EVs: 248 HP / 8 SpA / 252 Spe
+Timid Nature
+- Shadow Ball
+- Hex
+- Malignant Chain
+- Parting Shot
+
+Zamazenta @ Leftovers
+Ability: Dauntless Shield
+Tera Type: Fire
+EVs: 252 HP / 88 Def / 168 Spe
+Jolly Nature
+- Ice Fang
+- Stone Edge
+- Body Press
+- Crunch
+
+Landorus-Therian @ Choice Scarf
+Ability: Intimidate
+Tera Type: Fairy
+EVs: 252 Atk / 4 SpA / 252 Spe
+Naive Nature
+- Earthquake
+- Stone Edge
+- U-turn
+- Outrage
+
+Kingambit @ Dread Plate
+Ability: Supreme Overlord
+Tera Type: Ghost
+EVs: 248 HP / 252 Atk / 8 Spe
+Adamant Nature
+- Swords Dance
+- Sucker Punch
+- Iron Head
+- Kowtow Cleave
+
+Ogerpon-Wellspring @ Wellspring Mask
+Ability: Water Absorb
+Tera Type: Water
+EVs: 252 Atk / 4 Def / 252 Spe
+Jolly Nature
+- Horn Leech
+- Swords Dance
+- Stomping Tantrum
+- U-turn
+
+Zapdos @ Heavy-Duty Boots
+Ability: Static
+Tera Type: Steel
+EVs: 248 HP / 8 SpA / 252 SpD
+Calm Nature
+- Volt Switch
+- Discharge
+- Thunder Wave
+- Roost

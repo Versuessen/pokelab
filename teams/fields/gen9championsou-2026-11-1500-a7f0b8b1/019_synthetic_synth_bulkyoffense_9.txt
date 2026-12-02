@@ -1,0 +1,53 @@
+Dragalge-Mega @ Dragalgite
+Ability: Regenerator
+EVs: 32 HP / 27 SpA / 7 SpD
+Sassy Nature
+- Sludge Bomb
+- Flip Turn
+- Toxic Spikes
+- Scald
+
+Excadrill @ Leftovers
+Ability: Mold Breaker
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Rapid Spin
+- Rock Tomb
+- Earthquake
+- Swords Dance
+
+Rillaboom @ Rocky Helmet
+Ability: Grassy Surge
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Wood Hammer
+- Drain Punch
+- U-turn
+- Grassy Glide
+
+Clefable @ Life Orb
+Ability: Magic Guard
+EVs: 32 HP / 2 SpA / 32 SpD
+Calm Nature
+- Moonblast
+- Thunder Wave
+- Stealth Rock
+- Flamethrower
+
+Aegislash @ Spell Tag
+Ability: Stance Change
+EVs: 22 HP / 1 Atk / 32 SpA / 11 Spe
+Rash Nature
+- Shadow Ball
+- King's Shield
+- Swords Dance
+- Flash Cannon
+
+Samurott-Hisui @ Choice Scarf
+Ability: Sharpness
+EVs: 24 HP / 32 Atk / 10 Spe
+Adamant Nature
+- Ceaseless Edge
+- Aqua Jet
+- Aqua Cutter
+- Sacred Sword

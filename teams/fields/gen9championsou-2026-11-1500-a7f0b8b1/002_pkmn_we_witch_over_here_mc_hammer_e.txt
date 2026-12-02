@@ -1,0 +1,54 @@
+Delphox (M) @ Delphoxite
+Ability: Blaze
+EVs: 4 HP / 28 SpA / 28 Spe
+Timid Nature
+- Dazzling Gleam
+- Flamethrower
+- Nasty Plot
+- Psyshock
+
+Clefable (M) @ Life Orb
+Ability: Magic Guard
+EVs: 28 HP / 20 Def / 12 Spe
+Bold Nature
+- Flamethrower
+- Moonblast
+- Moonlight
+- Stealth Rock
+
+Decidueye-Hisui (M) @ Rocky Helmet
+Ability: Scrappy
+EVs: 28 HP / 28 Def
+Impish Nature
+- Defog
+- Roost
+- Triple Arrows
+- U-turn
+
+Dragonite (M) @ Leftovers
+Ability: Multiscale
+Shiny: Yes
+EVs: 28 HP / 20 Atk / 12 Spe
+Adamant Nature
+- Dragon Dance
+- Earthquake
+- Ice Spinner
+- Roost
+
+Excadrill (M) @ Choice Scarf
+Ability: Mold Breaker
+EVs: 28 Atk / 28 Spe
+Jolly Nature
+- Earthquake
+- Iron Head
+- Rapid Spin
+- Stealth Rock
+
+Samurott-Hisui (M) @ Black Glasses
+Ability: Sharpness
+EVs: 20 HP / 28 Atk / 4 Spe
+Adamant Nature
+- Ceaseless Edge
+- Encore
+- Sucker Punch
+- Swords Dance

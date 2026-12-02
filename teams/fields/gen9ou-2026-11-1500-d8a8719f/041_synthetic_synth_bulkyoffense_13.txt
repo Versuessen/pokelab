@@ -1,0 +1,59 @@
+Garganacl @ Leftovers
+Ability: Purifying Salt
+Tera Type: Fairy
+EVs: 252 HP / 4 Def / 252 SpD
+Careful Nature
+- Stealth Rock
+- Protect
+- Earthquake
+- Salt Cure
+
+Ogerpon @ Heavy-Duty Boots
+Ability: Defiant
+Tera Type: Grass
+EVs: 252 Atk / 4 Def / 252 Spe
+Jolly Nature
+- Knock Off
+- Swords Dance
+- Play Rough
+- Ivy Cudgel
+
+Iron Crown @ Choice Specs
+Ability: Quark Drive
+Tera Type: Fighting
+EVs: 84 HP / 172 SpA / 252 Spe
+Timid Nature
+- Stored Power
+- Expanding Force
+- Tachyon Cutter
+- Volt Switch
+
+Landorus-Therian @ Rocky Helmet
+Ability: Intimidate
+Tera Type: Ground
+EVs: 128 HP / 132 Def / 248 Spe
+Jolly Nature
+- Earthquake
+- U-turn
+- Swords Dance
+- Taunt
+
+Cinderace @ Heavy-Duty Boots
+Ability: Libero
+Tera Type: Fire
+EVs: 4 HP / 252 Atk / 252 Spe
+Jolly Nature
+- Court Change
+- U-turn
+- Sucker Punch
+- Will-O-Wisp
+
+Samurott-Hisui @ Choice Scarf
+Ability: Sharpness
+Tera Type: Poison
+EVs: 160 HP / 32 Atk / 248 SpD / 68 Spe
+Adamant Nature
+- Aqua Cutter
+- Sacred Sword
+- Sucker Punch
+- Knock Off

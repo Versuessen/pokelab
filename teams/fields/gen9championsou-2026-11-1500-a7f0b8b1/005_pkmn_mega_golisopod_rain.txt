@@ -1,0 +1,53 @@
+Golisopod (M) @ Golisopite
+Ability: Emergency Exit
+EVs: 20 HP / 28 Atk / 4 Spe
+Adamant Nature
+- Aqua Jet
+- Iron Head
+- Leech Life
+- Swords Dance
+
+Archaludon (M) @ Shuca Berry
+Ability: Stamina
+EVs: 20 HP / 28 SpA / 4 Spe
+Modest Nature
+- Aura Sphere
+- Dragon Pulse
+- Electro Shot
+- Flash Cannon
+
+Basculegion @ Life Orb
+Ability: Adaptability
+EVs: 28 Atk / 28 Spe
+Adamant Nature
+- Aqua Jet
+- Flip Turn
+- Psychic Fangs
+- Wave Crash
+
+Excadrill (M) @ Leftovers
+Ability: Mold Breaker
+EVs: 28 HP / 28 SpD / 4 Spe
+Careful Nature
+- Earthquake
+- Iron Head
+- Rapid Spin
+- Stealth Rock
+
+Pelipper (M) @ Sitrus Berry
+Ability: Drizzle
+EVs: 28 SpA / 28 Spe
+Timid Nature
+- Hurricane
+- Ice Beam
+- U-turn
+- Weather Ball
+
+Quaquaval (M) @ Choice Scarf
+Ability: Moxie
+EVs: 20 Atk / 4 Def / 28 Spe
+Jolly Nature
+- Aqua Step
+- Close Combat
+- Flip Turn
+- Triple Axel

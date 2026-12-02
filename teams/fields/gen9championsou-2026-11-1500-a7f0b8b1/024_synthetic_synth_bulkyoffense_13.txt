@@ -1,0 +1,53 @@
+Samurott-Hisui @ Black Glasses
+Ability: Sharpness
+EVs: 26 HP / 32 Atk / 8 Spe
+Adamant Nature
+- Ceaseless Edge
+- Razor Shell
+- Flip Turn
+- Taunt
+
+Primarina @ Sitrus Berry
+Ability: Torrent
+EVs: 32 HP / 32 Def / 2 SpD
+Bold Nature
+- Flip Turn
+- Encore
+- Moonblast
+- Substitute
+
+Excadrill @ Air Balloon
+Ability: Mold Breaker
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Rapid Spin
+- Iron Head
+- Earthquake
+- Stealth Rock
+
+Corviknight @ Rocky Helmet
+Ability: Pressure
+EVs: 2 Atk / 32 Def / 32 SpD
+Impish Nature
+- Defog
+- Brave Bird
+- U-turn
+- Body Press
+
+Pawmot @ Life Orb
+Ability: Volt Absorb
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Close Combat
+- Revival Blessing
+- Double Shock
+- Ice Punch
+
+Floette-Mega @ Floettite
+Ability: Fairy Aura
+EVs: 2 Def / 32 SpA / 32 Spe
+Timid Nature
+- Synthesis
+- Calm Mind
+- Draining Kiss
+- Moonblast

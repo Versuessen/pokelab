@@ -1,0 +1,59 @@
+Gholdengo @ Choice Scarf
+Ability: Good as Gold
+Tera Type: Fairy
+EVs: 252 SpA / 4 SpD / 252 Spe
+Timid Nature
+- Focus Blast
+- Shadow Ball
+- Make It Rain
+- Dazzling Gleam
+
+Pelipper @ Damp Rock
+Ability: Drizzle
+Tera Type: Water
+EVs: 248 HP / 252 Def / 8 SpA
+Bold Nature
+- U-turn
+- Weather Ball
+- Knock Off
+- Hurricane
+
+Dragapult @ Life Orb
+Ability: Infiltrator
+Tera Type: Steel
+EVs: 252 HP / 4 SpA / 252 Spe
+Timid Nature
+- Draco Meteor
+- Will-O-Wisp
+- Shadow Ball
+- Phantom Force
+
+Kingambit @ Dread Plate
+Ability: Supreme Overlord
+Tera Type: Flying
+EVs: 252 Atk / 4 SpD / 140 Spe
+Adamant Nature
+- Iron Head
+- Kowtow Cleave
+- Low Kick
+- Swords Dance
+
+Hatterene @ Eject Button
+Ability: Magic Bounce
+Tera Type: Flying
+EVs: 252 HP / 252 Def / 4 SpA
+Bold Nature
+- Healing Wish
+- Psychic Noise
+- Pain Split
+- Stored Power
+
+Iron Treads @ Assault Vest
+Ability: Quark Drive
+Tera Type: Ghost
+EVs: 252 Atk / 4 SpD / 252 Spe
+Jolly Nature
+- Stealth Rock
+- Earthquake
+- Rapid Spin
+- Ice Spinner

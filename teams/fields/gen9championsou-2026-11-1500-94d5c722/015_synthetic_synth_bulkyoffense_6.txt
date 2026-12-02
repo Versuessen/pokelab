@@ -1,0 +1,53 @@
+Rillaboom @ Terrain Extender
+Ability: Grassy Surge
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Knock Off
+- Grassy Glide
+- U-turn
+- High Horsepower
+
+Metagross-Mega @ Metagrossite
+Ability: Tough Claws
+EVs: 2 HP / 32 Atk / 32 Spe
+Adamant Nature
+- Ice Punch
+- Psychic Fangs
+- Earthquake
+- Bullet Punch
+
+Archaludon @ Air Balloon
+Ability: Stamina
+EVs: 32 HP / 23 SpD
+Relaxed Nature
+- Flash Cannon
+- Aura Sphere
+- Electro Shot
+- Stealth Rock
+
+Pawmot @ Expert Belt
+Ability: Iron Fist
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Double Shock
+- Encore
+- Close Combat
+- Mach Punch
+
+Skeledirge @ Rocky Helmet
+Ability: Unaware
+EVs: 2 HP / 32 SpA / 32 Spe
+Timid Nature
+- Torch Song
+- Shadow Ball
+- Hex
+- Substitute
+
+Charizard-Mega-X @ Charizardite X
+Ability: Tough Claws
+EVs: 32 Atk / 2 Def / 32 Spe
+Adamant Nature
+- Dragon Claw
+- Roost
+- Earthquake
+- Dragon Dance

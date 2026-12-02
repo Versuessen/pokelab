@@ -1,0 +1,59 @@
+Weavile @ Choice Scarf
+Ability: Pressure
+Tera Type: Ghost
+EVs: 252 Atk / 4 SpD / 252 Spe
+Jolly Nature
+- Ice Shard
+- Icicle Crash
+- Triple Axel
+- Knock Off
+
+Tornadus-Therian @ Heavy-Duty Boots
+Ability: Regenerator
+Tera Type: Ice
+EVs: 252 SpA / 4 SpD / 252 Spe
+Timid Nature
+- Dark Pulse
+- Heat Wave
+- Bleakwind Storm
+- Taunt
+
+Raging Bolt @ Booster Energy
+Ability: Protosynthesis
+Tera Type: Bug
+EVs: 248 HP / 252 SpA / 8 Spe
+Modest Nature
+- Thunderclap
+- Draco Meteor
+- Calm Mind
+- Thunderbolt
+
+Ogerpon-Cornerstone @ Cornerstone Mask
+Ability: Sturdy
+Tera Type: Rock
+EVs: 4 HP / 252 Atk / 252 Spe
+Jolly Nature
+- Power Whip
+- Synthesis
+- Swords Dance
+- Ivy Cudgel
+
+Moltres @ Heavy-Duty Boots
+Ability: Flame Body
+Tera Type: Fire
+EVs: 248 HP / 248 SpA / 12 Spe
+Modest Nature
+- Roar
+- Flamethrower
+- Roost
+- Fire Blast
+
+Weezing-Galar @ Leftovers
+Ability: Neutralizing Gas
+Tera Type: Grass
+EVs: 252 HP / 220 Def / 16 SpA / 20 SpD
+Bold Nature
+- Strange Steam
+- Sludge Bomb
+- Defog
+- Sludge Wave

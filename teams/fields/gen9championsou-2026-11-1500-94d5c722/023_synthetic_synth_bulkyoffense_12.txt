@@ -1,0 +1,53 @@
+Slowking-Galar @ Colbur Berry
+Ability: Regenerator
+EVs: 32 HP / 32 SpA / 2 SpD
+Modest Nature
+- Sludge Bomb
+- Ice Beam
+- Chilly Reception
+- Future Sight
+
+Goodra-Hisui @ Sitrus Berry
+Ability: Shell Armor
+EVs: 32 HP / 32 Atk / 2 SpD
+Adamant Nature
+- Dragon Tail
+- Knock Off
+- Body Press
+- Fire Blast
+
+Glimmora @ Red Card
+Ability: Toxic Debris
+EVs: 32 SpA / 2 SpD / 32 Spe
+Naive Nature
+- Power Gem
+- Toxic
+- Earth Power
+- Mortal Spin
+
+Staraptor-Mega @ Staraptite
+Ability: Contrary
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Roost
+- Brick Break
+- Brave Bird
+- U-turn
+
+Dragapult @ Dragon Fang
+Ability: Clear Body
+EVs: 2 HP / 32 SpA / 32 Spe
+Timid Nature
+- Shadow Ball
+- Will-O-Wisp
+- Hex
+- Fire Blast
+
+Kingambit @ Life Orb
+Ability: Supreme Overlord
+EVs: 2 HP / 32 Atk / 32 Spe
+Adamant Nature
+- Kowtow Cleave
+- Swords Dance
+- Protect
+- Iron Head

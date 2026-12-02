@@ -1,0 +1,59 @@
+Blaziken @ Life Orb
+Ability: Speed Boost
+Tera Type: Fighting
+EVs: 4 Atk / 252 SpA / 252 Spe
+Mild Nature
+- Swords Dance
+- Flamethrower
+- Focus Blast
+- Protect
+
+Gholdengo @ Metal Coat
+Ability: Good as Gold
+Tera Type: Fairy
+EVs: 252 SpA / 4 SpD / 252 Spe
+Timid Nature
+- Make It Rain
+- Hex
+- Focus Blast
+- Shadow Ball
+
+Great Tusk @ Heavy-Duty Boots
+Ability: Protosynthesis
+Tera Type: Water
+EVs: 252 Atk / 4 Def / 252 Spe
+Jolly Nature
+- Ice Spinner
+- Headlong Rush
+- Stealth Rock
+- Rapid Spin
+
+Kyurem @ Choice Specs
+Ability: Pressure
+Tera Type: Ground
+EVs: 252 SpA / 4 SpD / 252 Spe
+Timid Nature
+- Freeze-Dry
+- Earth Power
+- Ice Beam
+- Draco Meteor
+
+Garganacl @ Leftovers
+Ability: Purifying Salt
+Tera Type: Water
+EVs: 252 HP / 52 Def / 204 SpD
+Careful Nature
+- Stealth Rock
+- Recover
+- Salt Cure
+- Protect
+
+Ninetales-Alola @ Light Clay
+Ability: Snow Warning
+Tera Type: Water
+EVs: 252 SpA / 4 SpD / 252 Spe
+Timid Nature
+- Aurora Veil
+- Blizzard
+- Freeze-Dry
+- Snowscape

@@ -1,0 +1,53 @@
+Corviknight @ Rocky Helmet
+Ability: Pressure
+EVs: 2 HP / 32 Def / 32 SpD
+Impish Nature
+- Brave Bird
+- Defog
+- Roost
+- U-turn
+
+Garchomp @ Life Orb
+Ability: Rough Skin
+EVs: 13 HP / 21 Atk / 32 Spe
+Naive Nature
+- Dragon Tail
+- Poison Jab
+- Earthquake
+- Stone Edge
+
+Absol-Mega-Z @ Absolite Z
+Ability: Sharpness
+EVs: 2 HP / 32 Atk / 32 Spe
+Adamant Nature
+- Night Slash
+- Close Combat
+- Sucker Punch
+- Psycho Cut
+
+Primarina @ Sitrus Berry
+Ability: Liquid Voice
+EVs: 32 HP / 32 SpA / 2 SpD
+Modest Nature
+- Encore
+- Surf
+- Draining Kiss
+- Sparkling Aria
+
+Samurott-Hisui @ Black Glasses
+Ability: Sharpness
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Razor Shell
+- Ceaseless Edge
+- Sucker Punch
+- Swords Dance
+
+Tyranitar @ Shuca Berry
+Ability: Sand Stream
+EVs: 6 HP / 28 Atk / 32 Spe
+Jolly Nature
+- Stone Edge
+- Crunch
+- Ice Punch
+- Dragon Tail

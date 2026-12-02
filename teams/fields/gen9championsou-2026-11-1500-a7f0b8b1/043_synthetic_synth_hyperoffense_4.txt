@@ -1,0 +1,53 @@
+Primarina @ Mystic Water
+Ability: Torrent
+EVs: 32 HP / 32 Def / 2 SpD
+Bold Nature
+- Flip Turn
+- Calm Mind
+- Rest
+- Moonblast
+
+Ceruledge @ Shuca Berry
+Ability: Weak Armor
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Swords Dance
+- Bitter Blade
+- Close Combat
+- Poltergeist
+
+Corviknight @ Rocky Helmet
+Ability: Pressure
+EVs: 32 HP / 32 Def / 2 SpD
+Relaxed Nature
+- Roost
+- Defog
+- Iron Defense
+- Air Slash
+
+Samurott-Hisui @ Black Glasses
+Ability: Sharpness
+EVs: 26 HP / 32 Atk / 8 Spe
+Adamant Nature
+- Flip Turn
+- Razor Shell
+- Ceaseless Edge
+- Sucker Punch
+
+Delphox-Mega @ Delphoxite
+Ability: Levitate
+EVs: 1 HP / 32 SpA / 1 SpD / 32 Spe
+Timid Nature
+- Nasty Plot
+- Heat Wave
+- Flamethrower
+- Dazzling Gleam
+
+Garchomp @ Choice Scarf
+Ability: Rough Skin
+EVs: 32 HP / 32 Def / 2 SpD
+Impish Nature
+- Fire Blast
+- Fire Fang
+- Earthquake
+- Rock Slide

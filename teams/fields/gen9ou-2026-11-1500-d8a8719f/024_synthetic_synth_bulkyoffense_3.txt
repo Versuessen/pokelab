@@ -1,0 +1,59 @@
+Sinistcha @ Leftovers
+Ability: Heatproof
+Tera Type: Poison
+EVs: 252 HP / 252 Def / 4 Spe
+Bold Nature
+- Calm Mind
+- Matcha Gotcha
+- Strength Sap
+- Shadow Ball
+
+Meowscarada @ Heavy-Duty Boots
+Ability: Protean
+Tera Type: Dark
+EVs: 252 Atk / 4 SpD / 252 Spe
+Jolly Nature
+- Triple Axel
+- Knock Off
+- Flower Trick
+- U-turn
+
+Hatterene @ Eject Button
+Ability: Magic Bounce
+Tera Type: Flying
+EVs: 252 HP / 204 Def / 52 Spe
+Bold Nature
+- Trick Room
+- Mystical Fire
+- Psychic Noise
+- Nuzzle
+
+Excadrill @ Air Balloon
+Ability: Sand Rush
+Tera Type: Flying
+EVs: 252 Atk / 4 SpD / 252 Spe
+Adamant Nature
+- Rapid Spin
+- Swords Dance
+- Earthquake
+- Rock Slide
+
+Alomomola @ Assault Vest
+Ability: Regenerator
+Tera Type: Water
+EVs: 252 HP / 252 Def / 4 SpD
+Relaxed Nature
+- Flip Turn
+- Body Slam
+- Wish
+- Play Rough
+
+Cinderace @ Heavy-Duty Boots
+Ability: Libero
+Tera Type: Ghost
+EVs: 4 HP / 252 Atk / 252 Spe
+Jolly Nature
+- Pyro Ball
+- U-turn
+- Court Change
+- Will-O-Wisp

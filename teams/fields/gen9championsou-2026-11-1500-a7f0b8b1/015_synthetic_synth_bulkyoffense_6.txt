@@ -1,0 +1,53 @@
+Volcarona @ Leftovers
+Ability: Flame Body
+EVs: 2 HP / 32 SpA / 32 Spe
+Timid Nature
+- Fiery Dance
+- Psychic
+- Bug Buzz
+- Quiver Dance
+
+Lopunny-Mega @ Lopunnite
+Ability: Scrappy
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Fake Out
+- U-turn
+- Swords Dance
+- Close Combat
+
+Cinderace @ Air Balloon
+Ability: Libero
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Court Change
+- Taunt
+- Pyro Ball
+- Sucker Punch
+
+Greninja-Mega @ Greninjite
+Ability: Protean
+EVs: 32 SpA / 2 SpD / 32 Spe
+Timid Nature
+- Ice Beam
+- Surf
+- Hydro Pump
+- Protect
+
+Rillaboom @ Miracle Seed
+Ability: Grassy Surge
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Knock Off
+- High Horsepower
+- Grassy Glide
+- U-turn
+
+Primarina @ Sitrus Berry
+Ability: Torrent
+EVs: 32 HP / 32 SpA / 2 SpD
+Modest Nature
+- Baby-Doll Eyes
+- Encore
+- Draining Kiss
+- Moonblast

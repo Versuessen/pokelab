@@ -1,0 +1,59 @@
+Meowscarada @ Choice Scarf
+Ability: Protean
+Tera Type: Grass
+EVs: 4 HP / 252 Atk / 252 Spe
+Jolly Nature
+- Triple Axel
+- Knock Off
+- U-turn
+- Low Kick
+
+Kingambit @ Leftovers
+Ability: Supreme Overlord
+Tera Type: Fire
+EVs: 112 HP / 252 Atk / 4 SpD / 140 Spe
+Adamant Nature
+- Swords Dance
+- Kowtow Cleave
+- Sucker Punch
+- Iron Head
+
+Pecharunt @ Rocky Helmet
+Ability: Poison Puppeteer
+Tera Type: Ghost
+EVs: 4 HP / 252 SpA / 252 Spe
+Timid Nature
+- Nasty Plot
+- Recover
+- Malignant Chain
+- Destiny Bond
+
+Quaquaval @ Leftovers
+Ability: Moxie
+Tera Type: Water
+EVs: 252 Atk / 4 SpD / 252 Spe
+Jolly Nature
+- Ice Spinner
+- Upper Hand
+- Close Combat
+- Aqua Step
+
+Great Tusk @ Heavy-Duty Boots
+Ability: Protosynthesis
+Tera Type: Fire
+EVs: 4 HP / 252 Atk / 252 Spe
+Jolly Nature
+- Headlong Rush
+- Head Smash
+- Temper Flare
+- Stealth Rock
+
+Kyurem @ Choice Specs
+Ability: Pressure
+Tera Type: Ice
+EVs: 252 HP / 48 SpD / 208 Spe
+Timid Nature
+- Shadow Ball
+- Earth Power
+- Freeze-Dry
+- Ice Beam

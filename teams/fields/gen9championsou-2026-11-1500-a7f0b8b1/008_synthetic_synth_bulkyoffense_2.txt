@@ -1,0 +1,53 @@
+Excadrill @ Leftovers
+Ability: Mold Breaker
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Iron Head
+- Swords Dance
+- Rock Slide
+- High Horsepower
+
+Rillaboom @ Life Orb
+Ability: Grassy Surge
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Knock Off
+- High Horsepower
+- Grassy Glide
+- Superpower
+
+Quaquaval @ Choice Scarf
+Ability: Moxie
+EVs: 1 HP / 32 Atk / 1 SpD / 32 Spe
+Jolly Nature
+- Rapid Spin
+- Knock Off
+- Flip Turn
+- Close Combat
+
+Glimmora @ Air Balloon
+Ability: Toxic Debris
+EVs: 2 Def / 32 SpA / 32 Spe
+Timid Nature
+- Sludge Wave
+- Earth Power
+- Stealth Rock
+- Power Gem
+
+Samurott-Hisui @ Black Glasses
+Ability: Sharpness
+EVs: 32 HP / 32 Atk / 2 SpD
+Adamant Nature
+- Ceaseless Edge
+- Sucker Punch
+- Razor Shell
+- Sacred Sword
+
+Garchomp @ Rocky Helmet
+Ability: Rough Skin
+EVs: 32 HP / 32 Atk / 2 Spe
+Adamant Nature
+- Stone Edge
+- Stealth Rock
+- Earthquake
+- Spikes

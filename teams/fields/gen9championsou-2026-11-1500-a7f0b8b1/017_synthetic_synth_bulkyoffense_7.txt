@@ -1,0 +1,53 @@
+Rillaboom @ Terrain Extender
+Ability: Grassy Surge
+EVs: 24 HP / 32 Atk / 10 Spe
+Adamant Nature
+- Protect
+- Grassy Glide
+- Wood Hammer
+- Leech Seed
+
+Dragalge-Mega @ Dragalgite
+Ability: Regenerator
+EVs: 10 HP / 32 SpA / 24 Spe
+Modest Nature
+- Scald
+- Draco Meteor
+- Sludge Bomb
+- Substitute
+
+Samurott-Hisui @ Choice Scarf
+Ability: Sharpness
+EVs: 26 HP / 32 Atk / 8 Spe
+Adamant Nature
+- Sacred Sword
+- Ceaseless Edge
+- Razor Shell
+- Flip Turn
+
+Blaziken @ Life Orb
+Ability: Speed Boost
+EVs: 2 HP / 32 Atk / 32 Spe
+Adamant Nature
+- Flare Blitz
+- Protect
+- Close Combat
+- Knock Off
+
+Toxapex @ Leftovers
+Ability: Regenerator
+EVs: 32 HP / 32 Def / 2 SpA
+Bold Nature
+- Liquidation
+- Haze
+- Baneful Bunker
+- Recover
+
+Corviknight @ Rocky Helmet
+Ability: Mirror Armor
+EVs: 32 HP / 32 Def / 2 SpD
+Impish Nature
+- Defog
+- Roost
+- Brave Bird
+- Iron Defense

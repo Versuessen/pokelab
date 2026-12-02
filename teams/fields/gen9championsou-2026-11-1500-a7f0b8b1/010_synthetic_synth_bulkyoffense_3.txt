@@ -1,0 +1,53 @@
+Slowking-Galar @ Kasib Berry
+Ability: Regenerator
+EVs: 32 HP / 32 SpA / 2 SpD
+Modest Nature
+- Flamethrower
+- Chilly Reception
+- Sludge Bomb
+- Future Sight
+
+Tyranitar @ Chople Berry
+Ability: Sand Stream
+EVs: 32 HP / 32 Def / 2 SpD
+Impish Nature
+- Rock Slide
+- Knock Off
+- Dragon Dance
+- Earthquake
+
+Golisopod-Mega @ Golisopite
+Ability: Tough Claws
+EVs: 32 HP / 32 Atk / 2 SpD
+Adamant Nature
+- Bulk Up
+- Swords Dance
+- Iron Head
+- First Impression
+
+Excadrill @ Air Balloon
+Ability: Mold Breaker
+EVs: 2 HP / 32 Atk / 32 Spe
+Adamant Nature
+- Iron Head
+- Rock Slide
+- Stealth Rock
+- Rock Tomb
+
+Araquanid @ Mystic Water
+Ability: Water Bubble
+EVs: 32 HP / 2 Atk / 32 SpD
+Sassy Nature
+- Infestation
+- Leech Life
+- Surf
+- Sticky Web
+
+Skeledirge @ Leftovers
+Ability: Unaware
+EVs: 32 HP / 28 Def / 6 Spe
+Bold Nature
+- Will-O-Wisp
+- Hex
+- Torch Song
+- Slack Off

@@ -1,0 +1,50 @@
+Dragapult @ Expert Belt
+Ability: Clear Body
+EVs: 2 Atk / 32 SpA / 32 Spe
+Rash Nature
+- Draco Meteor
+- Dragon Tail
+- U-turn
+- Hex
+
+Golisopod-Mega @ Golisopite
+Ability: Tough Claws
+EVs: 32 HP / 32 Atk / 2 SpD
+Adamant Nature
+- Liquidation
+- U-turn
+- Iron Head
+- Leech Life
+
+Garchomp @ Rocky Helmet
+Ability: Rough Skin
+EVs: 32 HP / 32 Def / 2 SpD
+Impish Nature
+- Fire Fang
+- Dragon Tail
+- Stealth Rock
+- Swords Dance
+
+Kingambit @ Black Glasses
+Ability: Supreme Overlord
+EVs: 32 HP / 32 Atk / 2 Def
+Adamant Nature
+- Iron Head
+- Kowtow Cleave
+- Swords Dance
+- Sucker Punch
+
+Ditto @ Choice Scarf
+Ability: Imposter
+EVs: 32 HP
+Quiet Nature
+- Transform
+
+Meganium-Mega @ Meganiumite
+Ability: Mega Sol
+EVs: 21 HP / 32 SpA / 13 Spe
+Modest Nature
+- Dazzling Gleam
+- Synthesis
+- Weather Ball
+- Earth Power

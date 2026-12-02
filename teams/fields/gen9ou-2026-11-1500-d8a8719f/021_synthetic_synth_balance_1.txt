@@ -1,0 +1,59 @@
+Clefable @ Heavy-Duty Boots
+Ability: Unaware
+Tera Type: Dark
+EVs: 248 HP / 8 Def / 252 SpD
+Calm Nature
+- Moonlight
+- Knock Off
+- Wish
+- Encore
+
+Corviknight @ Rocky Helmet
+Ability: Mirror Armor
+Tera Type: Ground
+EVs: 252 HP / 4 Def / 252 SpD
+Careful Nature
+- Roost
+- Defog
+- Brave Bird
+- Body Press
+
+Landorus-Therian @ Choice Scarf
+Ability: Intimidate
+Tera Type: Water
+EVs: 248 HP / 8 Def / 252 Spe
+Timid Nature
+- Earth Power
+- Stone Edge
+- Sandsear Storm
+- Earthquake
+
+Moltres @ Heavy-Duty Boots
+Ability: Flame Body
+Tera Type: Water
+EVs: 248 HP / 252 Def / 8 SpA
+Bold Nature
+- Flamethrower
+- Roost
+- U-turn
+- Will-O-Wisp
+
+Zamazenta @ Life Orb
+Ability: Dauntless Shield
+Tera Type: Steel
+EVs: 104 HP / 248 Def / 156 Spe
+Jolly Nature
+- Roar
+- Iron Defense
+- Crunch
+- Substitute
+
+Kingambit @ Leftovers
+Ability: Supreme Overlord
+Tera Type: Ghost
+EVs: 240 HP / 252 Atk / 16 Spe
+Adamant Nature
+- Kowtow Cleave
+- Iron Head
+- Sucker Punch
+- Swords Dance

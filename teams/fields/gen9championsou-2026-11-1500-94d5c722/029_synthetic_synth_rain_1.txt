@@ -1,0 +1,53 @@
+Pelipper @ Mystic Water
+Ability: Drizzle
+EVs: 32 HP / 32 SpA / 2 SpD
+Modest Nature
+- Hurricane
+- Ice Beam
+- Weather Ball
+- Roost
+
+Meowscarada @ Life Orb
+Ability: Protean
+EVs: 32 Atk / 2 SpD / 32 Spe
+Jolly Nature
+- Triple Axel
+- Flower Trick
+- Knock Off
+- Sucker Punch
+
+Pawmot @ Leppa Berry
+Ability: Iron Fist
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Close Combat
+- Ice Punch
+- Fake Out
+- Double Shock
+
+Garchomp @ Choice Scarf
+Ability: Rough Skin
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Earthquake
+- Dragon Tail
+- Dragon Claw
+- Rock Tomb
+
+Excadrill @ Focus Sash
+Ability: Sand Force
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Iron Head
+- Rapid Spin
+- Earthquake
+- Rock Slide
+
+Corviknight @ Leftovers
+Ability: Mirror Armor
+EVs: 32 HP / 2 Atk / 32 SpD
+Sassy Nature
+- Protect
+- Body Press
+- U-turn
+- Roost

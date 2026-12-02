@@ -1,0 +1,62 @@
+Kingambit (M) @ Leftovers
+Ability: Supreme Overlord
+Tera Type: Ghost
+EVs: 4 HP / 252 Atk / 252 Spe
+Adamant Nature
+- Iron Head
+- Low Kick
+- Sucker Punch
+- Swords Dance
+
+Iron Crown @ Booster Energy
+Ability: Quark Drive
+Hidden Power: Fighting
+Tera Type: Fighting
+EVs: 84 HP / 172 SpA / 252 Spe
+Timid Nature
+IVs: 20 HP / 20 Atk / 20 Def / 20 SpA / 20 SpD / 20 Spe
+- Calm Mind
+- Focus Blast
+- Psychic Noise
+- Tachyon Cutter
+
+Iron Treads @ Booster Energy
+Ability: Quark Drive
+Tera Type: Ghost
+EVs: 240 HP / 52 Def / 24 SpD / 192 Spe
+Jolly Nature
+- Earthquake
+- Endeavor
+- Rapid Spin
+- Stealth Rock
+
+Iron Valiant @ Booster Energy
+Ability: Quark Drive
+Tera Type: Ghost
+EVs: 252 SpA / 4 SpD / 252 Spe
+Timid Nature
+IVs: 0 Atk
+- Calm Mind
+- Focus Blast
+- Moonblast
+- Shadow Ball
+
+Kommo-o (M) @ Leftovers
+Ability: Soundproof
+Tera Type: Ghost
+EVs: 244 HP / 16 Atk / 248 Spe
+Jolly Nature
+- Clangorous Soul
+- Drain Punch
+- Shadow Claw
+- Substitute
+
+Kyurem @ Loaded Dice
+Ability: Pressure
+Tera Type: Ground
+EVs: 220 Atk / 36 SpA / 252 Spe
+Naive Nature
+- Dragon Dance
+- Earth Power
+- Icicle Spear
+- Scale Shot

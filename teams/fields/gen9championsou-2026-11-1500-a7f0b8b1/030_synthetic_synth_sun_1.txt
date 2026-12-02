@@ -1,0 +1,50 @@
+Charizard-Mega-Y @ Charizardite Y
+Ability: Drought
+EVs: 2 HP / 32 SpA / 32 Spe
+Timid Nature
+- Air Slash
+- Weather Ball
+- Solar Beam
+- Dragon Pulse
+
+Venusaur @ Wise Glasses
+Ability: Chlorophyll
+EVs: 2 HP / 32 SpA / 32 Spe
+Modest Nature
+- Growth
+- Weather Ball
+- Sludge Wave
+- Leech Seed
+
+Corviknight @ Rocky Helmet
+Ability: Pressure
+EVs: 32 HP / 32 Def / 2 SpD
+Impish Nature
+- Protect
+- Brave Bird
+- Iron Defense
+- U-turn
+
+Ditto @ Choice Scarf
+Ability: Imposter
+EVs: 32 HP / 2 SpD / 32 Spe
+Timid Nature
+- Transform
+
+Rotom-Wash @ Leftovers
+Ability: Levitate
+EVs: 32 HP / 27 Def / 7 Spe
+Bold Nature
+- Volt Switch
+- Will-O-Wisp
+- Thunderbolt
+- Hydro Pump
+
+Samurott-Hisui @ Black Glasses
+Ability: Sharpness
+EVs: 26 HP / 32 Atk / 8 Spe
+Adamant Nature
+- Sacred Sword
+- Sucker Punch
+- Flip Turn
+- Ceaseless Edge

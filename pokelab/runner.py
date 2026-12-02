@@ -68,6 +68,19 @@ class BatchRunner:
                 raise RuntimeError("preflight failed - see the messages above. Nothing was run.")
 
         self.mine = mine or teamlib.load_team(cfg.path_of("teams.mine"), name="mine")
+        self.field = None
+        self.weights: dict[str, tuple[float, str, str]] = {}
+        if metas is None and cfg.get("teams.field"):
+            from . import field as fieldmod
+            self.field = fieldmod.load(cfg, cfg.get("teams.field"))
+            hold = bool(cfg.get("teams.use_holdout"))
+            metas = []
+            for t in self.field.split(hold):
+                tt = teamlib.load_team(t.path, f"field/{Path(t.path).stem}")
+                metas.append(tt)
+                self.weights[tt.path.stem] = (t.weight, t.archetype, t.source)
+            log(f"field {self.field.field_id}: {len(metas)} "
+                f"{'hold-out' if hold else 'search'} teams")
         if metas is None:
             metas = teamlib.load_dir(cfg.path_of("teams.meta_dir"), "meta")
             inc = cfg.get("teams.meta_include") or []
@@ -98,11 +111,19 @@ class BatchRunner:
                  self.my_engine, self.opp_engine, self.mine.team_id, self.mine.name, c.hash,
                  json.dumps(c.raw, default=str), c.git_sha, c.get("notes", ""), "running",
                  self.kind, commit(c.path_of("server.ps_root"))))
+            if self.field is not None:
+                self.con.execute("UPDATE runs SET field_id=? WHERE run_id=?",
+                                 (self.field.field_id, self.run_id))
             for t in self.metas:
                 mid = t.path.stem
+                w, arch, src = self.weights.get(mid, (None, None, None))
                 self.con.execute(
-                    "INSERT OR IGNORE INTO matchups VALUES (?,?,?,?,?,?)",
-                    (self.run_id, mid, t.team_id, t.name, n, int(mid in self.holdout)))
+                    "INSERT OR IGNORE INTO matchups (run_id, matchup_id, opp_team_id, "
+                    "opp_team_name, target_battles, is_holdout, weight, archetype, source) "
+                    "VALUES (?,?,?,?,?,?,?,?,?)",
+                    (self.run_id, mid, t.team_id, t.name, n,
+                     int(mid in self.holdout or bool(self.cfg.get("teams.use_holdout"))),
+                     w, arch, src))
                 for s, start in enumerate(range(0, n, shard)):
                     self.con.execute(
                         "INSERT OR IGNORE INTO work (run_id,matchup_id,shard,target) "
@@ -156,7 +177,10 @@ class BatchRunner:
                 except Cancelled:
                     pass
                 except Exception as exc:
+                    import traceback
+                    tb = traceback.format_exception(exc)[-3:]
                     self.log(f"[fail] {matchup}#{shard}: {exc}")
+                    self.log("[fail]   " + "".join(tb).strip().replace("\n", "\n[fail]   "))
                 self._emit_progress()
         self._sampler_stop.set()
 

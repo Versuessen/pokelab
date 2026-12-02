@@ -1,0 +1,53 @@
+Hippowdon @ Leftovers
+Ability: Sand Stream
+EVs: 32 HP / 32 Def / 2 SpD
+Impish Nature
+- Whirlwind
+- Earthquake
+- Slack Off
+- Ice Fang
+
+Garchomp @ Rocky Helmet
+Ability: Rough Skin
+EVs: 32 HP / 17 Def / 17 Spe
+Timid Nature
+- Draco Meteor
+- Swords Dance
+- Earthquake
+- Fire Blast
+
+Slowking-Galar @ Shuca Berry
+Ability: Regenerator
+EVs: 32 HP / 32 Def / 2 SpD
+Relaxed Nature
+- Chilly Reception
+- Flamethrower
+- Toxic
+- Thunder Wave
+
+Charizard-Mega-X @ Charizardite X
+Ability: Tough Claws
+EVs: 10 HP / 30 Atk / 26 Spe
+Jolly Nature
+- Flare Blitz
+- Dragon Dance
+- Breaking Swipe
+- Thunder Punch
+
+Volcarona @ Focus Sash
+Ability: Flame Body
+EVs: 1 HP / 32 SpA / 1 SpD / 32 Spe
+Modest Nature
+- Fiery Dance
+- Bug Buzz
+- Psychic
+- Quiver Dance
+
+Samurott-Hisui @ Black Glasses
+Ability: Sharpness
+EVs: 32 HP / 22 Atk / 10 SpD / 2 Spe
+Adamant Nature
+- Sucker Punch
+- Flip Turn
+- Ceaseless Edge
+- Knock Off

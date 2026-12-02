@@ -1,0 +1,53 @@
+Scizor @ Metal Coat
+Ability: Technician
+EVs: 6 HP / 32 Atk / 28 Spe
+Adamant Nature
+- Bullet Punch
+- Swords Dance
+- U-turn
+- Knock Off
+
+Starmie @ Expert Belt
+Ability: Natural Cure
+EVs: 2 HP / 32 SpA / 32 Spe
+Timid Nature
+- Psychic
+- Psyshock
+- Thunderbolt
+- Scald
+
+Araquanid @ Leftovers
+Ability: Water Bubble
+EVs: 32 HP / 32 Atk / 2 SpD
+Adamant Nature
+- Sticky Web
+- Stockpile
+- Liquidation
+- Leech Life
+
+Garchomp @ Rocky Helmet
+Ability: Rough Skin
+EVs: 32 HP / 31 Def / 3 Spe
+Impish Nature
+- Earthquake
+- Flamethrower
+- Stealth Rock
+- Poison Jab
+
+Hatterene @ Sitrus Berry
+Ability: Magic Bounce
+EVs: 32 HP / 32 Def / 2 SpA
+Bold Nature
+- Psychic Noise
+- Nuzzle
+- Dazzling Gleam
+- Healing Wish
+
+Glimmora @ Choice Scarf
+Ability: Toxic Debris
+EVs: 2 Def / 32 SpA / 32 Spe
+Timid Nature
+- Power Gem
+- Sludge Bomb
+- Meteor Beam
+- Sludge Wave

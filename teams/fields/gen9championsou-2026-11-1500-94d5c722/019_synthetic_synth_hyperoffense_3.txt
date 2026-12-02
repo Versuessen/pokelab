@@ -1,0 +1,53 @@
+Lopunny-Mega @ Lopunnite
+Ability: Scrappy
+EVs: 9 HP / 32 Atk / 25 Spe
+Adamant Nature
+- U-turn
+- Swords Dance
+- Ice Punch
+- Fake Out
+
+Primarina @ Choice Scarf
+Ability: Torrent
+EVs: 32 HP / 32 SpA / 2 Spe
+Modest Nature
+- Sparkling Aria
+- Surf
+- Moonblast
+- Psychic Noise
+
+Dragapult @ Leftovers
+Ability: Infiltrator
+EVs: 10 Atk / 24 SpA / 32 Spe
+Hasty Nature
+- Dragon Dance
+- Flamethrower
+- Shadow Ball
+- Thunder Wave
+
+Glimmora @ Focus Sash
+Ability: Toxic Debris
+EVs: 32 SpA / 32 Spe
+Timid Nature
+- Energy Ball
+- Stealth Rock
+- Earth Power
+- Toxic
+
+Charizard-Mega-X @ Charizardite X
+Ability: Tough Claws
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Dragon Claw
+- Flare Blitz
+- Dragon Dance
+- Roost
+
+Excadrill @ Life Orb
+Ability: Mold Breaker
+EVs: 32 Atk / 2 Def / 32 Spe
+Jolly Nature
+- Earthquake
+- Iron Head
+- Rapid Spin
+- Rock Slide

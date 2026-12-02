@@ -90,3 +90,14 @@ CREATE TABLE IF NOT EXISTS format_cache (
   ps_commit TEXT, format TEXT, info_json TEXT,
   PRIMARY KEY (ps_commit, format)
 );
+
+-- v2 Phase 1 ----------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS fields (
+  field_id TEXT PRIMARY KEY, format TEXT, created_at TEXT,
+  shares_json TEXT, share_source TEXT, meta_json TEXT
+);
+CREATE TABLE IF NOT EXISTS field_teams (
+  field_id TEXT, idx INTEGER, team_id TEXT, name TEXT, source TEXT, author TEXT,
+  archetype TEXT, weight REAL, holdout INTEGER, path TEXT,
+  PRIMARY KEY (field_id, idx)
+);

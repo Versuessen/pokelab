@@ -1,0 +1,53 @@
+Quaquaval @ Sitrus Berry
+Ability: Moxie
+EVs: 32 Atk / 32 Spe
+Adamant Nature
+- Rapid Spin
+- Roost
+- Ice Spinner
+- Close Combat
+
+Excadrill @ Air Balloon
+Ability: Mold Breaker
+EVs: 32 HP / 29 SpD / 5 Spe
+Careful Nature
+- Earthquake
+- Iron Head
+- Rapid Spin
+- Swords Dance
+
+Hawlucha @ Grassy Seed
+Ability: Unburden
+EVs: 27 HP / 32 Atk / 7 Spe
+Adamant Nature
+- Encore
+- Substitute
+- Close Combat
+- Acrobatics
+
+Corviknight @ Leftovers
+Ability: Pressure
+EVs: 32 HP / 32 Def / 2 SpD
+Bold Nature
+- Roost
+- Body Press
+- Brave Bird
+- U-turn
+
+Cinderace @ Choice Scarf
+Ability: Libero
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Gunk Shot
+- Pyro Ball
+- Sucker Punch
+- U-turn
+
+Garchomp @ Rocky Helmet
+Ability: Rough Skin
+EVs: 32 HP / 17 Def / 17 Spe
+Timid Nature
+- Flamethrower
+- Stealth Rock
+- Draco Meteor
+- Spikes

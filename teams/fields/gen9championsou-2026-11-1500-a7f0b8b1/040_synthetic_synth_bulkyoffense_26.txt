@@ -1,0 +1,53 @@
+Mamoswine @ Never-Melt Ice
+Ability: Thick Fat
+EVs: 32 Atk / 2 SpA / 32 Spe
+Naive Nature
+- Earthquake
+- Freeze-Dry
+- Endeavor
+- Icicle Crash
+
+Rillaboom @ Terrain Extender
+Ability: Grassy Surge
+EVs: 32 HP / 2 Atk / 32 Def
+Impish Nature
+- Wood Hammer
+- Knock Off
+- U-turn
+- Fake Out
+
+Hydreigon @ Choice Scarf
+Ability: Levitate
+EVs: 2 HP / 32 SpA / 32 Spe
+Modest Nature
+- Dark Pulse
+- Flamethrower
+- Draco Meteor
+- Flash Cannon
+
+Kingambit @ Black Glasses
+Ability: Supreme Overlord
+EVs: 16 HP / 32 Atk / 18 Spe
+Adamant Nature
+- Swords Dance
+- Low Kick
+- Iron Head
+- Sucker Punch
+
+Aegislash @ Air Balloon
+Ability: Stance Change
+EVs: 32 HP / 32 SpA / 2 SpD
+Modest Nature
+- King's Shield
+- Swords Dance
+- Flash Cannon
+- Poltergeist
+
+Garchomp @ Rocky Helmet
+Ability: Rough Skin
+EVs: 12 HP / 2 Atk / 20 SpA / 32 Spe
+Naive Nature
+- Earth Power
+- Draco Meteor
+- Dragon Tail
+- Earthquake

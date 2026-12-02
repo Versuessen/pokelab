@@ -1,0 +1,53 @@
+Aegislash @ Spell Tag
+Ability: Stance Change
+EVs: 32 Atk / 2 SpA / 32 Spe
+Naughty Nature
+- Close Combat
+- Shadow Sneak
+- Iron Defense
+- Swords Dance
+
+Hydreigon @ Choice Scarf
+Ability: Levitate
+EVs: 2 HP / 32 SpA / 32 Spe
+Modest Nature
+- Flash Cannon
+- Draco Meteor
+- Dark Pulse
+- Flamethrower
+
+Clefable-Mega @ Clefablite
+Ability: Magic Bounce
+EVs: 32 HP / 15 Def / 8 SpA / 11 SpD
+Bold Nature
+- Moonblast
+- Air Slash
+- Flamethrower
+- Protect
+
+Samurott-Hisui @ Focus Sash
+Ability: Sharpness
+EVs: 32 Atk / 2 SpA / 32 Spe
+Naive Nature
+- Flip Turn
+- Ceaseless Edge
+- Swords Dance
+- Aqua Cutter
+
+Rillaboom @ Expert Belt
+Ability: Grassy Surge
+EVs: 2 HP / 32 Atk / 32 Spe
+Adamant Nature
+- High Horsepower
+- Knock Off
+- Grassy Glide
+- Swords Dance
+
+Mimikyu @ Life Orb
+Ability: Disguise
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Shadow Claw
+- Swords Dance
+- Play Rough
+- Destiny Bond

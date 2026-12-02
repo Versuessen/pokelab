@@ -30,6 +30,10 @@ ADDED_COLUMNS = [
     ("runs", "engine_versions", "TEXT"),
     ("runs", "opp_engine_detail", "TEXT"),
     ("seat_map", "engine", "TEXT"),
+    ("matchups", "weight", "REAL"),
+    ("matchups", "archetype", "TEXT"),
+    ("matchups", "source", "TEXT"),
+    ("runs", "field_id", "TEXT"),
 ]
 
 _lock = threading.Lock()

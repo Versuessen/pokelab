@@ -1,0 +1,59 @@
+Clodsire @ Leftovers
+Ability: Unaware
+Tera Type: Poison
+EVs: 248 HP / 8 Def / 252 SpD
+Careful Nature
+- Amnesia
+- Poison Jab
+- Earthquake
+- Recover
+
+Gliscor @ Toxic Orb
+Ability: Poison Heal
+Tera Type: Water
+EVs: 252 HP / 36 Def / 220 SpD
+Careful Nature
+- Knock Off
+- Facade
+- Earthquake
+- Toxic
+
+Blissey @ Heavy-Duty Boots
+Ability: Natural Cure
+Tera Type: Ghost
+EVs: 88 HP / 168 Def / 252 SpD
+Calm Nature
+- Seismic Toss
+- Soft-Boiled
+- Healing Wish
+- Calm Mind
+
+Dondozo @ Heavy-Duty Boots
+Ability: Unaware
+Tera Type: Fighting
+EVs: 248 HP / 252 Def / 8 SpD
+Impish Nature
+- Rest
+- Curse
+- Sleep Talk
+- Waterfall
+
+Clefable @ Leftovers
+Ability: Magic Guard
+Tera Type: Water
+EVs: 252 HP / 252 Def / 4 SpD
+Bold Nature
+- Moonblast
+- Moonlight
+- Knock Off
+- Protect
+
+Iron Treads @ Booster Energy
+Ability: Quark Drive
+Tera Type: Water
+EVs: 156 HP / 64 Atk / 96 SpD / 192 Spe
+Jolly Nature
+- Stealth Rock
+- Knock Off
+- Rapid Spin
+- Earthquake

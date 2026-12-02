@@ -1,0 +1,53 @@
+Hatterene @ Rocky Helmet
+Ability: Magic Bounce
+EVs: 32 HP / 32 Def / 2 SpD
+Bold Nature
+- Psychic Noise
+- Shadow Ball
+- Healing Wish
+- Draining Kiss
+
+Excadrill @ Chople Berry
+Ability: Sand Rush
+EVs: 28 HP / 6 Atk / 32 Spe
+Jolly Nature
+- Stealth Rock
+- Iron Head
+- Rock Slide
+- Earthquake
+
+Slowking-Galar @ Colbur Berry
+Ability: Regenerator
+EVs: 32 HP / 2 SpA / 32 SpD
+Modest Nature
+- Thunder Wave
+- Sludge Bomb
+- Chilly Reception
+- Calm Mind
+
+Rillaboom @ Choice Scarf
+Ability: Grassy Surge
+EVs: 24 HP / 32 Atk / 10 Spe
+Adamant Nature
+- U-turn
+- Knock Off
+- Wood Hammer
+- Superpower
+
+Corviknight @ Leftovers
+Ability: Pressure
+EVs: 32 HP / 32 Def / 2 SpD
+Impish Nature
+- Brave Bird
+- Taunt
+- Roost
+- Defog
+
+Archaludon @ Shuca Berry
+Ability: Stamina
+EVs: 25 HP / 32 SpA / 9 Spe
+Modest Nature
+- Draco Meteor
+- Flash Cannon
+- Dragon Pulse
+- Thunder Wave

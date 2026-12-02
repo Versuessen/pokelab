@@ -1,0 +1,53 @@
+Hawlucha (M) @ Grassy Seed
+Ability: Unburden
+EVs: 20 HP / 28 Atk / 4 Spe
+Adamant Nature
+- Acrobatics
+- Close Combat
+- Substitute
+- Swords Dance
+
+Dragapult (M) @ Life Orb
+Ability: Clear Body
+EVs: 28 SpA / 28 Spe
+Naive Nature
+- Draco Meteor
+- Dragon Darts
+- Fire Blast
+- Shadow Ball
+
+Glimmora (M) @ Red Card
+Ability: Toxic Debris
+EVs: 28 HP / 20 Def / 4 Spe
+Bold Nature
+- Mortal Spin
+- Mud Shot
+- Power Gem
+- Stealth Rock
+
+Golisopod (M) @ Golisopite
+Ability: Emergency Exit
+EVs: 4 HP / 28 Atk / 28 Spe
+Adamant Nature
+- Aqua Jet
+- Close Combat
+- Leech Life
+- Swords Dance
+
+Primarina (M) @ Sitrus Berry
+Ability: Torrent
+EVs: 28 HP / 4 SpA / 20 Spe
+Modest Nature
+- Calm Mind
+- Encore
+- Moonblast
+- Sparkling Aria
+
+Rillaboom (M) @ Terrain Extender
+Ability: Grassy Surge
+EVs: 20 HP / 28 Atk / 4 Spe
+Adamant Nature
+- Grassy Glide
+- Knock Off
+- Superpower
+- U-turn

@@ -1,0 +1,53 @@
+Absol-Mega-Z @ Absolite Z
+Ability: Sharpness
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Sucker Punch
+- Shadow Claw
+- Close Combat
+- Shadow Sneak
+
+Volcarona @ Leftovers
+Ability: Flame Body
+EVs: 32 HP / 32 Def / 2 SpA
+Bold Nature
+- Quiver Dance
+- Fiery Dance
+- Bug Buzz
+- Flamethrower
+
+Corviknight @ Expert Belt
+Ability: Pressure
+EVs: 32 HP / 32 Def / 2 SpD
+Relaxed Nature
+- Defog
+- Brave Bird
+- Iron Defense
+- U-turn
+
+Toxapex @ Rocky Helmet
+Ability: Regenerator
+EVs: 32 HP / 32 Def / 2 SpD
+Impish Nature
+- Baneful Bunker
+- Recover
+- Infestation
+- Surf
+
+Blaziken @ Life Orb
+Ability: Speed Boost
+EVs: 4 HP / 30 Atk / 32 Spe
+Jolly Nature
+- Flare Blitz
+- Protect
+- Fire Punch
+- Rock Slide
+
+Weavile @ Never-Melt Ice
+Ability: Pressure
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Triple Axel
+- Poison Jab
+- Knock Off
+- Ice Shard

@@ -1,0 +1,59 @@
+Great Tusk @ Booster Energy
+Ability: Protosynthesis
+Tera Type: Ghost
+EVs: 252 HP / 4 Atk / 252 Spe
+Jolly Nature
+- Stealth Rock
+- Ice Spinner
+- Rapid Spin
+- Taunt
+
+Gholdengo @ Air Balloon
+Ability: Good as Gold
+Tera Type: Steel
+EVs: 4 Def / 252 SpA / 252 Spe
+Timid Nature
+- Hex
+- Dazzling Gleam
+- Recover
+- Substitute
+
+Ting-Lu @ Leftovers
+Ability: Vessel of Ruin
+Tera Type: Poison
+EVs: 252 HP / 4 Atk / 252 Def
+Relaxed Nature
+- Payback
+- Earthquake
+- Whirlwind
+- Rest
+
+Slowking-Galar @ Heavy-Duty Boots
+Ability: Regenerator
+Tera Type: Dark
+EVs: 212 HP / 196 Def / 88 SpA
+Calm Nature
+- Chilly Reception
+- Psyshock
+- Future Sight
+- Sludge Bomb
+
+Zamazenta @ Light Clay
+Ability: Dauntless Shield
+Tera Type: Steel
+EVs: 248 HP / 104 SpD / 156 Spe
+Jolly Nature
+- Stone Edge
+- Crunch
+- Close Combat
+- Rest
+
+Clefable @ Leftovers
+Ability: Magic Guard
+Tera Type: Water
+EVs: 252 HP / 252 Def / 4 SpD
+Bold Nature
+- Stealth Rock
+- Stored Power
+- Calm Mind
+- Moonblast

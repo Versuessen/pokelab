@@ -1,0 +1,59 @@
+Zamazenta @ Leftovers
+Ability: Dauntless Shield
+Tera Type: Fire
+EVs: 252 HP / 4 Atk / 252 Spe
+Jolly Nature
+- Iron Defense
+- Heavy Slam
+- Roar
+- Close Combat
+
+Cinderace @ Heavy-Duty Boots
+Ability: Libero
+Tera Type: Fire
+EVs: 4 HP / 252 SpA / 252 Spe
+Timid Nature
+- Court Change
+- Will-O-Wisp
+- Pyro Ball
+- Sucker Punch
+
+Ogerpon-Wellspring @ Wellspring Mask
+Ability: Water Absorb
+Tera Type: Water
+EVs: 4 HP / 252 Atk / 252 Spe
+Jolly Nature
+- Trailblaze
+- Knock Off
+- Ivy Cudgel
+- U-turn
+
+Samurott-Hisui @ Heavy-Duty Boots
+Ability: Sharpness
+Tera Type: Water
+EVs: 248 HP / 84 Atk / 120 SpD / 56 Spe
+Adamant Nature
+- Ceaseless Edge
+- Aqua Jet
+- Razor Shell
+- Sacred Sword
+
+Hatterene @ Eject Button
+Ability: Magic Bounce
+Tera Type: Water
+EVs: 252 HP / 252 Def / 4 SpD
+Bold Nature
+- Mystical Fire
+- Nuzzle
+- Healing Wish
+- Misty Explosion
+
+Manaphy @ Leftovers
+Ability: Hydration
+Tera Type: Grass
+EVs: 252 HP / 4 SpA / 252 Spe
+Timid Nature
+- Substitute
+- Skill Swap
+- Surf
+- Alluring Voice

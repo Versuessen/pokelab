@@ -1,0 +1,53 @@
+Volcarona @ Silver Powder
+Ability: Flame Body
+EVs: 32 HP / 32 Def / 2 SpD
+Bold Nature
+- Bug Buzz
+- Fiery Dance
+- Quiver Dance
+- Hurricane
+
+Tinkaton @ Focus Sash
+Ability: Mold Breaker
+EVs: 20 HP / 14 Atk / 32 Spe
+Jolly Nature
+- Swords Dance
+- Gigaton Hammer
+- Stealth Rock
+- Play Rough
+
+Archaludon @ Leftovers
+Ability: Stamina
+EVs: 32 HP / 2 Def / 32 SpD
+Relaxed Nature
+- Flash Cannon
+- Electro Shot
+- Aura Sphere
+- Stealth Rock
+
+Ninetales-Alola @ Babiri Berry
+Ability: Snow Warning
+EVs: 1 HP / 6 Def / 32 SpA / 27 Spe
+Timid Nature
+- Dark Pulse
+- Freeze-Dry
+- Safeguard
+- Chilling Water
+
+Starmie @ Life Orb
+Ability: Analytic
+EVs: 2 HP / 32 SpA / 32 Spe
+Timid Nature
+- Hydro Pump
+- Scald
+- Expanding Force
+- Ice Beam
+
+Blastoise @ White Herb
+Ability: Torrent
+EVs: 2 HP / 32 SpA / 32 Spe
+Modest Nature
+- Ice Beam
+- Haze
+- Surf
+- Shell Smash

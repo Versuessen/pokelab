@@ -1,0 +1,59 @@
+Hydrapple @ Rocky Helmet
+Ability: Supersweet Syrup
+Tera Type: Steel
+EVs: 208 HP / 172 Def / 88 SpA / 40 Spe
+Bold Nature
+- Fickle Beam
+- Draco Meteor
+- Substitute
+- Earth Power
+
+Gholdengo @ Air Balloon
+Ability: Good as Gold
+Tera Type: Fairy
+EVs: 244 HP / 196 Def / 68 Spe
+Bold Nature
+- Shadow Ball
+- Hex
+- Recover
+- Dazzling Gleam
+
+Dragapult @ Life Orb
+Ability: Clear Body
+Tera Type: Dragon
+EVs: 4 Atk / 252 SpA / 252 Spe
+Naive Nature
+- Will-O-Wisp
+- Draco Meteor
+- Shadow Ball
+- Thunder Wave
+
+Kingambit @ Leftovers
+Ability: Supreme Overlord
+Tera Type: Dark
+EVs: 252 Atk / 4 Def / 252 Spe
+Adamant Nature
+- Swords Dance
+- Kowtow Cleave
+- Sucker Punch
+- Low Kick
+
+Gliscor @ Toxic Orb
+Ability: Poison Heal
+Tera Type: Fairy
+EVs: 244 HP / 252 Def / 12 SpD
+Impish Nature
+- Protect
+- Stealth Rock
+- Earthquake
+- Facade
+
+Darkrai @ Life Orb
+Ability: Bad Dreams
+Tera Type: Ghost
+EVs: 4 HP / 252 SpA / 252 Spe
+Timid Nature
+- Trick
+- Dark Pulse
+- Focus Blast
+- Sludge Bomb

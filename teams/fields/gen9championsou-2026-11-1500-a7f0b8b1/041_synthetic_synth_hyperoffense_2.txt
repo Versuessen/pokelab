@@ -1,0 +1,53 @@
+Cinderace @ Choice Scarf
+Ability: Libero
+EVs: 32 Atk / 2 Def / 32 Spe
+Adamant Nature
+- Acrobatics
+- Pyro Ball
+- High Jump Kick
+- U-turn
+
+Blaziken @ Focus Sash
+Ability: Speed Boost
+EVs: 4 HP / 25 Atk / 10 Def / 27 Spe
+Lonely Nature
+- Close Combat
+- Flare Blitz
+- Protect
+- Earthquake
+
+Annihilape @ Leftovers
+Ability: Defiant
+EVs: 32 HP / 2 Atk / 32 SpD
+Careful Nature
+- Bulk Up
+- Rest
+- Drain Punch
+- Rage Fist
+
+Excadrill @ Air Balloon
+Ability: Mold Breaker
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Iron Head
+- Swords Dance
+- Earthquake
+- Stealth Rock
+
+Absol-Mega-Z @ Absolite Z
+Ability: Sharpness
+EVs: 2 HP / 32 Atk / 32 Spe
+Adamant Nature
+- Close Combat
+- Shadow Claw
+- Swords Dance
+- Sucker Punch
+
+Rillaboom @ Terrain Extender
+Ability: Grassy Surge
+EVs: 32 Atk / 32 Spe
+Adamant Nature
+- High Horsepower
+- Wood Hammer
+- Grassy Glide
+- U-turn

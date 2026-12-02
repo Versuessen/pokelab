@@ -1,0 +1,53 @@
+Hatterene @ Leftovers
+Ability: Magic Bounce
+EVs: 32 HP / 32 Def / 2 Spe
+Bold Nature
+- Psychic Noise
+- Nuzzle
+- Mystical Fire
+- Calm Mind
+
+Blaziken @ Focus Sash
+Ability: Speed Boost
+EVs: 2 HP / 32 Atk / 32 Spe
+Adamant Nature
+- Earthquake
+- Bulk Up
+- Close Combat
+- Swords Dance
+
+Absol-Mega-Z @ Absolite Z
+Ability: Sharpness
+EVs: 2 HP / 32 Atk / 32 Spe
+Adamant Nature
+- Shadow Sneak
+- Sucker Punch
+- Shadow Claw
+- Close Combat
+
+Hydreigon @ Choice Scarf
+Ability: Levitate
+EVs: 2 HP / 32 SpA / 32 Spe
+Timid Nature
+- Earth Power
+- Draco Meteor
+- Dark Pulse
+- Focus Blast
+
+Ceruledge @ Air Balloon
+Ability: Weak Armor
+EVs: 1 HP / 32 Atk / 1 SpD / 32 Spe
+Adamant Nature
+- Shadow Sneak
+- Bitter Blade
+- Close Combat
+- Swords Dance
+
+Rillaboom @ Miracle Seed
+Ability: Grassy Surge
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Swords Dance
+- Wood Hammer
+- Knock Off
+- Superpower

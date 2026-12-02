@@ -1,0 +1,50 @@
+Samurott-Hisui @ Focus Sash
+Ability: Sharpness
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Aqua Cutter
+- Taunt
+- Sucker Punch
+- Encore
+
+Lopunny-Mega @ Lopunnite
+Ability: Scrappy
+EVs: 32 Atk / 2 Def / 32 Spe
+Adamant Nature
+- Mach Punch
+- Fake Out
+- U-turn
+- Acrobatics
+
+Toxapex @ Leftovers
+Ability: Regenerator
+EVs: 32 HP / 32 Def
+Relaxed Nature
+- Infestation
+- Poison Jab
+- Haze
+- Surf
+
+Ditto @ Choice Scarf
+Ability: Imposter
+EVs: 32 HP / 2 Def / 32 Spe
+Timid Nature
+- Transform
+
+Aegislash @ Wise Glasses
+Ability: Stance Change
+EVs: 32 HP / 2 Atk / 32 SpA
+Quiet Nature
+- King's Shield
+- Flash Cannon
+- Shadow Ball
+- Swords Dance
+
+Pelipper @ Life Orb
+Ability: Drizzle
+EVs: 2 HP / 32 SpA / 32 Spe
+Timid Nature
+- Ice Beam
+- Weather Ball
+- Hurricane
+- Roost

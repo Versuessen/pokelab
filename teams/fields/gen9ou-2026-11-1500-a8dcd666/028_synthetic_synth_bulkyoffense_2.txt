@@ -1,0 +1,59 @@
+Kyurem @ Assault Vest
+Ability: Pressure
+Tera Type: Ground
+EVs: 252 SpA / 4 SpD / 252 Spe
+Timid Nature
+- Earth Power
+- Draco Meteor
+- Ice Beam
+- Freeze-Dry
+
+Ogerpon @ Choice Band
+Ability: Defiant
+Tera Type: Grass
+EVs: 252 Atk / 4 Def / 252 Spe
+Jolly Nature
+- Ivy Cudgel
+- Knock Off
+- Low Kick
+- U-turn
+
+Darkrai @ Life Orb
+Ability: Bad Dreams
+Tera Type: Ghost
+EVs: 252 SpA / 4 SpD / 252 Spe
+Timid Nature
+- Trick
+- Will-O-Wisp
+- Sludge Bomb
+- Focus Blast
+
+Gholdengo @ Air Balloon
+Ability: Good as Gold
+Tera Type: Ghost
+EVs: 76 Def / 252 SpA / 180 Spe
+Modest Nature
+- Shadow Ball
+- Make It Rain
+- Thunderbolt
+- Dazzling Gleam
+
+Iron Treads @ Booster Energy
+Ability: Quark Drive
+Tera Type: Ghost
+EVs: 4 HP / 252 Atk / 252 Spe
+Jolly Nature
+- Heavy Slam
+- Stealth Rock
+- Earthquake
+- Volt Switch
+
+Gliscor @ Toxic Orb
+Ability: Poison Heal
+Tera Type: Normal
+EVs: 252 HP / 252 Def
+Impish Nature
+- Protect
+- Knock Off
+- Spikes
+- X-Scissor

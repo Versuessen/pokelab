@@ -1,0 +1,59 @@
+Slowking-Galar @ Toxic Orb
+Ability: Regenerator
+Tera Type: Water
+EVs: 252 HP / 4 SpA / 252 SpD
+Sassy Nature
+- Chilly Reception
+- Sludge Bomb
+- Future Sight
+- Toxic
+
+Samurott-Hisui @ Focus Sash
+Ability: Sharpness
+Tera Type: Poison
+EVs: 128 HP / 128 Atk / 252 Spe
+Jolly Nature
+- Flip Turn
+- Knock Off
+- Sacred Sword
+- Sucker Punch
+
+Alomomola @ Rocky Helmet
+Ability: Regenerator
+Tera Type: Normal
+EVs: 252 HP / 196 Def / 60 SpD
+Sassy Nature
+- Protect
+- Scald
+- Wish
+- Flip Turn
+
+Dragapult @ Life Orb
+Ability: Clear Body
+Tera Type: Poison
+EVs: 252 SpA / 4 SpD / 252 Spe
+Timid Nature
+- Draco Meteor
+- Hex
+- Shadow Ball
+- Will-O-Wisp
+
+Iron Treads @ Clear Amulet
+Ability: Quark Drive
+Tera Type: Ghost
+EVs: 4 HP / 252 Atk / 64 SpD / 188 Spe
+Jolly Nature
+- Rapid Spin
+- Earthquake
+- Stealth Rock
+- Iron Head
+
+Hoopa-Unbound @ Choice Band
+Ability: Magician
+Tera Type: Psychic
+EVs: 252 HP / 180 Def / 76 SpA
+Quiet Nature
+- Thunderbolt
+- Drain Punch
+- Dark Pulse
+- Hyperspace Fury

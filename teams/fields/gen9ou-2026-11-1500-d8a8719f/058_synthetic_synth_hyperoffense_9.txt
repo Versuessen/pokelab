@@ -1,0 +1,59 @@
+Great Tusk @ Booster Energy
+Ability: Protosynthesis
+Tera Type: Water
+EVs: 4 HP / 252 Atk / 252 Spe
+Jolly Nature
+- Rapid Spin
+- Stealth Rock
+- Ice Spinner
+- Headlong Rush
+
+Raging Bolt @ Choice Specs
+Ability: Protosynthesis
+Tera Type: Fairy
+EVs: 196 HP / 252 SpA / 60 Spe
+Modest Nature
+- Thunderclap
+- Thunderbolt
+- Dragon Pulse
+- Draco Meteor
+
+Kingambit @ Leftovers
+Ability: Supreme Overlord
+Tera Type: Ghost
+EVs: 252 HP / 68 Atk / 188 Spe
+Adamant Nature
+- Iron Head
+- Kowtow Cleave
+- Sucker Punch
+- Brick Break
+
+Iron Valiant @ Booster Energy
+Ability: Quark Drive
+Tera Type: Ghost
+EVs: 4 Def / 252 SpA / 252 Spe
+Timid Nature
+- Swords Dance
+- Moonblast
+- Calm Mind
+- Thunderbolt
+
+Landorus-Therian @ Choice Scarf
+Ability: Intimidate
+Tera Type: Ground
+EVs: 252 Atk / 4 Def / 252 Spe
+Jolly Nature
+- Stone Edge
+- Outrage
+- U-turn
+- Hammer Arm
+
+Primarina @ Leftovers
+Ability: Liquid Voice
+Tera Type: Ground
+EVs: 168 HP / 252 SpA / 88 Spe
+Modest Nature
+- Calm Mind
+- Hydro Pump
+- Surf
+- Moonblast

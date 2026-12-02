@@ -1,0 +1,53 @@
+Clefable @ Sitrus Berry
+Ability: Magic Guard
+EVs: 32 HP / 32 Def / 2 SpA
+Bold Nature
+- Stealth Rock
+- Moonblast
+- Flamethrower
+- Moonlight
+
+Dragalge-Mega @ Dragalgite
+Ability: Regenerator
+EVs: 32 HP / 11 Def / 23 SpD
+Calm Nature
+- Scald
+- Dragon Tail
+- Thunderbolt
+- Dragon Pulse
+
+Hatterene @ Leftovers
+Ability: Magic Bounce
+EVs: 32 HP / 32 Def / 2 SpA
+Relaxed Nature
+- Calm Mind
+- Psychic Noise
+- Draining Kiss
+- Expanding Force
+
+Samurott-Hisui @ Expert Belt
+Ability: Sharpness
+EVs: 32 Atk / 2 SpD / 32 Spe
+Jolly Nature
+- Taunt
+- Flip Turn
+- Swords Dance
+- Sucker Punch
+
+Volcarona @ Miracle Seed
+Ability: Flame Body
+EVs: 32 HP / 29 Def / 5 Spe
+Bold Nature
+- Fiery Dance
+- Quiver Dance
+- Giga Drain
+- Morning Sun
+
+Empoleon @ Shuca Berry
+Ability: Competitive
+EVs: 20 HP / 32 SpA / 14 Spe
+Modest Nature
+- Stealth Rock
+- Flash Cannon
+- Vacuum Wave
+- Ice Beam

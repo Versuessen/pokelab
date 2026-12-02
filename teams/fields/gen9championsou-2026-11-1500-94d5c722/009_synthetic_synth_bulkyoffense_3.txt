@@ -1,0 +1,53 @@
+Charizard-Mega-X @ Charizardite X
+Ability: Tough Claws
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Roost
+- Dragon Claw
+- Dragon Dance
+- Flare Blitz
+
+Hatterene @ Sitrus Berry
+Ability: Magic Bounce
+EVs: 32 HP / 32 SpA / 2 SpD
+Modest Nature
+- Dazzling Gleam
+- Calm Mind
+- Draining Kiss
+- Mystical Fire
+
+Samurott-Hisui @ Choice Scarf
+Ability: Sharpness
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Ceaseless Edge
+- Flip Turn
+- Sucker Punch
+- Aqua Cutter
+
+Meganium-Mega @ Meganiumite
+Ability: Mega Sol
+EVs: 32 HP / 27 SpA / 7 Spe
+Modest Nature
+- Solar Beam
+- Dazzling Gleam
+- Weather Ball
+- Synthesis
+
+Ceruledge @ Life Orb
+Ability: Weak Armor
+EVs: 1 HP / 32 Atk / 1 SpD / 32 Spe
+Jolly Nature
+- Shadow Sneak
+- Bitter Blade
+- Close Combat
+- Swords Dance
+
+Dragapult @ Spell Tag
+Ability: Clear Body
+EVs: 2 Atk / 32 SpA / 32 Spe
+Naive Nature
+- Shadow Ball
+- Hex
+- Double-Edge
+- Dragon Darts

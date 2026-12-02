@@ -1,0 +1,53 @@
+Dragapult @ Life Orb
+Ability: Infiltrator
+EVs: 2 HP / 32 SpA / 32 Spe
+Modest Nature
+- Fire Blast
+- Draco Meteor
+- Flamethrower
+- Hex
+
+Golisopod-Mega @ Golisopite
+Ability: Tough Claws
+EVs: 32 HP / 32 Atk / 2 SpD
+Adamant Nature
+- Close Combat
+- Leech Life
+- Aqua Jet
+- Iron Head
+
+Hydreigon @ Choice Scarf
+Ability: Levitate
+EVs: 32 SpA / 2 SpD / 32 Spe
+Timid Nature
+- Dark Pulse
+- Draco Meteor
+- Earth Power
+- Flamethrower
+
+Glimmora @ Air Balloon
+Ability: Toxic Debris
+EVs: 2 Def / 32 SpA / 32 Spe
+Timid Nature
+- Power Gem
+- Stealth Rock
+- Sludge Bomb
+- Earth Power
+
+Primarina @ Sitrus Berry
+Ability: Liquid Voice
+EVs: 32 HP / 2 Def / 32 SpA
+Quiet Nature
+- Substitute
+- Surf
+- Moonblast
+- Draining Kiss
+
+Dragonite-Mega @ Dragoninite
+Ability: Multiscale
+EVs: 32 HP / 32 SpA / 2 SpD
+Modest Nature
+- Thunder
+- Hurricane
+- Draco Meteor
+- Roost

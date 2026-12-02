@@ -1,0 +1,53 @@
+Dragalge (M) @ Dragalgite
+Ability: Poison Point
+EVs: 4 HP / 28 SpA / 20 Spe
+Modest Nature
+- Draco Meteor
+- Flip Turn
+- Sludge Bomb
+- Thunderbolt
+
+Aegislash (M) @ Colbur Berry
+Ability: Stance Change
+EVs: 28 HP / 28 Atk
+Adamant Nature
+- Close Combat
+- Poltergeist
+- Shadow Sneak
+- Swords Dance
+
+Corviknight (M) @ Leftovers
+Ability: Pressure
+EVs: 28 HP / 28 Def
+Relaxed Nature
+- Brave Bird
+- Defog
+- Roost
+- U-turn
+
+Hippowdon (M) @ Sitrus Berry
+Ability: Sand Stream
+EVs: 28 HP / 4 Def / 20 SpD
+Impish Nature
+- High Horsepower
+- Ice Fang
+- Slack Off
+- Stealth Rock
+
+Rillaboom (M) @ Life Orb
+Ability: Grassy Surge
+EVs: 28 Atk / 28 Spe
+Adamant Nature
+- Drain Punch
+- Grassy Glide
+- Knock Off
+- Swords Dance
+
+Samurott-Hisui (M) @ Choice Scarf
+Ability: Sharpness
+EVs: 28 Atk / 28 Spe
+Jolly Nature
+- Aqua Cutter
+- Ceaseless Edge
+- Flip Turn
+- Sacred Sword

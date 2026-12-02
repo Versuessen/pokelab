@@ -1,0 +1,53 @@
+Venusaur @ Life Orb
+Ability: Chlorophyll
+EVs: 2 HP / 32 SpA / 32 Spe
+Timid Nature
+- Giga Drain
+- Sludge Bomb
+- Growth
+- Weather Ball
+
+Hatterene @ Eject Button
+Ability: Magic Bounce
+EVs: 32 HP / 26 Def / 8 Spe
+Bold Nature
+- Nuzzle
+- Calm Mind
+- Psychic
+- Mystical Fire
+
+Torkoal @ Heat Rock
+Ability: Drought
+EVs: 32 HP / 2 Atk / 32 SpD
+Sassy Nature
+- Lava Plume
+- Overheat
+- Iron Defense
+- Protect
+
+Excadrill @ Shuca Berry
+Ability: Mold Breaker
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Earthquake
+- Rapid Spin
+- Iron Head
+- Swords Dance
+
+Glimmora @ Red Card
+Ability: Toxic Debris
+EVs: 32 HP / 27 Def / 7 Spe
+Bold Nature
+- Mortal Spin
+- Earth Power
+- Sludge Bomb
+- Power Gem
+
+Delphox-Mega @ Delphoxite
+Ability: Levitate
+EVs: 1 HP / 32 SpA / 1 SpD / 32 Spe
+Timid Nature
+- Flamethrower
+- Psychic
+- Nasty Plot
+- Psyshock

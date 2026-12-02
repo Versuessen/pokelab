@@ -1,0 +1,59 @@
+Ting-Lu @ Weakness Policy
+Ability: Vessel of Ruin
+Tera Type: Water
+EVs: 252 HP / 4 Def / 252 SpD
+Careful Nature
+- Whirlwind
+- Earthquake
+- Rest
+- Heavy Slam
+
+Iron Moth @ Booster Energy
+Ability: Quark Drive
+Tera Type: Grass
+EVs: 124 HP / 132 SpA / 252 Spe
+Timid Nature
+- Toxic Spikes
+- Morning Sun
+- Sludge Wave
+- Whirlwind
+
+Rillaboom @ Terrain Extender
+Ability: Grassy Surge
+Tera Type: Dark
+EVs: 4 HP / 252 Atk / 252 Spe
+Adamant Nature
+- High Horsepower
+- Knock Off
+- Wood Hammer
+- Grassy Glide
+
+Clefable @ Leftovers
+Ability: Magic Guard
+Tera Type: Water
+EVs: 176 HP / 252 Def / 80 Spe
+Bold Nature
+- Moonlight
+- Moonblast
+- Thunder Wave
+- Stealth Rock
+
+Cinderace @ Heavy-Duty Boots
+Ability: Libero
+Tera Type: Fire
+EVs: 208 HP / 48 Atk / 252 Spe
+Jolly Nature
+- Court Change
+- Pyro Ball
+- U-turn
+- Sucker Punch
+
+Slowking-Galar @ Colbur Berry
+Ability: Regenerator
+Tera Type: Water
+EVs: 248 HP / 252 Def / 8 SpD
+Relaxed Nature
+- Future Sight
+- Chilly Reception
+- Foul Play
+- Sludge Bomb

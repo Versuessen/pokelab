@@ -1,0 +1,53 @@
+Archaludon @ Rocky Helmet
+Ability: Stamina
+EVs: 21 HP / 32 SpA / 13 Spe
+Modest Nature
+- Protect
+- Flash Cannon
+- Stealth Rock
+- Aura Sphere
+
+Golisopod-Mega @ Golisopite
+Ability: Tough Claws
+EVs: 2 HP / 32 Atk / 32 Spe
+Adamant Nature
+- Swords Dance
+- Close Combat
+- Leech Life
+- First Impression
+
+Excadrill @ Shuca Berry
+Ability: Mold Breaker
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Rapid Spin
+- Earthquake
+- Swords Dance
+- Iron Head
+
+Hydreigon @ Choice Scarf
+Ability: Levitate
+EVs: 2 HP / 32 SpA / 32 Spe
+Modest Nature
+- Flamethrower
+- Earth Power
+- Dark Pulse
+- Draco Meteor
+
+Samurott-Hisui @ Black Glasses
+Ability: Sharpness
+EVs: 2 HP / 32 Atk / 32 Spe
+Adamant Nature
+- Flip Turn
+- Ceaseless Edge
+- Sacred Sword
+- Aqua Cutter
+
+Rotom-Wash @ Leftovers
+Ability: Levitate
+EVs: 32 HP / 32 SpA / 2 SpD
+Modest Nature
+- Will-O-Wisp
+- Rest
+- Volt Switch
+- Hydro Pump

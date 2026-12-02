@@ -1,0 +1,59 @@
+Hawlucha @ Grassy Seed
+Ability: Unburden
+Tera Type: Fire
+EVs: 192 HP / 252 Atk / 64 Spe
+Adamant Nature
+- Swords Dance
+- Acrobatics
+- Close Combat
+- Flying Press
+
+Samurott-Hisui @ Assault Vest
+Ability: Sharpness
+Tera Type: Water
+EVs: 252 Atk / 4 SpD / 252 Spe
+Jolly Nature
+- Sucker Punch
+- Razor Shell
+- Aqua Cutter
+- Ceaseless Edge
+
+Hatterene @ Leftovers
+Ability: Magic Bounce
+Tera Type: Water
+EVs: 252 HP / 204 Def / 52 Spe
+Bold Nature
+- Mystical Fire
+- Pain Split
+- Psyshock
+- Calm Mind
+
+Landorus-Therian @ Rocky Helmet
+Ability: Intimidate
+Tera Type: Rock
+EVs: 4 HP / 252 Atk / 252 Spe
+Jolly Nature
+- Stone Edge
+- Earthquake
+- Hammer Arm
+- Stealth Rock
+
+Gholdengo @ Air Balloon
+Ability: Good as Gold
+Tera Type: Steel
+EVs: 252 SpA / 4 SpD / 252 Spe
+Timid Nature
+- Nasty Plot
+- Recover
+- Thunder Wave
+- Shadow Ball
+
+Corviknight @ Rocky Helmet
+Ability: Pressure
+Tera Type: Ground
+EVs: 248 HP / 252 Def / 8 SpD
+Impish Nature
+- U-turn
+- Iron Defense
+- Defog
+- Bulk Up

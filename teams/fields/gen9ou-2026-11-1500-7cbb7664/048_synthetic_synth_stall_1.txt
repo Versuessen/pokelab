@@ -1,0 +1,59 @@
+Toxapex @ Black Sludge
+Ability: Regenerator
+Tera Type: Ghost
+EVs: 252 HP / 92 Def / 4 SpA / 160 SpD
+Bold Nature
+- Haze
+- Poison Jab
+- Infestation
+- Recover
+
+Clefable @ Heavy-Duty Boots
+Ability: Unaware
+Tera Type: Water
+EVs: 252 HP / 232 Def / 24 SpD
+Bold Nature
+- Knock Off
+- Moonlight
+- Stealth Rock
+- Flamethrower
+
+Corviknight @ Leftovers
+Ability: Pressure
+Tera Type: Fighting
+EVs: 252 HP / 252 Def
+Impish Nature
+- Roost
+- U-turn
+- Brave Bird
+- Body Press
+
+Enamorus @ Choice Scarf
+Ability: Contrary
+Tera Type: Fairy
+EVs: 4 HP / 252 SpA / 252 Spe
+Timid Nature
+- Healing Wish
+- Earth Power
+- Moonblast
+- Mystical Fire
+
+Gholdengo @ Air Balloon
+Ability: Good as Gold
+Tera Type: Fairy
+EVs: 4 HP / 252 SpA / 252 Spe
+Timid Nature
+- Recover
+- Trick
+- Dazzling Gleam
+- Thunder Wave
+
+Scizor @ Leftovers
+Ability: Technician
+Tera Type: Normal
+EVs: 116 HP / 252 Atk / 140 Spe
+Adamant Nature
+- U-turn
+- Bug Bite
+- Close Combat
+- Bullet Punch

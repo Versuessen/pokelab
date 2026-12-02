@@ -1,0 +1,59 @@
+Alomomola @ Assault Vest
+Ability: Regenerator
+Tera Type: Dragon
+EVs: 252 HP / 4 Def / 252 SpD
+Sassy Nature
+- Scald
+- Alluring Voice
+- Protect
+- Body Slam
+
+Great Tusk @ Leftovers
+Ability: Protosynthesis
+Tera Type: Bug
+EVs: 252 Atk / 4 Def / 252 Spe
+Jolly Nature
+- Stealth Rock
+- Taunt
+- Ice Spinner
+- Headlong Rush
+
+Meowscarada @ Choice Scarf
+Ability: Protean
+Tera Type: Ice
+EVs: 252 Atk / 4 Def / 252 Spe
+Jolly Nature
+- Knock Off
+- Trick
+- U-turn
+- Bullet Seed
+
+Raging Bolt @ Booster Energy
+Ability: Protosynthesis
+Tera Type: Fairy
+EVs: 196 HP / 252 SpA / 60 Spe
+Modest Nature
+- Thunderclap
+- Thunderbolt
+- Substitute
+- Dragon Pulse
+
+Ninetales @ Heat Rock
+Ability: Drought
+Tera Type: Fairy
+EVs: 248 HP / 44 SpA / 216 Spe
+Timid Nature
+- Overheat
+- Encore
+- Will-O-Wisp
+- Healing Wish
+
+Iron Valiant @ Booster Energy
+Ability: Quark Drive
+Tera Type: Ghost
+EVs: 4 HP / 20 Atk / 220 SpA / 4 SpD / 252 Spe
+Hasty Nature
+- Psyshock
+- Aura Sphere
+- Calm Mind
+- Moonblast

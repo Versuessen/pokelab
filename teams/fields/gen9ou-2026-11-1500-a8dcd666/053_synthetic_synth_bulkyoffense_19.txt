@@ -1,0 +1,59 @@
+Slowking-Galar @ Heavy-Duty Boots
+Ability: Regenerator
+Tera Type: Water
+EVs: 252 HP / 8 Def / 152 SpA / 96 SpD
+Modest Nature
+- Psychic Noise
+- Future Sight
+- Toxic Spikes
+- Sludge Bomb
+
+Great Tusk @ Booster Energy
+Ability: Protosynthesis
+Tera Type: Ghost
+EVs: 252 Atk / 4 SpD / 252 Spe
+Jolly Nature
+- Ice Spinner
+- Headlong Rush
+- Close Combat
+- Rapid Spin
+
+Gliscor @ Toxic Orb
+Ability: Poison Heal
+Tera Type: Fairy
+EVs: 244 HP / 24 Atk / 16 Def / 224 Spe
+Jolly Nature
+- Protect
+- Agility
+- Knock Off
+- Ice Fang
+
+Clefable @ Heavy-Duty Boots
+Ability: Magic Guard
+Tera Type: Water
+EVs: 252 HP / 252 Def / 4 Spe
+Bold Nature
+- Thunder Wave
+- Moonblast
+- Stealth Rock
+- Cosmic Power
+
+Tornadus-Therian @ Heavy-Duty Boots
+Ability: Regenerator
+Tera Type: Steel
+EVs: 252 HP / 4 SpD / 252 Spe
+Timid Nature
+- Heat Wave
+- Bleakwind Storm
+- Taunt
+- Focus Blast
+
+Weavile @ Choice Band
+Ability: Pickpocket
+Tera Type: Ghost
+EVs: 252 Atk / 4 SpD / 252 Spe
+Jolly Nature
+- Icicle Crash
+- Knock Off
+- Ice Shard
+- Triple Axel

@@ -1,0 +1,53 @@
+Sinistcha @ Miracle Seed
+Ability: Heatproof
+EVs: 31 HP / 32 Def / 3 SpA
+Bold Nature
+- Matcha Gotcha
+- Calm Mind
+- Shadow Ball
+- Strength Sap
+
+Corviknight @ Sitrus Berry
+Ability: Pressure
+EVs: 32 HP / 32 Def / 2 SpD
+Relaxed Nature
+- Defog
+- U-turn
+- Brave Bird
+- Body Press
+
+Slowking-Galar @ Shuca Berry
+Ability: Regenerator
+EVs: 32 HP / 2 SpA / 32 SpD
+Calm Nature
+- Sludge Bomb
+- Chilly Reception
+- Flamethrower
+- Ice Beam
+
+Rotom-Wash @ Leftovers
+Ability: Levitate
+EVs: 32 HP / 32 Def / 2 SpA
+Quiet Nature
+- Hydro Pump
+- Will-O-Wisp
+- Thunderbolt
+- Thunder Wave
+
+Clefable @ Life Orb
+Ability: Magic Guard
+EVs: 32 HP / 32 Def / 2 SpD
+Bold Nature
+- Moonlight
+- Calm Mind
+- Moonblast
+- Stealth Rock
+
+Absol-Mega-Z @ Absolite Z
+Ability: Sharpness
+EVs: 2 HP / 32 Atk / 32 Spe
+Adamant Nature
+- Close Combat
+- Shadow Sneak
+- Swords Dance
+- Psycho Cut

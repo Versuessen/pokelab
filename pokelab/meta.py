@@ -155,15 +155,31 @@ def synth_team(data: dict, rng: random.Random, size: int = 6) -> str:
 
 
 def build_library(fmt: str, count: int, dest_dir: Path, seed: int = 7,
-                  log=print) -> list[Path]:
-    data = fetch_usage(fmt, log=log)
-    rng = random.Random(seed)
+                  log=print, cfg=None, cutoff: int = 1500) -> list[Path]:
+    """Write `count` cohesive, VALIDATED synthetic teams (v2: synth.py).
+
+    v13's synth_team (independent species, mangled names) is kept above for
+    reference but no longer used: its teams routinely failed validation.
+    """
+    from . import config as cfgmod
+    from . import usage as usage_mod
+    from .sdtools import ShowdownTools
+    from .synth import Synthesizer
+    cfg = cfg or cfgmod.load()
+    u = usage_mod.load(fmt, cutoff, log=log)
     dest_dir = Path(dest_dir)
     dest_dir.mkdir(parents=True, exist_ok=True)
     written = []
-    for i in range(count):
-        p = dest_dir / f"synth_{i:02d}.txt"
-        p.write_text(synth_team(data, rng))
-        written.append(p)
-    log(f"wrote {len(written)} synthetic teams to {dest_dir}")
+    with ShowdownTools(cfg) as sd:
+        syn = Synthesizer(u, sd, fmt, seed=seed)
+        while len(written) < count and syn.report.attempted < count * 5:
+            sets = syn.team()
+            if sets is None:
+                continue
+            p = dest_dir / f"synth_{len(written):02d}.txt"
+            p.write_text(f"# pokelab: synthetic from {u.key}\n" + sd.export(sets))
+            written.append(p)
+    r = syn.report
+    log(f"wrote {len(written)} validated synthetic teams to {dest_dir} "
+        f"({r.valid_first_try} legal first try, {r.repaired} repaired, {r.discarded} discarded)")
     return written

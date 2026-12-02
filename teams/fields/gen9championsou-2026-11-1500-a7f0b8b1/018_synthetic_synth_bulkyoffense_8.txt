@@ -1,0 +1,53 @@
+Samurott-Hisui @ Focus Sash
+Ability: Sharpness
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Flip Turn
+- Ceaseless Edge
+- Sacred Sword
+- Sucker Punch
+
+Clefable @ Leftovers
+Ability: Magic Guard
+EVs: 30 HP / 21 Def / 15 SpD
+Bold Nature
+- Moonblast
+- Flamethrower
+- Protect
+- Wish
+
+Aegislash @ Spell Tag
+Ability: Stance Change
+EVs: 10 HP / 32 Atk / 2 SpD / 22 Spe
+Adamant Nature
+- King's Shield
+- Shadow Sneak
+- Close Combat
+- Sacred Sword
+
+Ceruledge @ Shuca Berry
+Ability: Weak Armor
+EVs: 32 Atk / 2 SpD / 32 Spe
+Jolly Nature
+- Bitter Blade
+- Shadow Sneak
+- Poltergeist
+- Close Combat
+
+Gyarados @ Wacan Berry
+Ability: Moxie
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Dragon Dance
+- Waterfall
+- Crunch
+- Ice Fang
+
+Gengar @ Life Orb
+Ability: Cursed Body
+EVs: 2 Def / 32 SpA / 32 Spe
+Timid Nature
+- Destiny Bond
+- Shadow Ball
+- Sludge Bomb
+- Sludge Wave

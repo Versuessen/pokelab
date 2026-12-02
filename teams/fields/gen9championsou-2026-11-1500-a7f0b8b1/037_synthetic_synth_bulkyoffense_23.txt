@@ -1,0 +1,53 @@
+Archaludon @ Sitrus Berry
+Ability: Stamina
+EVs: 2 HP / 32 SpA / 32 Spe
+Timid Nature
+- Thunderbolt
+- Flash Cannon
+- Stealth Rock
+- Electro Shot
+
+Golisopod-Mega @ Golisopite
+Ability: Tough Claws
+EVs: 32 HP / 32 Atk / 2 SpD
+Adamant Nature
+- Swords Dance
+- Leech Life
+- Close Combat
+- Aqua Jet
+
+Quaquaval @ Rocky Helmet
+Ability: Moxie
+EVs: 32 Atk / 2 SpD / 32 Spe
+Jolly Nature
+- Triple Axel
+- Brick Break
+- Rapid Spin
+- Aqua Step
+
+Rillaboom @ Miracle Seed
+Ability: Grassy Surge
+EVs: 32 Atk / 2 Def / 32 Spe
+Adamant Nature
+- Wood Hammer
+- Grassy Glide
+- U-turn
+- Knock Off
+
+Dragapult @ Choice Scarf
+Ability: Clear Body
+EVs: 16 Atk / 18 SpA / 32 Spe
+Lonely Nature
+- U-turn
+- Draco Meteor
+- Dragon Darts
+- Sucker Punch
+
+Skarmory @ Leftovers
+Ability: Sturdy
+EVs: 32 HP / 32 Def / 2 SpD
+Impish Nature
+- Stealth Rock
+- Body Press
+- Whirlwind
+- Roost

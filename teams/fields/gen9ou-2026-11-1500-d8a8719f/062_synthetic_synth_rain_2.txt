@@ -1,0 +1,59 @@
+Barraskewda @ Choice Band
+Ability: Swift Swim
+Tera Type: Water
+EVs: 252 Atk / 4 SpD / 252 Spe
+Adamant Nature
+- Flip Turn
+- Liquidation
+- Waterfall
+- Close Combat
+
+Pelipper @ Damp Rock
+Ability: Drizzle
+Tera Type: Ice
+EVs: 248 HP / 8 Def / 244 SpD / 8 Spe
+Calm Nature
+- U-turn
+- Weather Ball
+- Hurricane
+- Roost
+
+Volcanion @ Assault Vest
+Ability: Water Absorb
+Tera Type: Ground
+EVs: 160 HP / 252 SpA / 96 Spe
+Modest Nature
+- Sludge Bomb
+- Fire Blast
+- Earth Power
+- Fire Spin
+
+Raging Bolt @ Booster Energy
+Ability: Protosynthesis
+Tera Type: Fairy
+EVs: 88 HP / 252 SpA / 4 SpD / 164 Spe
+Modest Nature
+- Thunderbolt
+- Calm Mind
+- Thunderclap
+- Dragon Pulse
+
+Hatterene @ Leftovers
+Ability: Magic Bounce
+Tera Type: Water
+EVs: 252 HP / 88 Def / 168 SpD
+Modest Nature
+- Nuzzle
+- Healing Wish
+- Dazzling Gleam
+- Draining Kiss
+
+Ting-Lu @ Assault Vest
+Ability: Vessel of Ruin
+Tera Type: Water
+EVs: 252 HP / 252 Def / 4 SpA
+Bold Nature
+- Earthquake
+- Stealth Rock
+- Whirlwind
+- Ruination

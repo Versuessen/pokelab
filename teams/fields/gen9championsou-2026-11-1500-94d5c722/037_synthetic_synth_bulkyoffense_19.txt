@@ -1,0 +1,53 @@
+Glimmora @ Red Card
+Ability: Toxic Debris
+EVs: 2 HP / 32 SpA / 32 Spe
+Naive Nature
+- Power Gem
+- Earth Power
+- Explosion
+- Stealth Rock
+
+Aegislash @ Leftovers
+Ability: Stance Change
+EVs: 24 HP / 32 Atk / 10 Spe
+Adamant Nature
+- Iron Head
+- Shadow Sneak
+- Shadow Claw
+- Poltergeist
+
+Delphox-Mega @ Delphoxite
+Ability: Levitate
+EVs: 1 HP / 1 Def / 32 SpA / 32 Spe
+Timid Nature
+- Flamethrower
+- Nasty Plot
+- Substitute
+- Heat Wave
+
+Dragapult @ Choice Scarf
+Ability: Clear Body
+EVs: 2 HP / 32 SpA / 32 Spe
+Timid Nature
+- Dragon Darts
+- Flamethrower
+- Shadow Ball
+- Draco Meteor
+
+Samurott-Hisui @ Black Glasses
+Ability: Sharpness
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Flip Turn
+- Razor Shell
+- Sucker Punch
+- Taunt
+
+Slowking-Galar @ Colbur Berry
+Ability: Regenerator
+EVs: 32 HP / 2 SpA / 32 SpD
+Calm Nature
+- Chilly Reception
+- Sludge Bomb
+- Psychic Noise
+- Thunder Wave

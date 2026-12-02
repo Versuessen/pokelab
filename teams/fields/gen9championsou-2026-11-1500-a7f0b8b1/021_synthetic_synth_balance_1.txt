@@ -1,0 +1,53 @@
+Clefable-Mega @ Clefablite
+Ability: Magic Bounce
+EVs: 32 HP / 15 Def / 19 SpA
+Modest Nature
+- Moonblast
+- Moonlight
+- Stealth Rock
+- Wish
+
+Staraptor-Mega @ Staraptite
+Ability: Contrary
+EVs: 28 HP / 6 Atk / 32 Spe
+Jolly Nature
+- Roost
+- Close Combat
+- Substitute
+- U-turn
+
+Primarina @ Leftovers
+Ability: Liquid Voice
+EVs: 32 HP / 32 SpA / 2 SpD
+Modest Nature
+- Flip Turn
+- Hyper Voice
+- Moonblast
+- Calm Mind
+
+Dragapult @ Life Orb
+Ability: Clear Body
+EVs: 2 HP / 32 SpA / 32 Spe
+Modest Nature
+- Draco Meteor
+- Hex
+- Shadow Ball
+- Fire Blast
+
+Kingambit @ Black Glasses
+Ability: Supreme Overlord
+EVs: 32 HP / 32 Atk / 2 SpD
+Adamant Nature
+- Kowtow Cleave
+- Sucker Punch
+- Iron Head
+- Swords Dance
+
+Cinderace @ Air Balloon
+Ability: Libero
+EVs: 32 HP / 2 Atk / 32 Spe
+Jolly Nature
+- Pyro Ball
+- Sucker Punch
+- U-turn
+- Gunk Shot

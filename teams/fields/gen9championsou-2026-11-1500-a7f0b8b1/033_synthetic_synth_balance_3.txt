@@ -1,0 +1,53 @@
+Hippowdon @ Rindo Berry
+Ability: Sand Stream
+EVs: 32 HP / 32 Def / 2 SpD
+Impish Nature
+- Stealth Rock
+- Slack Off
+- High Horsepower
+- Earthquake
+
+Clefable @ Life Orb
+Ability: Magic Guard
+EVs: 32 HP / 27 Def / 7 SpD
+Bold Nature
+- Calm Mind
+- Moonblast
+- Moonlight
+- Stealth Rock
+
+Corviknight @ Leftovers
+Ability: Pressure
+EVs: 32 HP / 32 Def / 2 SpD
+Relaxed Nature
+- Brave Bird
+- Roost
+- Defog
+- U-turn
+
+Meowscarada @ Choice Scarf
+Ability: Protean
+EVs: 32 Atk / 32 Spe
+Hasty Nature
+- U-turn
+- Flower Trick
+- Triple Axel
+- Knock Off
+
+Hydreigon @ Scope Lens
+Ability: Levitate
+EVs: 2 HP / 32 SpA / 32 Spe
+Timid Nature
+- Flamethrower
+- Dark Pulse
+- Flash Cannon
+- Draco Meteor
+
+Garchomp @ Rocky Helmet
+Ability: Rough Skin
+EVs: 32 HP / 32 SpD / 2 Spe
+Careful Nature
+- Stealth Rock
+- Earthquake
+- Draco Meteor
+- Scale Shot

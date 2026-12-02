@@ -1,0 +1,59 @@
+Kingambit @ Leftovers
+Ability: Supreme Overlord
+Tera Type: Dark
+EVs: 252 Atk / 4 SpD / 252 Spe
+Adamant Nature
+- Kowtow Cleave
+- Swords Dance
+- Iron Head
+- Low Kick
+
+Ninetales-Alola @ Light Clay
+Ability: Snow Warning
+Tera Type: Water
+EVs: 252 HP / 4 Def / 252 Spe
+Timid Nature
+- Aurora Veil
+- Encore
+- Blizzard
+- Moonblast
+
+Great Tusk @ Leftovers
+Ability: Protosynthesis
+Tera Type: Ground
+EVs: 252 Atk / 4 Def / 252 Spe
+Adamant Nature
+- Rapid Spin
+- Ice Spinner
+- Stealth Rock
+- Headlong Rush
+
+Hatterene @ Eject Button
+Ability: Magic Bounce
+Tera Type: Water
+EVs: 252 HP / 204 Def / 52 Spe
+Bold Nature
+- Calm Mind
+- Psychic Noise
+- Psyshock
+- Expanding Force
+
+Gholdengo @ Air Balloon
+Ability: Good as Gold
+Tera Type: Steel
+EVs: 16 HP / 240 SpA / 252 Spe
+Modest Nature
+- Recover
+- Nasty Plot
+- Psyshock
+- Make It Rain
+
+Maushold @ Wide Lens
+Ability: Technician
+Tera Type: Ghost
+EVs: 4 HP / 252 Atk / 252 Spe
+Jolly Nature
+- Tidy Up
+- Population Bomb
+- Bite
+- Encore

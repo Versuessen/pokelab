@@ -1,0 +1,59 @@
+Hydrapple @ Rocky Helmet
+Ability: Regenerator
+Tera Type: Poison
+EVs: 248 HP / 248 Def / 12 SpD
+Bold Nature
+- Fickle Beam
+- Giga Drain
+- Earth Power
+- Dragon Tail
+
+Excadrill @ Air Balloon
+Ability: Sand Rush
+Tera Type: Ghost
+EVs: 252 Atk / 4 Def / 252 Spe
+Adamant Nature
+- Rock Blast
+- Earthquake
+- Rock Slide
+- Iron Head
+
+Tornadus-Therian @ Assault Vest
+Ability: Regenerator
+Tera Type: Steel
+EVs: 252 SpA / 4 SpD / 252 Spe
+Timid Nature
+- Grass Knot
+- Taunt
+- Heat Wave
+- Bleakwind Storm
+
+Weezing-Galar @ Heavy-Duty Boots
+Ability: Neutralizing Gas
+Tera Type: Water
+EVs: 248 HP / 240 Def / 20 Spe
+Bold Nature
+- Defog
+- Will-O-Wisp
+- Pain Split
+- Toxic
+
+Ogerpon @ Heavy-Duty Boots
+Ability: Defiant
+Tera Type: Grass
+EVs: 252 Atk / 4 SpD / 252 Spe
+Jolly Nature
+- Encore
+- Ivy Cudgel
+- Knock Off
+- U-turn
+
+Ceruledge @ Focus Sash
+Ability: Weak Armor
+Tera Type: Fighting
+EVs: 104 HP / 252 Atk / 40 Def / 112 Spe
+Adamant Nature
+- Swords Dance
+- Endure
+- Shadow Sneak
+- Close Combat

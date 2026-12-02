@@ -1,0 +1,53 @@
+Delphox-Mega @ Delphoxite
+Ability: Levitate
+EVs: 5 HP / 32 SpA / 29 Spe
+Timid Nature
+- Psyshock
+- Flamethrower
+- Nasty Plot
+- Substitute
+
+Clefable @ Leftovers
+Ability: Magic Guard
+EVs: 32 HP / 32 Def / 2 SpD
+Bold Nature
+- Thunder Wave
+- Moonblast
+- Blizzard
+- Moonlight
+
+Araquanid @ Mystic Water
+Ability: Water Bubble
+EVs: 32 HP / 32 Def / 2 Spe
+Hardy Nature
+- Liquidation
+- Sticky Web
+- Skitter Smack
+- Trailblaze
+
+Dragapult @ Spell Tag
+Ability: Infiltrator
+EVs: 2 Atk / 32 SpA / 32 Spe
+Naive Nature
+- Flamethrower
+- U-turn
+- Will-O-Wisp
+- Fire Blast
+
+Archaludon @ Shuca Berry
+Ability: Stamina
+EVs: 2 HP / 32 SpA / 32 Spe
+Timid Nature
+- Flash Cannon
+- Aura Sphere
+- Stealth Rock
+- Dragon Pulse
+
+Slowking-Galar @ Colbur Berry
+Ability: Regenerator
+EVs: 30 HP / 4 SpA / 32 SpD
+Calm Nature
+- Sludge Bomb
+- Future Sight
+- Chilly Reception
+- Flamethrower

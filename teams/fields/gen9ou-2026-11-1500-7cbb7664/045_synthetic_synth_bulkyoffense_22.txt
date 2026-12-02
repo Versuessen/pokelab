@@ -1,0 +1,59 @@
+Gliscor @ Toxic Orb
+Ability: Poison Heal
+Tera Type: Water
+EVs: 244 HP / 36 Def / 228 SpD
+Careful Nature
+- Toxic
+- Knock Off
+- Protect
+- Taunt
+
+Weezing-Galar @ Heavy-Duty Boots
+Ability: Neutralizing Gas
+Tera Type: Grass
+EVs: 252 HP / 252 Def / 4 SpD
+Bold Nature
+- Pain Split
+- Protect
+- Overheat
+- Will-O-Wisp
+
+Blissey @ Heavy-Duty Boots
+Ability: Natural Cure
+Tera Type: Dark
+EVs: 252 HP / 252 SpA / 4 SpD
+Modest Nature
+- Stealth Rock
+- Shadow Ball
+- Heal Bell
+- Calm Mind
+
+Alomomola @ Heavy-Duty Boots
+Ability: Regenerator
+Tera Type: Ghost
+EVs: 248 HP / 8 Def / 252 SpD
+Careful Nature
+- Protect
+- Flip Turn
+- Body Slam
+- Tickle
+
+Skarmory @ Rocky Helmet
+Ability: Sturdy
+Tera Type: Dragon
+EVs: 80 HP / 252 Def / 176 Spe
+Bold Nature
+- Brave Bird
+- Roost
+- Iron Defense
+- Stealth Rock
+
+Tornadus-Therian @ Heavy-Duty Boots
+Ability: Regenerator
+Tera Type: Normal
+EVs: 176 HP / 92 SpD / 240 Spe
+Timid Nature
+- Bleakwind Storm
+- Weather Ball
+- Nasty Plot
+- Grass Knot

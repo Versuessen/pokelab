@@ -1,0 +1,59 @@
+Keldeo @ Choice Specs
+Ability: Justified
+Tera Type: Water
+EVs: 8 Def / 248 SpA / 252 Spe
+Timid Nature
+- Vacuum Wave
+- Surf
+- Icy Wind
+- Secret Sword
+
+Kyurem @ Choice Specs
+Ability: Pressure
+Tera Type: Ground
+EVs: 52 HP / 204 SpA / 252 Spe
+Timid Nature
+- Ice Beam
+- Draco Meteor
+- Earth Power
+- Freeze-Dry
+
+Slowking-Galar @ Colbur Berry
+Ability: Regenerator
+Tera Type: Water
+EVs: 252 HP / 188 Def / 64 SpA / 4 SpD
+Relaxed Nature
+- Psychic Noise
+- Thunder Wave
+- Chilly Reception
+- Future Sight
+
+Gholdengo @ Air Balloon
+Ability: Good as Gold
+Tera Type: Flying
+EVs: 252 SpA / 4 SpD / 252 Spe
+Timid Nature
+- Make It Rain
+- Thunder Wave
+- Nasty Plot
+- Shadow Ball
+
+Deoxys-Speed @ Light Clay
+Ability: Pressure
+Tera Type: Psychic
+EVs: 248 HP / 8 Def / 252 Spe
+Timid Nature
+- Nasty Plot
+- Thunderbolt
+- Psychic
+- Psycho Boost
+
+Tyranitar @ Smooth Rock
+Ability: Sand Stream
+Tera Type: Flying
+EVs: 252 HP / 252 Atk / 4 SpD
+Adamant Nature
+- Knock Off
+- Ice Punch
+- Low Kick
+- Stone Edge

@@ -1,0 +1,53 @@
+Clefable (M) @ Sitrus Berry
+Ability: Unaware
+EVs: 28 HP / 28 Def
+Bold Nature
+- Calm Mind
+- Moonblast
+- Moonlight
+- Wish
+
+Corviknight (M) @ Leftovers
+Ability: Pressure
+EVs: 28 HP / 28 SpD
+Careful Nature
+- Brave Bird
+- Defog
+- Protect
+- Roost
+
+Excadrill (M) @ Choice Scarf
+Ability: Mold Breaker
+EVs: 28 Atk / 28 Spe
+Jolly Nature
+- Earthquake
+- Iron Head
+- Rapid Spin
+- Stealth Rock
+
+Sableye (M) @ Sablenite
+Ability: Prankster
+EVs: 28 HP / 28 SpD
+Careful Nature
+- Knock Off
+- Protect
+- Recover
+- Will-O-Wisp
+
+Talonflame (M)
+Ability: Flame Body
+EVs: 28 HP / 20 Def / 4 Spe
+Bold Nature
+- Defog
+- Overheat
+- Roost
+- Will-O-Wisp
+
+Toxapex (M) @ Rocky Helmet
+Ability: Regenerator
+EVs: 28 HP / 28 Def
+Impish Nature
+- Baneful Bunker
+- Infestation
+- Recover
+- Toxic

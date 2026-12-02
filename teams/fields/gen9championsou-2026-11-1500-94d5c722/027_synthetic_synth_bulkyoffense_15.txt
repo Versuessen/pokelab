@@ -1,0 +1,53 @@
+Kingambit @ Black Glasses
+Ability: Supreme Overlord
+EVs: 32 HP / 32 Atk / 2 SpD
+Adamant Nature
+- Sucker Punch
+- Foul Play
+- Iron Head
+- Low Kick
+
+Meowscarada @ Choice Scarf
+Ability: Protean
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Knock Off
+- U-turn
+- Flower Trick
+- Triple Axel
+
+Lopunny-Mega @ Lopunnite
+Ability: Scrappy
+EVs: 32 HP / 32 Atk / 2 Spe
+Adamant Nature
+- Mega Kick
+- Triple Axel
+- Fake Out
+- U-turn
+
+Corviknight @ Leftovers
+Ability: Pressure
+EVs: 32 HP / 32 Def / 2 SpD
+Relaxed Nature
+- Brave Bird
+- Bulk Up
+- Body Press
+- Defog
+
+Toxapex @ Rocky Helmet
+Ability: Regenerator
+EVs: 32 HP / 32 Def / 2 SpA
+Bold Nature
+- Recover
+- Surf
+- Chilling Water
+- Baneful Bunker
+
+Excadrill @ Air Balloon
+Ability: Mold Breaker
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Rock Slide
+- Swords Dance
+- Earthquake
+- Iron Head

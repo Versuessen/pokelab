@@ -1,0 +1,53 @@
+Slowking-Galar @ Sitrus Berry
+Ability: Regenerator
+EVs: 32 HP / 32 Def / 2 SpA
+Relaxed Nature
+- Chilly Reception
+- Fire Blast
+- Sludge Bomb
+- Psyshock
+
+Scizor-Mega @ Scizorite
+Ability: Technician
+EVs: 16 HP / 32 Atk / 18 Spe
+Adamant Nature
+- Swords Dance
+- Close Combat
+- Knock Off
+- Bullet Punch
+
+Dragonite @ Silk Scarf
+Ability: Multiscale
+EVs: 1 HP / 32 Atk / 1 SpD / 32 Spe
+Adamant Nature
+- Fire Punch
+- Ice Spinner
+- Extreme Speed
+- Roost
+
+Garchomp @ Life Orb
+Ability: Rough Skin
+EVs: 32 HP / 32 Def / 2 SpD
+Impish Nature
+- Dragon Tail
+- Dragon Claw
+- Earthquake
+- Swords Dance
+
+Tyranitar @ Chople Berry
+Ability: Sand Stream
+EVs: 32 HP / 32 Atk / 2 SpD
+Adamant Nature
+- Dragon Dance
+- Stone Edge
+- Earthquake
+- Knock Off
+
+Samurott-Hisui @ Choice Scarf
+Ability: Sharpness
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Aqua Cutter
+- Sacred Sword
+- Razor Shell
+- Ceaseless Edge

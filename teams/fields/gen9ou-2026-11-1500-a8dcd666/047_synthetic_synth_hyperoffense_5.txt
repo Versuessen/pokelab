@@ -1,0 +1,59 @@
+Quaquaval @ Assault Vest
+Ability: Moxie
+Tera Type: Water
+EVs: 252 HP / 252 Atk
+Adamant Nature
+- Swords Dance
+- Close Combat
+- Aqua Step
+- Endeavor
+
+Skarmory @ Rocky Helmet
+Ability: Sturdy
+Tera Type: Flying
+EVs: 248 HP / 252 Def / 8 Spe
+Bold Nature
+- Whirlwind
+- Iron Defense
+- Roost
+- Taunt
+
+Iron Crown @ Weakness Policy
+Ability: Quark Drive
+Tera Type: Steel
+EVs: 4 HP / 252 SpA / 252 Spe
+Modest Nature
+- Focus Blast
+- Psychic
+- Calm Mind
+- Tachyon Cutter
+
+Dragapult @ Choice Specs
+Ability: Clear Body
+Tera Type: Fairy
+EVs: 16 Atk / 240 SpA / 252 Spe
+Naive Nature
+- Flamethrower
+- Fire Blast
+- Draco Meteor
+- Hex
+
+Zapdos @ Heavy-Duty Boots
+Ability: Static
+Tera Type: Fairy
+EVs: 248 HP / 252 Def / 8 SpA
+Bold Nature
+- Thunder Wave
+- Volt Switch
+- Discharge
+- Thunderbolt
+
+Great Tusk @ Booster Energy
+Ability: Protosynthesis
+Tera Type: Electric
+EVs: 248 HP / 4 Atk / 4 Def / 252 Spe
+Jolly Nature
+- Close Combat
+- Knock Off
+- Ice Spinner
+- Headlong Rush

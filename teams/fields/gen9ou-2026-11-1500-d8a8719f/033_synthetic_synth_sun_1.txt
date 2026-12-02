@@ -1,0 +1,59 @@
+Dragonite @ Heavy-Duty Boots
+Ability: Multiscale
+Tera Type: Normal
+EVs: 252 Atk / 4 SpD / 252 Spe
+Adamant Nature
+- Dragon Dance
+- Extreme Speed
+- Encore
+- Dragon Tail
+
+Ninetales @ Heat Rock
+Ability: Drought
+Tera Type: Ghost
+EVs: 4 Def / 252 SpA / 252 Spe
+Timid Nature
+- Will-O-Wisp
+- Flamethrower
+- Healing Wish
+- Overheat
+
+Great Tusk @ Heavy-Duty Boots
+Ability: Protosynthesis
+Tera Type: Ground
+EVs: 56 HP / 200 Atk / 252 Spe
+Jolly Nature
+- Ice Spinner
+- Stealth Rock
+- Close Combat
+- Earthquake
+
+Meowscarada @ Heavy-Duty Boots
+Ability: Protean
+Tera Type: Fighting
+EVs: 252 Atk / 4 SpD / 252 Spe
+Jolly Nature
+- Flower Trick
+- U-turn
+- Triple Axel
+- Knock Off
+
+Kingambit @ Black Glasses
+Ability: Defiant
+Tera Type: Dark
+EVs: 200 HP / 252 Atk / 56 Spe
+Adamant Nature
+- Kowtow Cleave
+- Sucker Punch
+- Iron Head
+- Low Kick
+
+Ceruledge @ Heavy-Duty Boots
+Ability: Weak Armor
+Tera Type: Bug
+EVs: 40 HP / 252 Atk / 216 Spe
+Adamant Nature
+- Poison Jab
+- Bitter Blade
+- Poltergeist
+- Swords Dance

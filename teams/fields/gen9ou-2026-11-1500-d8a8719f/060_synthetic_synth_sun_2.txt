@@ -1,0 +1,59 @@
+Torkoal @ Heat Rock
+Ability: Drought
+Tera Type: Water
+EVs: 252 HP / 96 Def / 160 SpD
+Relaxed Nature
+- Rapid Spin
+- Body Press
+- Stealth Rock
+- Lava Plume
+
+Walking Wake @ Choice Specs
+Ability: Protosynthesis
+Tera Type: Water
+EVs: 4 Def / 252 SpA / 252 Spe
+Timid Nature
+- Dragon Pulse
+- Hydro Steam
+- Draco Meteor
+- Flamethrower
+
+Cinderace @ Heavy-Duty Boots
+Ability: Blaze
+Tera Type: Fire
+EVs: 248 HP / 8 Atk / 252 Spe
+Jolly Nature
+- High Jump Kick
+- Court Change
+- U-turn
+- Pyro Ball
+
+Rotom-Wash @ Leftovers
+Ability: Levitate
+Tera Type: Grass
+EVs: 248 HP / 252 Def / 8 SpD
+Bold Nature
+- Hydro Pump
+- Will-O-Wisp
+- Volt Switch
+- Reflect
+
+Zamazenta @ Heavy-Duty Boots
+Ability: Dauntless Shield
+Tera Type: Fire
+EVs: 104 HP / 252 Atk / 152 Spe
+Jolly Nature
+- Close Combat
+- Roar
+- Ice Fang
+- Iron Defense
+
+Great Tusk @ Heavy-Duty Boots
+Ability: Protosynthesis
+Tera Type: Water
+EVs: 252 HP / 4 Atk / 252 Spe
+Adamant Nature
+- Headlong Rush
+- Ice Spinner
+- Rapid Spin
+- Bulk Up

@@ -1,0 +1,53 @@
+Samurott-Hisui @ Black Glasses
+Ability: Sharpness
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Ceaseless Edge
+- Swords Dance
+- Razor Shell
+- Sacred Sword
+
+Dragonite @ Lum Berry
+Ability: Multiscale
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Extreme Speed
+- Earthquake
+- Outrage
+- Roost
+
+Glimmora @ Focus Sash
+Ability: Toxic Debris
+EVs: 2 Def / 32 SpA / 32 Spe
+Timid Nature
+- Earth Power
+- Power Gem
+- Mortal Spin
+- Stealth Rock
+
+Slowking-Galar @ Colbur Berry
+Ability: Regenerator
+EVs: 32 HP / 2 Def / 32 SpD
+Sassy Nature
+- Sludge Bomb
+- Sludge Wave
+- Surf
+- Fire Blast
+
+Aegislash @ Air Balloon
+Ability: Stance Change
+EVs: 32 HP / 32 Atk / 2 SpD
+Brave Nature
+- Close Combat
+- King's Shield
+- Sacred Sword
+- Poltergeist
+
+Dragapult @ Life Orb
+Ability: Clear Body
+EVs: 32 Atk / 2 Def / 32 Spe
+Adamant Nature
+- U-turn
+- Draco Meteor
+- Surf
+- Phantom Force

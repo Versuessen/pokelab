@@ -1,0 +1,53 @@
+Dragapult @ Life Orb
+Ability: Clear Body
+EVs: 2 Atk / 32 SpA / 32 Spe
+Mild Nature
+- Shadow Ball
+- Draco Meteor
+- Dragon Dance
+- Will-O-Wisp
+
+Corviknight @ Rocky Helmet
+Ability: Pressure
+EVs: 32 HP / 32 Def / 2 SpD
+Relaxed Nature
+- Roost
+- U-turn
+- Body Press
+- Defog
+
+Hippowdon @ Smooth Rock
+Ability: Sand Stream
+EVs: 32 HP / 32 Def / 2 SpD
+Impish Nature
+- Roar
+- Earthquake
+- Stealth Rock
+- Whirlwind
+
+Excadrill @ Air Balloon
+Ability: Mold Breaker
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Rock Slide
+- Rapid Spin
+- Earthquake
+- Iron Head
+
+Toxapex @ Mental Herb
+Ability: Regenerator
+EVs: 32 HP / 2 SpA / 32 SpD
+Calm Nature
+- Haze
+- Baneful Bunker
+- Toxic Spikes
+- Recover
+
+Skeledirge @ Leftovers
+Ability: Unaware
+EVs: 32 HP / 19 Def / 15 SpD
+Bold Nature
+- Slack Off
+- Hex
+- Torch Song
+- Shadow Ball

@@ -1,0 +1,53 @@
+Rillaboom @ Life Orb
+Ability: Grassy Surge
+EVs: 2 HP / 32 Atk / 32 Spe
+Adamant Nature
+- Knock Off
+- Superpower
+- Wood Hammer
+- Grassy Glide
+
+Salamence @ Wide Lens
+Ability: Moxie
+EVs: 1 HP / 32 Atk / 1 SpD / 32 Spe
+Adamant Nature
+- Temper Flare
+- Dual Wingbeat
+- Dragon Claw
+- Earthquake
+
+Volcarona @ Focus Sash
+Ability: Flame Body
+EVs: 1 HP / 32 SpA / 1 SpD / 32 Spe
+Modest Nature
+- Quiver Dance
+- Bug Buzz
+- Psychic
+- Fiery Dance
+
+Garchomp @ Rocky Helmet
+Ability: Rough Skin
+EVs: 2 Atk / 32 SpA / 32 Spe
+Naive Nature
+- Earthquake
+- Scale Shot
+- Dragon Tail
+- Stealth Rock
+
+Starmie @ Sitrus Berry
+Ability: Analytic
+EVs: 2 HP / 32 SpA / 32 Spe
+Modest Nature
+- Hydro Pump
+- Thunderbolt
+- Ice Beam
+- Flash Cannon
+
+Empoleon @ Shuca Berry
+Ability: Competitive
+EVs: 32 HP / 32 SpA / 2 SpD
+Modest Nature
+- Flash Cannon
+- Roost
+- Ice Beam
+- Surf

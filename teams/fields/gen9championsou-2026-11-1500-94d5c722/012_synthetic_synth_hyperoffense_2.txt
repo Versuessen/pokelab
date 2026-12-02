@@ -1,0 +1,53 @@
+Meowscarada @ Never-Melt Ice
+Ability: Protean
+EVs: 32 Atk / 2 Def / 32 Spe
+Jolly Nature
+- Knock Off
+- Flower Trick
+- Triple Axel
+- Play Rough
+
+Delphox-Mega @ Delphoxite
+Ability: Levitate
+EVs: 1 HP / 32 SpA / 1 SpD / 32 Spe
+Timid Nature
+- Flamethrower
+- Psyshock
+- Nasty Plot
+- Calm Mind
+
+Garchomp @ Focus Sash
+Ability: Rough Skin
+EVs: 32 HP / 2 Atk / 32 Def
+Lax Nature
+- Endure
+- Spikes
+- Poison Jab
+- Dragon Tail
+
+Golisopod-Mega @ Golisopite
+Ability: Tough Claws
+EVs: 23 HP / 32 Atk / 11 Spe
+Adamant Nature
+- First Impression
+- Leech Life
+- U-turn
+- Bulk Up
+
+Hydreigon @ Leftovers
+Ability: Levitate
+EVs: 2 HP / 32 SpA / 32 Spe
+Timid Nature
+- Flamethrower
+- Dark Pulse
+- Draco Meteor
+- Earth Power
+
+Ceruledge @ Air Balloon
+Ability: Weak Armor
+EVs: 1 HP / 32 Atk / 1 SpD / 32 Spe
+Adamant Nature
+- Poltergeist
+- Shadow Sneak
+- Swords Dance
+- Bitter Blade

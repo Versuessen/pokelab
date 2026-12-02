@@ -1,0 +1,53 @@
+Rillaboom @ Terrain Extender
+Ability: Grassy Surge
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Grassy Glide
+- U-turn
+- Fake Out
+- Knock Off
+
+Dragapult @ Spell Tag
+Ability: Infiltrator
+EVs: 18 HP / 32 SpA / 16 Spe
+Timid Nature
+- Substitute
+- Shadow Ball
+- Hex
+- Draco Meteor
+
+Ceruledge @ Air Balloon
+Ability: Weak Armor
+EVs: 1 HP / 32 Atk / 1 SpD / 32 Spe
+Jolly Nature
+- Close Combat
+- Swords Dance
+- Poltergeist
+- Bitter Blade
+
+Dragonite-Mega @ Dragoninite
+Ability: Multiscale
+EVs: 2 HP / 32 SpA / 32 Spe
+Hardy Nature
+- Thunder
+- Draco Meteor
+- Surf
+- Hurricane
+
+Excadrill @ Leftovers
+Ability: Sand Rush
+EVs: 32 HP / 28 SpD / 6 Spe
+Careful Nature
+- Earthquake
+- Iron Head
+- Stealth Rock
+- Rapid Spin
+
+Mimikyu @ Red Card
+Ability: Disguise
+EVs: 2 HP / 32 Atk / 32 Spe
+Adamant Nature
+- Play Rough
+- Shadow Claw
+- Swords Dance
+- Shadow Sneak

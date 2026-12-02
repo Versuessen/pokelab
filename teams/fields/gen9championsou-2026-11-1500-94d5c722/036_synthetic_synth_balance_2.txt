@@ -1,0 +1,53 @@
+Dragapult @ Life Orb
+Ability: Clear Body
+EVs: 2 HP / 32 SpA / 32 Spe
+Timid Nature
+- Flamethrower
+- U-turn
+- Draco Meteor
+- Hex
+
+Aegislash @ Mental Herb
+Ability: Stance Change
+EVs: 32 HP / 32 Atk / 2 SpD
+Adamant Nature
+- Poltergeist
+- Swords Dance
+- King's Shield
+- Shadow Sneak
+
+Goodra-Hisui @ Leftovers
+Ability: Shell Armor
+EVs: 32 HP / 2 Atk / 32 SpA
+Quiet Nature
+- Sleep Talk
+- Ice Beam
+- Flash Cannon
+- Rest
+
+Clefable @ Sitrus Berry
+Ability: Magic Guard
+EVs: 32 HP / 32 Def / 2 SpD
+Bold Nature
+- Stealth Rock
+- Moonblast
+- Calm Mind
+- Flamethrower
+
+Hippowdon @ Smooth Rock
+Ability: Sand Stream
+EVs: 32 HP / 32 Def / 2 SpD
+Impish Nature
+- Earthquake
+- Stealth Rock
+- Slack Off
+- Stone Edge
+
+Greninja-Mega @ Greninjite
+Ability: Protean
+EVs: 2 HP / 32 SpA / 32 Spe
+Modest Nature
+- Dark Pulse
+- Taunt
+- Ice Beam
+- Water Shuriken

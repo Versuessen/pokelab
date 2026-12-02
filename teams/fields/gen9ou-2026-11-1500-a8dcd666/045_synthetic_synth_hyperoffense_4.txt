@@ -1,0 +1,59 @@
+Dondozo @ Choice Band
+Ability: Unaware
+Tera Type: Grass
+EVs: 248 HP / 8 Def / 252 SpD
+Careful Nature
+- Liquidation
+- Body Press
+- Wave Crash
+- Waterfall
+
+Hoopa-Unbound @ Choice Scarf
+Ability: Magician
+Tera Type: Dark
+EVs: 252 Atk / 4 SpD / 252 Spe
+Adamant Nature
+- Drain Punch
+- Destiny Bond
+- Knock Off
+- Hyperspace Fury
+
+Ribombee @ Focus Sash
+Ability: Shield Dust
+Tera Type: Bug
+EVs: 252 SpA / 4 SpD / 252 Spe
+Timid Nature
+- Stun Spore
+- Skill Swap
+- Moonblast
+- Sticky Web
+
+Glimmora @ Focus Sash
+Ability: Toxic Debris
+Tera Type: Ghost
+EVs: 248 HP / 36 Def / 224 SpD
+Bold Nature
+- Stealth Rock
+- Earth Power
+- Mortal Spin
+- Power Gem
+
+Corviknight @ Leftovers
+Ability: Pressure
+Tera Type: Ghost
+EVs: 248 HP / 252 Def / 8 SpD
+Impish Nature
+- U-turn
+- Defog
+- Iron Defense
+- Roost
+
+Iron Valiant @ Booster Energy
+Ability: Quark Drive
+Tera Type: Steel
+EVs: 252 SpA / 4 SpD / 252 Spe
+Timid Nature
+- Swords Dance
+- Shadow Ball
+- Encore
+- Moonblast

@@ -1,0 +1,59 @@
+Ogerpon-Wellspring @ Wellspring Mask
+Ability: Water Absorb
+Tera Type: Water
+EVs: 4 HP / 252 Atk / 252 Spe
+Jolly Nature
+- Swords Dance
+- Ivy Cudgel
+- Spikes
+- Horn Leech
+
+Kyurem @ Choice Specs
+Ability: Pressure
+Tera Type: Ice
+EVs: 52 HP / 204 SpA / 252 Spe
+Timid Nature
+- Earth Power
+- Freeze-Dry
+- Ice Beam
+- Draco Meteor
+
+Gholdengo @ Air Balloon
+Ability: Good as Gold
+Tera Type: Ghost
+EVs: 252 SpA / 4 SpD / 252 Spe
+Timid Nature
+- Shadow Ball
+- Make It Rain
+- Trick
+- Nasty Plot
+
+Great Tusk @ Heavy-Duty Boots
+Ability: Protosynthesis
+Tera Type: Electric
+EVs: 184 Atk / 112 SpD / 212 Spe
+Adamant Nature
+- Ice Spinner
+- Rapid Spin
+- Headlong Rush
+- Body Slam
+
+Glimmora @ Focus Sash
+Ability: Toxic Debris
+Tera Type: Ghost
+EVs: 252 SpA / 4 SpD / 252 Spe
+Timid Nature
+- Toxic Spikes
+- Stealth Rock
+- Earth Power
+- Meteor Beam
+
+Moltres @ Heavy-Duty Boots
+Ability: Flame Body
+Tera Type: Steel
+EVs: 248 HP / 248 Def / 12 Spe
+Bold Nature
+- Air Slash
+- Flamethrower
+- Scorching Sands
+- U-turn

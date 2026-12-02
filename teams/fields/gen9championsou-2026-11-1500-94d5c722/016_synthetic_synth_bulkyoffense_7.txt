@@ -1,0 +1,53 @@
+Araquanid @ Leftovers
+Ability: Water Bubble
+EVs: 24 HP / 32 Atk / 10 SpA
+Brave Nature
+- Liquidation
+- Leech Life
+- Sticky Web
+- Endeavor
+
+Slowking-Galar @ Sitrus Berry
+Ability: Regenerator
+EVs: 32 HP / 32 Def / 2 SpD
+Relaxed Nature
+- Toxic
+- Chilly Reception
+- Flamethrower
+- Psyshock
+
+Rotom-Wash @ Choice Scarf
+Ability: Levitate
+EVs: 2 HP / 32 SpA / 32 Spe
+Timid Nature
+- Volt Switch
+- Discharge
+- Hydro Pump
+- Thunderbolt
+
+Excadrill @ Chople Berry
+Ability: Mold Breaker
+EVs: 32 Atk / 2 Def / 32 Spe
+Jolly Nature
+- Sunny Day
+- Stealth Rock
+- Swords Dance
+- Iron Head
+
+Samurott-Hisui @ Black Glasses
+Ability: Sharpness
+EVs: 32 Atk / 32 Spe
+Jolly Nature
+- Ceaseless Edge
+- Aqua Jet
+- Sucker Punch
+- Razor Shell
+
+Dragapult @ Life Orb
+Ability: Clear Body
+EVs: 2 HP / 32 SpA / 32 Spe
+Timid Nature
+- Will-O-Wisp
+- U-turn
+- Draco Meteor
+- Flamethrower

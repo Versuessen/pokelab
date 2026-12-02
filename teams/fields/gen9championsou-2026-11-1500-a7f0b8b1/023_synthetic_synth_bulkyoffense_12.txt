@@ -1,0 +1,53 @@
+Clefable @ Sitrus Berry
+Ability: Magic Guard
+EVs: 25 HP / 32 Def / 9 Spe
+Bold Nature
+- Flamethrower
+- Moonblast
+- Calm Mind
+- Stealth Rock
+
+Corviknight @ Leftovers
+Ability: Mirror Armor
+EVs: 32 HP / 32 Def / 2 SpD
+Relaxed Nature
+- Defog
+- Roost
+- Body Press
+- U-turn
+
+Samurott-Hisui @ Black Glasses
+Ability: Sharpness
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Sucker Punch
+- Aqua Jet
+- Razor Shell
+- Flip Turn
+
+Pawmot @ Focus Sash
+Ability: Iron Fist
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Play Rough
+- Close Combat
+- Knock Off
+- Mach Punch
+
+Hydreigon @ Choice Scarf
+Ability: Levitate
+EVs: 2 HP / 32 SpA / 32 Spe
+Modest Nature
+- Flash Cannon
+- Earth Power
+- Draco Meteor
+- Dark Pulse
+
+Basculegion @ Life Orb
+Ability: Swift Swim
+EVs: 32 Atk / 2 Def / 32 Spe
+Adamant Nature
+- Wave Crash
+- Aqua Jet
+- Outrage
+- Psychic Fangs

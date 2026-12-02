@@ -1,0 +1,59 @@
+Darkrai @ Leftovers
+Ability: Bad Dreams
+Tera Type: Poison
+EVs: 252 SpA / 4 SpD / 252 Spe
+Timid Nature
+- Ice Beam
+- Sludge Bomb
+- Dark Pulse
+- Nasty Plot
+
+Great Tusk @ Leftovers
+Ability: Protosynthesis
+Tera Type: Fighting
+EVs: 252 HP / 4 Atk / 252 Spe
+Jolly Nature
+- Knock Off
+- Headlong Rush
+- Earthquake
+- Rapid Spin
+
+Gholdengo @ Choice Specs
+Ability: Good as Gold
+Tera Type: Steel
+EVs: 252 SpA / 4 SpD / 252 Spe
+Timid Nature
+- Make It Rain
+- Thunderbolt
+- Shadow Ball
+- Trick
+
+Glimmora @ Focus Sash
+Ability: Toxic Debris
+Tera Type: Ghost
+EVs: 4 Atk / 252 SpA / 252 Spe
+Naive Nature
+- Stealth Rock
+- Meteor Beam
+- Earth Power
+- Spikes
+
+Landorus-Therian @ Choice Scarf
+Ability: Intimidate
+Tera Type: Ghost
+EVs: 252 Atk / 4 SpD / 252 Spe
+Jolly Nature
+- Crunch
+- Earthquake
+- U-turn
+- Smack Down
+
+Blaziken @ Razor Claw
+Ability: Speed Boost
+Tera Type: Flying
+EVs: 252 Atk / 4 Def / 252 Spe
+Jolly Nature
+- Swords Dance
+- Close Combat
+- Knock Off
+- Protect

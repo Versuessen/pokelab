@@ -1,0 +1,59 @@
+Ribombee @ Focus Sash
+Ability: Shield Dust
+Tera Type: Ghost
+EVs: 252 SpA / 4 SpD / 252 Spe
+Timid Nature
+- Psychic Noise
+- Stun Spore
+- Tailwind
+- Sticky Web
+
+Ninetales @ Heat Rock
+Ability: Drought
+Tera Type: Ghost
+EVs: 252 HP / 4 Def / 252 Spe
+Timid Nature
+- Will-O-Wisp
+- Encore
+- Overheat
+- Flamethrower
+
+Blaziken @ Razor Claw
+Ability: Speed Boost
+Tera Type: Water
+EVs: 252 Atk / 4 SpD / 252 Spe
+Jolly Nature
+- Blaze Kick
+- Knock Off
+- Flare Blitz
+- Close Combat
+
+Great Tusk @ Heavy-Duty Boots
+Ability: Protosynthesis
+Tera Type: Fighting
+EVs: 252 Atk / 4 Def / 252 Spe
+Jolly Nature
+- Rapid Spin
+- Ice Spinner
+- Stealth Rock
+- Headlong Rush
+
+Iron Moth @ Booster Energy
+Ability: Quark Drive
+Tera Type: Ghost
+EVs: 124 Def / 132 SpA / 252 Spe
+Timid Nature
+- Psychic
+- Sludge Wave
+- Agility
+- Fiery Dance
+
+Scizor @ Choice Band
+Ability: Technician
+Tera Type: Steel
+EVs: 252 Atk / 4 Def / 252 Spe
+Adamant Nature
+- Knock Off
+- Bullet Punch
+- U-turn
+- Close Combat

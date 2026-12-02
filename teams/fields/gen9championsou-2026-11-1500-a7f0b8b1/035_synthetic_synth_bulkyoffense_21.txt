@@ -1,0 +1,53 @@
+Golisopod-Mega @ Golisopite
+Ability: Tough Claws
+EVs: 32 HP / 32 Atk / 2 SpD
+Adamant Nature
+- Iron Head
+- Swords Dance
+- Leech Life
+- Aqua Jet
+
+Excadrill @ Leftovers
+Ability: Mold Breaker
+EVs: 3 HP / 32 Atk / 31 Spe
+Jolly Nature
+- Swords Dance
+- Iron Head
+- Rapid Spin
+- Rock Slide
+
+Tyranitar @ Smooth Rock
+Ability: Sand Stream
+EVs: 32 HP / 32 Atk / 2 SpD
+Adamant Nature
+- Stealth Rock
+- Earthquake
+- Rock Slide
+- Thunder Wave
+
+Kingambit @ Black Glasses
+Ability: Supreme Overlord
+EVs: 18 HP / 32 Atk / 14 SpD / 2 Spe
+Adamant Nature
+- Iron Head
+- Kowtow Cleave
+- Sucker Punch
+- Swords Dance
+
+Pawmot @ Focus Sash
+Ability: Iron Fist
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Encore
+- Double Shock
+- Ice Punch
+- Revival Blessing
+
+Blaziken @ Life Orb
+Ability: Speed Boost
+EVs: 32 Atk / 32 Spe
+Adamant Nature
+- Flare Blitz
+- Close Combat
+- Swords Dance
+- Earthquake

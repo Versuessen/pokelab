@@ -1,0 +1,53 @@
+Garchomp @ Haban Berry
+Ability: Rough Skin
+EVs: 2 Atk / 32 SpA / 32 Spe
+Naive Nature
+- Outrage
+- Earthquake
+- Fire Fang
+- Fire Blast
+
+Samurott-Hisui @ Rocky Helmet
+Ability: Sharpness
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Sacred Sword
+- Flip Turn
+- Ceaseless Edge
+- Encore
+
+Ceruledge @ Air Balloon
+Ability: Weak Armor
+EVs: 1 HP / 32 Atk / 1 SpD / 32 Spe
+Jolly Nature
+- Shadow Sneak
+- Poltergeist
+- Swords Dance
+- Bitter Blade
+
+Corviknight @ Leftovers
+Ability: Pressure
+EVs: 32 HP / 2 Atk / 32 Def
+Impish Nature
+- Body Press
+- Defog
+- Roost
+- Brave Bird
+
+Glimmora @ Focus Sash
+Ability: Toxic Debris
+EVs: 2 Def / 32 SpA / 32 Spe
+Timid Nature
+- Earth Power
+- Power Gem
+- Mud Shot
+- Energy Ball
+
+Hatterene @ Sitrus Berry
+Ability: Magic Bounce
+EVs: 32 HP / 26 Def / 8 Spe
+Bold Nature
+- Calm Mind
+- Healing Wish
+- Trick Room
+- Psyshock

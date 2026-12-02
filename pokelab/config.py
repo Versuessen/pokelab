@@ -37,6 +37,13 @@ DEFAULTS: dict[str, Any] = {
         "meta_include": [],
         "meta_exclude": [],
         "holdout": [],
+        # Opponent field (pokelab build-field). "" = use meta_dir files as in
+        # v13; "latest" or a field id = weighted field, search split only.
+        "field": "",
+        "use_holdout": False,     # True only for confirmation runs
+    },
+    "meta": {
+        "cutoff": 1500,           # Smogon rating cutoff for usage stats
     },
     "engines": {
         "my_seat": "scripted",

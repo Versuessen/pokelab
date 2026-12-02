@@ -1,0 +1,53 @@
+Garchomp @ Rocky Helmet
+Ability: Rough Skin
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Substitute
+- Earthquake
+- Dragon Claw
+- Iron Head
+
+Excadrill @ Focus Sash
+Ability: Mold Breaker
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Earthquake
+- Iron Head
+- Rock Slide
+- Rapid Spin
+
+Clefable-Mega @ Clefablite
+Ability: Magic Bounce
+EVs: 32 HP / 32 Def / 2 SpA
+Bold Nature
+- Moonblast
+- Moonlight
+- Flamethrower
+- Stealth Rock
+
+Slowking-Galar @ Colbur Berry
+Ability: Regenerator
+EVs: 32 HP / 2 Def / 32 SpD
+Sassy Nature
+- Chilly Reception
+- Sludge Bomb
+- Future Sight
+- Thunder Wave
+
+Scizor @ Life Orb
+Ability: Technician
+EVs: 2 HP / 32 Atk / 32 SpD
+Sassy Nature
+- Knock Off
+- Defog
+- Close Combat
+- Bug Bite
+
+Rotom-Wash @ Sitrus Berry
+Ability: Levitate
+EVs: 32 HP / 14 Def / 20 Spe
+Hardy Nature
+- Pain Split
+- Trick
+- Volt Switch
+- Hydro Pump

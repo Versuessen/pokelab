@@ -48,6 +48,8 @@ def matchup_rows(battles, matchups):
             "wr": a["wins"] / a["n"], "lo": lo, "hi": hi,
             "turns": a["turns"] / a["n"] if a["n"] else 0,
             "holdout": bool(matchups.get(mid, {}).get("is_holdout")),
+            "weight": matchups.get(mid, {}).get("weight"),
+            "archetype": matchups.get(mid, {}).get("archetype") or "",
         })
     return sorted(out, key=lambda r: r["wr"])
 
@@ -162,13 +164,33 @@ def build(cfg, run_id: str | None = None, log=print) -> tuple[Path, Path]:
     L.append("")
     if warn:
         L.append(f"> **Engine capability warning ({fmt}):** {warn}\n")
-    L += ["## Overall", "",
-          f"- Win rate: **{wins/n_total*100:.1f}%** "
+    L += ["## Overall", ""]
+    if any(r.get("weight") is not None for r in mrows):
+        from .field import weighted_win_rate
+        ww = weighted_win_rate([{"weight": r["weight"] or 0, "wins": r["wins"], "n": r["n"]}
+                                for r in mrows])
+        if ww:
+            L.append(f"- **Field-weighted win rate: {ww[0]*100:.1f}% [{ww[1]*100:.1f}–"
+                     f"{ww[2]*100:.1f}]** (field `{meta.get('field_id') or '?'}`; weights = "
+                     "modelled archetype share / teams per archetype; 95% normal-approx CI)")
+        by_a: dict = {}
+        for r in mrows:
+            a = by_a.setdefault(r["archetype"] or "?", {"wins": 0, "n": 0, "w": 0.0})
+            a["wins"] += r["wins"]; a["n"] += r["n"]; a["w"] += r["weight"] or 0
+    L += [f"- Unweighted win rate: **{wins/n_total*100:.1f}%** "
           f"[{lo*100:.1f}–{hi*100:.1f}] ({wins}/{n_total})",
           f"- Mean turns: {sum(r['turns']*r['n'] for r in mrows)/max(n_total,1):.1f}",
           f"- Matchups: {len([r for r in mrows if not r['holdout']])} train, "
           f"{len([r for r in mrows if r['holdout']])} hold-out", ""]
 
+    if any(r.get("weight") is not None for r in mrows):
+        L += ["## By archetype", "", "| archetype | field weight | n | win rate | 95% CI |",
+              "|---|---:|---:|---:|---|"]
+        for a, v in sorted(by_a.items(), key=lambda kv: -kv[1]["w"]):
+            alo, ahi = wilson(v["wins"], v["n"])
+            L.append(f"| {a} | {v['w']*100:.1f}% | {v['n']} | {v['wins']/v['n']*100:.1f}% | "
+                     f"[{alo*100:.1f}–{ahi*100:.1f}] |")
+        L.append("")
     L += ["## Win rate by matchup (95% Wilson CI)", "",
           "| matchup | n | win rate | 95% CI | turns | set |",
           "|---|---:|---:|---|---:|---|"]

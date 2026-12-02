@@ -1,0 +1,59 @@
+Deoxys-Speed @ Red Card
+Ability: Pressure
+Tera Type: Ghost
+EVs: 200 Atk / 56 Def / 252 SpA
+Hardy Nature
+- Superpower
+- Psycho Boost
+- Ice Beam
+- Spikes
+
+Tyranitar @ Red Card
+Ability: Sand Stream
+Tera Type: Flying
+EVs: 252 HP / 4 Def / 252 SpD
+Careful Nature
+- Knock Off
+- Low Kick
+- Ice Beam
+- Crunch
+
+Scizor @ Leftovers
+Ability: Technician
+Tera Type: Steel
+EVs: 84 HP / 252 Atk / 172 Def
+Impish Nature
+- Bullet Punch
+- Swords Dance
+- Close Combat
+- U-turn
+
+Clodsire @ Heavy-Duty Boots
+Ability: Water Absorb
+Tera Type: Steel
+EVs: 252 HP / 4 Atk / 252 SpD
+Sassy Nature
+- Toxic
+- Earthquake
+- Poison Jab
+- Recover
+
+Great Tusk @ Booster Energy
+Ability: Protosynthesis
+Tera Type: Water
+EVs: 4 HP / 252 Atk / 252 Spe
+Jolly Nature
+- Taunt
+- Headlong Rush
+- Rapid Spin
+- Bulk Up
+
+Kingambit @ Leftovers
+Ability: Supreme Overlord
+Tera Type: Ghost
+EVs: 252 HP / 252 Atk / 4 SpD
+Adamant Nature
+- Low Kick
+- Iron Head
+- Swords Dance
+- Sucker Punch

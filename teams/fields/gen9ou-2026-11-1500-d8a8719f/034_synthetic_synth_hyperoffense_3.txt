@@ -1,0 +1,59 @@
+Iron Valiant @ Booster Energy
+Ability: Quark Drive
+Tera Type: Fairy
+EVs: 4 Atk / 252 SpA / 252 Spe
+Naive Nature
+- Thunderbolt
+- Calm Mind
+- Vacuum Wave
+- Aura Sphere
+
+Scizor @ Life Orb
+Ability: Technician
+Tera Type: Fire
+EVs: 248 HP / 252 Atk / 8 SpD
+Adamant Nature
+- Bullet Punch
+- Close Combat
+- Knock Off
+- U-turn
+
+Gliscor @ Toxic Orb
+Ability: Poison Heal
+Tera Type: Water
+EVs: 248 HP / 216 SpD / 44 Spe
+Careful Nature
+- Protect
+- Earthquake
+- Facade
+- Swords Dance
+
+Tyranitar @ Assault Vest
+Ability: Sand Stream
+Tera Type: Dark
+EVs: 252 HP / 4 Atk / 60 SpA / 192 SpD
+Sassy Nature
+- Low Kick
+- Ice Punch
+- Thunder Wave
+- Stone Edge
+
+Kingambit @ Red Card
+Ability: Supreme Overlord
+Tera Type: Ghost
+EVs: 240 HP / 252 Atk / 16 Spe
+Adamant Nature
+- Swords Dance
+- Iron Head
+- Low Kick
+- Sucker Punch
+
+Dragapult @ Choice Specs
+Ability: Infiltrator
+Tera Type: Fairy
+EVs: 4 Atk / 252 SpA / 252 Spe
+Naive Nature
+- Hex
+- Shadow Ball
+- Draco Meteor
+- Flamethrower

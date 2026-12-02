@@ -1,0 +1,59 @@
+Pecharunt @ Rocky Helmet
+Ability: Poison Puppeteer
+Tera Type: Fairy
+EVs: 252 HP / 84 Def / 172 SpA
+Bold Nature
+- Shadow Ball
+- Recover
+- Parting Shot
+- Malignant Chain
+
+Gholdengo @ Air Balloon
+Ability: Good as Gold
+Tera Type: Flying
+EVs: 248 HP / 252 Def / 8 Spe
+Bold Nature
+- Shadow Ball
+- Nasty Plot
+- Trick
+- Recover
+
+Cinderace @ Heavy-Duty Boots
+Ability: Libero
+Tera Type: Fire
+EVs: 4 HP / 252 Atk / 252 Spe
+Jolly Nature
+- Court Change
+- Pyro Ball
+- High Jump Kick
+- Low Kick
+
+Ogerpon-Wellspring @ Wellspring Mask
+Ability: Water Absorb
+Tera Type: Water
+EVs: 252 Atk / 4 SpD / 252 Spe
+Jolly Nature
+- Synthesis
+- Swords Dance
+- Play Rough
+- Ivy Cudgel
+
+Samurott-Hisui @ Focus Sash
+Ability: Sharpness
+Tera Type: Water
+EVs: 248 HP / 84 Atk / 124 SpD / 52 Spe
+Adamant Nature
+- Flip Turn
+- Aqua Jet
+- Sucker Punch
+- Ceaseless Edge
+
+Ceruledge @ Weakness Policy
+Ability: Flash Fire
+Tera Type: Fighting
+EVs: 4 HP / 252 Atk / 252 Spe
+Jolly Nature
+- Swords Dance
+- Bitter Blade
+- Shadow Sneak
+- Poltergeist

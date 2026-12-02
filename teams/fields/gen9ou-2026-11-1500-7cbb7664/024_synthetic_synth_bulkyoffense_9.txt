@@ -1,0 +1,59 @@
+Ting-Lu @ Leftovers
+Ability: Vessel of Ruin
+Tera Type: Water
+EVs: 252 HP / 4 Def / 252 SpD
+Careful Nature
+- Earthquake
+- Stealth Rock
+- Sleep Talk
+- Whirlwind
+
+Samurott-Hisui @ Assault Vest
+Ability: Sharpness
+Tera Type: Dark
+EVs: 252 Atk / 4 Def / 252 Spe
+Jolly Nature
+- Razor Shell
+- Flip Turn
+- Ceaseless Edge
+- Sucker Punch
+
+Clefable @ Heavy-Duty Boots
+Ability: Magic Guard
+Tera Type: Water
+EVs: 252 HP / 252 Def / 4 Spe
+Bold Nature
+- Cosmic Power
+- Moonblast
+- Thunder Wave
+- Wish
+
+Deoxys-Speed @ Light Clay
+Ability: Pressure
+Tera Type: Ghost
+EVs: 36 Atk / 252 SpA / 220 Spe
+Rash Nature
+- Focus Blast
+- Expanding Force
+- Stealth Rock
+- Spikes
+
+Zamazenta @ Life Orb
+Ability: Dauntless Shield
+Tera Type: Steel
+EVs: 4 Atk / 252 Def / 252 Spe
+Jolly Nature
+- Body Press
+- Close Combat
+- Crunch
+- Iron Defense
+
+Kingambit @ Expert Belt
+Ability: Supreme Overlord
+Tera Type: Dark
+EVs: 248 HP / 252 Atk / 8 Spe
+Adamant Nature
+- Kowtow Cleave
+- Swords Dance
+- Sucker Punch
+- Iron Head

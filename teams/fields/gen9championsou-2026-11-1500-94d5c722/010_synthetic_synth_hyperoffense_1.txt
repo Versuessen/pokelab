@@ -1,0 +1,53 @@
+Kingambit @ Life Orb
+Ability: Supreme Overlord
+EVs: 2 HP / 32 Atk / 32 Spe
+Adamant Nature
+- Sucker Punch
+- Swords Dance
+- Iron Head
+- Kowtow Cleave
+
+Samurott-Hisui @ Choice Scarf
+Ability: Sharpness
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Sacred Sword
+- Sucker Punch
+- Ceaseless Edge
+- Flip Turn
+
+Meowscarada @ Expert Belt
+Ability: Protean
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Knock Off
+- U-turn
+- Triple Axel
+- Shadow Ball
+
+Corviknight @ Rocky Helmet
+Ability: Mirror Armor
+EVs: 32 HP / 32 Def / 2 SpD
+Relaxed Nature
+- Brave Bird
+- Defog
+- Body Press
+- Roost
+
+Ceruledge @ Focus Sash
+Ability: Weak Armor
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Shadow Sneak
+- Swords Dance
+- Bitter Blade
+- Close Combat
+
+Dragonite @ Leftovers
+Ability: Multiscale
+EVs: 32 HP / 4 SpD / 30 Spe
+Careful Nature
+- Dragon Dance
+- Fire Punch
+- Extreme Speed
+- Earthquake

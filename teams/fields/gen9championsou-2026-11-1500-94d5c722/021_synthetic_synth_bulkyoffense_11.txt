@@ -1,0 +1,53 @@
+Garchomp @ Leftovers
+Ability: Rough Skin
+EVs: 32 HP / 32 Atk / 2 Spe
+Adamant Nature
+- Stealth Rock
+- Fire Fang
+- Dragon Tail
+- Swords Dance
+
+Excadrill @ Air Balloon
+Ability: Mold Breaker
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Earthquake
+- Stealth Rock
+- Rapid Spin
+- Iron Head
+
+Hatterene @ Sitrus Berry
+Ability: Magic Bounce
+EVs: 32 HP / 32 Def / 2 SpD
+Bold Nature
+- Nuzzle
+- Draining Kiss
+- Dazzling Gleam
+- Healing Wish
+
+Absol-Mega-Z @ Absolite Z
+Ability: Sharpness
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Sucker Punch
+- Shadow Claw
+- Shadow Sneak
+- Swords Dance
+
+Pawmot @ Life Orb
+Ability: Iron Fist
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Close Combat
+- Ice Punch
+- Mach Punch
+- Double Shock
+
+Basculegion @ Mystic Water
+Ability: Adaptability
+EVs: 2 HP / 32 Atk / 32 Spe
+Hasty Nature
+- Aqua Jet
+- Psychic Fangs
+- Phantom Force
+- Flip Turn

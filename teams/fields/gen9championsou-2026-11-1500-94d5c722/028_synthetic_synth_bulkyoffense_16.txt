@@ -1,0 +1,53 @@
+Volcarona @ Life Orb
+Ability: Flame Body
+EVs: 31 HP / 30 Def / 5 Spe
+Modest Nature
+- Giga Drain
+- Quiver Dance
+- Bug Buzz
+- Fiery Dance
+
+Dragonite @ Leftovers
+Ability: Multiscale
+EVs: 1 HP / 32 Atk / 1 SpD / 32 Spe
+Adamant Nature
+- Dragon Claw
+- Dragon Dance
+- Roost
+- Dragon Tail
+
+Quaquaval @ White Herb
+Ability: Moxie
+EVs: 31 HP / 32 Def / 1 SpD / 2 Spe
+Impish Nature
+- Close Combat
+- Flip Turn
+- Aqua Step
+- Rapid Spin
+
+Metagross-Mega @ Metagrossite
+Ability: Tough Claws
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Iron Head
+- Psychic Fangs
+- Bullet Punch
+- Meteor Mash
+
+Kingambit @ Black Glasses
+Ability: Supreme Overlord
+EVs: 32 HP / 32 Atk / 2 Spe
+Adamant Nature
+- Sucker Punch
+- Kowtow Cleave
+- Iron Head
+- Swords Dance
+
+Greninja-Mega @ Greninjite
+Ability: Protean
+EVs: 2 HP / 32 SpA / 32 Spe
+Timid Nature
+- Dark Pulse
+- Sludge Wave
+- Water Shuriken
+- Ice Beam

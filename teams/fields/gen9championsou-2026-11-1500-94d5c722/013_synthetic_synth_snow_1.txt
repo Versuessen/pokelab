@@ -1,0 +1,53 @@
+Samurott-Hisui @ Black Glasses
+Ability: Sharpness
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Aqua Jet
+- Sucker Punch
+- Ceaseless Edge
+- Sacred Sword
+
+Quaquaval @ Rocky Helmet
+Ability: Moxie
+EVs: 1 HP / 26 Atk / 7 Def / 32 Spe
+Jolly Nature
+- Roost
+- Close Combat
+- Ice Spinner
+- Triple Axel
+
+Ninetales-Alola @ Eject Button
+Ability: Snow Warning
+EVs: 1 HP / 32 SpA / 1 SpD / 32 Spe
+Timid Nature
+- Dark Pulse
+- Blizzard
+- Moonblast
+- Aurora Veil
+
+Volcarona @ Leftovers
+Ability: Flame Body
+EVs: 1 HP / 32 SpA / 1 SpD / 32 Spe
+Timid Nature
+- Quiver Dance
+- Giga Drain
+- Bug Buzz
+- Fiery Dance
+
+Excadrill @ Focus Sash
+Ability: Mold Breaker
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Stealth Rock
+- Rock Slide
+- Earthquake
+- Iron Head
+
+Ceruledge @ Air Balloon
+Ability: Weak Armor
+EVs: 1 HP / 32 Atk / 1 SpD / 32 Spe
+Jolly Nature
+- Shadow Sneak
+- Bitter Blade
+- Shadow Claw
+- Poltergeist

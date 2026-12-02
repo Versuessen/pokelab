@@ -1,0 +1,59 @@
+Great Tusk @ Rocky Helmet
+Ability: Protosynthesis
+Tera Type: Ice
+EVs: 252 Atk / 4 Def / 252 Spe
+Jolly Nature
+- Rapid Spin
+- Ice Spinner
+- Knock Off
+- Headlong Rush
+
+Ribombee @ Life Orb
+Ability: Shield Dust
+Tera Type: Ghost
+EVs: 4 HP / 252 SpA / 252 Spe
+Modest Nature
+- Moonblast
+- Stun Spore
+- Sticky Web
+- Skill Swap
+
+Pecharunt @ Heavy-Duty Boots
+Ability: Poison Puppeteer
+Tera Type: Fighting
+EVs: 248 HP / 232 Def / 28 Spe
+Impish Nature
+- Shadow Ball
+- Nasty Plot
+- Toxic
+- Recover
+
+Kingambit @ Leftovers
+Ability: Supreme Overlord
+Tera Type: Bug
+EVs: 252 Atk / 4 Def / 252 Spe
+Adamant Nature
+- Kowtow Cleave
+- Sucker Punch
+- Swords Dance
+- Low Kick
+
+Glimmora @ Assault Vest
+Ability: Corrosion
+Tera Type: Steel
+EVs: 252 SpA / 4 SpD / 252 Spe
+Timid Nature
+- Sludge Wave
+- Power Gem
+- Earth Power
+- Spikes
+
+Ceruledge @ Heavy-Duty Boots
+Ability: Weak Armor
+Tera Type: Ghost
+EVs: 252 HP / 252 Atk / 4 Def
+Adamant Nature
+- Bitter Blade
+- Poltergeist
+- Bulk Up
+- Shadow Sneak

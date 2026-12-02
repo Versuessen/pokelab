@@ -1,0 +1,53 @@
+Clefable-Mega @ Clefablite
+Ability: Magic Bounce
+EVs: 32 HP / 32 Def / 2 SpA
+Bold Nature
+- Moonlight
+- Flamethrower
+- Protect
+- Moonblast
+
+Dragalge-Mega @ Dragalgite
+Ability: Regenerator
+EVs: 10 HP / 32 SpA / 24 Spe
+Modest Nature
+- Sludge Wave
+- Thunderbolt
+- Scald
+- Draco Meteor
+
+Corviknight @ Rocky Helmet
+Ability: Pressure
+EVs: 32 HP / 2 Def / 32 SpD
+Careful Nature
+- Iron Head
+- Defog
+- Roost
+- Body Press
+
+Primarina @ Leftovers
+Ability: Torrent
+EVs: 10 HP / 32 SpA / 24 Spe
+Timid Nature
+- Encore
+- Draining Kiss
+- Hydro Pump
+- Calm Mind
+
+Hatterene @ Eject Button
+Ability: Magic Bounce
+EVs: 32 HP / 16 Def / 16 SpD
+Bold Nature
+- Psychic Noise
+- Healing Wish
+- Draining Kiss
+- Calm Mind
+
+Blaziken @ Life Orb
+Ability: Speed Boost
+EVs: 2 HP / 32 Atk / 32 Spe
+Adamant Nature
+- Flare Blitz
+- Protect
+- Close Combat
+- Swords Dance

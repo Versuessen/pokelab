@@ -1,0 +1,59 @@
+Pecharunt @ Heavy-Duty Boots
+Ability: Poison Puppeteer
+Tera Type: Fairy
+EVs: 208 HP / 12 Def / 128 SpA / 84 SpD / 68 Spe
+Calm Nature
+- Malignant Chain
+- Parting Shot
+- Toxic
+- Recover
+
+Hoopa-Unbound @ Choice Band
+Ability: Magician
+Tera Type: Dark
+EVs: 252 Atk / 36 SpA / 220 Spe
+Hasty Nature
+- Drain Punch
+- Hyperspace Fury
+- Gunk Shot
+- Trick
+
+Araquanid @ Custap Berry
+Ability: Water Bubble
+Tera Type: Ghost
+EVs: 248 HP / 252 Def / 8 SpD
+Sassy Nature
+- Liquidation
+- Endure
+- Lunge
+- Surf
+
+Zamazenta @ Life Orb
+Ability: Dauntless Shield
+Tera Type: Fire
+EVs: 84 HP / 32 Atk / 140 Def / 252 Spe
+Jolly Nature
+- Heavy Slam
+- Crunch
+- Stone Edge
+- Iron Defense
+
+Great Tusk @ Heavy-Duty Boots
+Ability: Protosynthesis
+Tera Type: Fairy
+EVs: 252 Atk / 4 Def / 252 Spe
+Jolly Nature
+- Headlong Rush
+- Rapid Spin
+- Head Smash
+- Close Combat
+
+Samurott-Hisui @ Assault Vest
+Ability: Sharpness
+Tera Type: Steel
+EVs: 252 Atk / 4 Def / 252 Spe
+Jolly Nature
+- Ceaseless Edge
+- Aqua Jet
+- Aqua Cutter
+- Knock Off

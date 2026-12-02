@@ -1,0 +1,59 @@
+Pelipper @ Quick Claw
+Ability: Drizzle
+Tera Type: Ground
+EVs: 248 HP / 176 Def / 84 SpD
+Bold Nature
+- Roost
+- Chilling Water
+- Hurricane
+- Knock Off
+
+Ursaluna @ Flame Orb
+Ability: Guts
+Tera Type: Normal
+EVs: 252 Atk / 4 SpD / 252 Spe
+Jolly Nature
+- Facade
+- Trailblaze
+- Swords Dance
+- Earthquake
+
+Scizor @ Choice Band
+Ability: Technician
+Tera Type: Steel
+EVs: 120 HP / 252 Atk / 136 Spe
+Adamant Nature
+- Bullet Punch
+- U-turn
+- Knock Off
+- Close Combat
+
+Clodsire @ Heavy-Duty Boots
+Ability: Water Absorb
+Tera Type: Steel
+EVs: 252 HP / 4 Atk / 252 SpD
+Careful Nature
+- Recover
+- Spikes
+- Poison Jab
+- Toxic
+
+Primarina @ Leftovers
+Ability: Torrent
+Tera Type: Poison
+EVs: 252 HP / 252 SpA / 4 SpD
+Modest Nature
+- Moonblast
+- Psychic Noise
+- Substitute
+- Calm Mind
+
+Kingambit @ Leftovers
+Ability: Supreme Overlord
+Tera Type: Dark
+EVs: 244 HP / 252 Atk / 12 Spe
+Adamant Nature
+- Swords Dance
+- Low Kick
+- Iron Head
+- Sucker Punch

@@ -1,0 +1,53 @@
+Scizor @ Life Orb
+Ability: Technician
+EVs: 32 HP / 32 Atk / 2 SpD
+Adamant Nature
+- Knock Off
+- Swords Dance
+- Close Combat
+- Bullet Punch
+
+Garchomp @ Sitrus Berry
+Ability: Rough Skin
+EVs: 32 Atk / 2 SpA / 32 Spe
+Naive Nature
+- Stealth Rock
+- Fire Blast
+- Earthquake
+- Swords Dance
+
+Volcarona @ Rocky Helmet
+Ability: Flame Body
+EVs: 1 HP / 32 SpA / 1 SpD / 32 Spe
+Modest Nature
+- Substitute
+- Fiery Dance
+- Psychic
+- Fire Blast
+
+Slowking-Galar @ Colbur Berry
+Ability: Regenerator
+EVs: 32 HP / 2 Def / 32 SpD
+Sassy Nature
+- Flamethrower
+- Thunder Wave
+- Sludge Bomb
+- Psyshock
+
+Quaquaval @ Choice Scarf
+Ability: Moxie
+EVs: 1 HP / 32 Atk / 1 SpD / 32 Spe
+Jolly Nature
+- Rapid Spin
+- Aqua Step
+- Close Combat
+- Wave Crash
+
+Mamoswine @ Focus Sash
+Ability: Thick Fat
+EVs: 32 HP / 32 Atk / 2 Def
+Adamant Nature
+- Stealth Rock
+- Earthquake
+- Ice Shard
+- Rock Slide

@@ -1,0 +1,59 @@
+Hydrapple @ Life Orb
+Ability: Regenerator
+Tera Type: Poison
+EVs: 248 HP / 228 Def / 16 SpA / 16 Spe
+Modest Nature
+- Leaf Storm
+- Fickle Beam
+- Earth Power
+- Nasty Plot
+
+Dragonite @ Silk Scarf
+Ability: Multiscale
+Tera Type: Ground
+EVs: 252 Atk / 4 SpD / 252 Spe
+Adamant Nature
+- Aerial Ace
+- Ice Spinner
+- Dragon Tail
+- Dragon Dance
+
+Pecharunt @ Rocky Helmet
+Ability: Poison Puppeteer
+Tera Type: Ghost
+EVs: 252 HP / 252 Def / 4 SpD
+Bold Nature
+- Toxic
+- Shadow Ball
+- Malignant Chain
+- Recover
+
+Gholdengo @ Air Balloon
+Ability: Good as Gold
+Tera Type: Fairy
+EVs: 248 HP / 176 Def / 72 SpA / 12 Spe
+Modest Nature
+- Shadow Ball
+- Make It Rain
+- Nasty Plot
+- Psyshock
+
+Raging Bolt @ Booster Energy
+Ability: Protosynthesis
+Tera Type: Fairy
+EVs: 4 Def / 252 SpA / 252 Spe
+Modest Nature
+- Dragon Pulse
+- Thunderbolt
+- Draco Meteor
+- Thunderclap
+
+Corviknight @ Rocky Helmet
+Ability: Pressure
+Tera Type: Dragon
+EVs: 252 HP / 252 Def / 4 SpD
+Impish Nature
+- U-turn
+- Roost
+- Body Press
+- Bulk Up

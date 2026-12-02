@@ -1,0 +1,53 @@
+Slowking-Galar @ Shuca Berry
+Ability: Regenerator
+EVs: 32 HP / 2 SpA / 32 SpD
+Sassy Nature
+- Chilly Reception
+- Toxic
+- Sludge Bomb
+- Future Sight
+
+Quaquaval @ Mystic Water
+Ability: Moxie
+EVs: 1 HP / 26 Atk / 7 Def / 32 Spe
+Jolly Nature
+- Triple Axel
+- Aqua Step
+- Rapid Spin
+- Close Combat
+
+Primarina @ Life Orb
+Ability: Torrent
+EVs: 32 HP / 32 SpA / 2 SpD
+Modest Nature
+- Sparkling Aria
+- Flip Turn
+- Draining Kiss
+- Ice Beam
+
+Pelipper @ Air Balloon
+Ability: Drizzle
+EVs: 1 HP / 1 Def / 32 SpA / 32 Spe
+Timid Nature
+- Roost
+- Hurricane
+- Tailwind
+- Weather Ball
+
+Empoleon @ Leftovers
+Ability: Competitive
+EVs: 10 HP / 5 Def / 23 SpA / 28 Spe
+Modest Nature
+- Vacuum Wave
+- Ice Beam
+- Flash Cannon
+- Roost
+
+Dragonite @ Sitrus Berry
+Ability: Multiscale
+EVs: 1 HP / 32 Atk / 1 SpD / 32 Spe
+Adamant Nature
+- Extreme Speed
+- Ice Spinner
+- Dragon Dance
+- Roost

@@ -1,0 +1,53 @@
+Lopunny (F) @ Lopunnite
+Ability: Limber
+EVs: 4 HP / 28 Atk / 20 Spe
+Adamant Nature
+- Close Combat
+- Fake Out
+- Mach Punch
+- Mega Kick
+
+Dragonite (F) @ Lum Berry
+Ability: Multiscale
+EVs: 28 Atk / 28 Spe
+Jolly Nature
+- Dragon Dance
+- Extreme Speed
+- Fire Punch
+- Outrage
+
+Garchomp (M) @ Life Orb
+Ability: Rough Skin
+EVs: 28 SpA / 28 Spe
+Naive Nature
+- Draco Meteor
+- Earthquake
+- Flamethrower
+- Stealth Rock
+
+Hatterene @ Eject Button
+Ability: Magic Bounce
+EVs: 28 HP / 28 Def
+Bold Nature
+- Draining Kiss
+- Healing Wish
+- Nuzzle
+- Psychic Noise
+
+Samurott-Hisui (M) @ Black Glasses
+Ability: Sharpness
+EVs: 20 HP / 28 Atk / 4 Spe
+Adamant Nature
+- Ceaseless Edge
+- Sucker Punch
+- Swords Dance
+- Taunt
+
+Slowking-Galar (M) @ Colbur Berry
+Ability: Regenerator
+EVs: 28 HP / 28 SpD
+Sassy Nature
+- Chilly Reception
+- Flamethrower
+- Future Sight
+- Sludge Bomb

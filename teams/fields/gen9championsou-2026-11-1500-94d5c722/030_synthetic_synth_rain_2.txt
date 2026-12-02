@@ -1,0 +1,53 @@
+Pelipper @ Mystic Water
+Ability: Drizzle
+EVs: 32 HP / 2 Def / 32 SpA
+Modest Nature
+- Hurricane
+- Roost
+- Weather Ball
+- Ice Beam
+
+Archaludon @ Choice Scarf
+Ability: Stamina
+EVs: 2 HP / 32 SpA / 32 Spe
+Timid Nature
+- Steel Beam
+- Flash Cannon
+- Electro Shot
+- Aura Sphere
+
+Volcarona @ Leftovers
+Ability: Flame Body
+EVs: 32 HP / 2 Def / 32 SpA
+Timid Nature
+- Flamethrower
+- Quiver Dance
+- Giga Drain
+- Fire Blast
+
+Excadrill @ Air Balloon
+Ability: Mold Breaker
+EVs: 2 HP / 32 Atk / 32 Spe
+Adamant Nature
+- Rapid Spin
+- Rock Slide
+- Stealth Rock
+- Earthquake
+
+Glimmora @ Focus Sash
+Ability: Toxic Debris
+EVs: 32 SpA / 2 SpD / 32 Spe
+Timid Nature
+- Stealth Rock
+- Power Gem
+- Spikes
+- Earth Power
+
+Corviknight @ Rocky Helmet
+Ability: Pressure
+EVs: 32 HP / 21 Def / 13 SpD
+Impish Nature
+- Defog
+- Roost
+- Brave Bird
+- Body Press

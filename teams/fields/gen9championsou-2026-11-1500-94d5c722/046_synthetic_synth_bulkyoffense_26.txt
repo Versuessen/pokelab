@@ -1,0 +1,53 @@
+Garchomp @ Rocky Helmet
+Ability: Rough Skin
+EVs: 32 HP / 32 Def / 2 SpD
+Impish Nature
+- Spikes
+- Flamethrower
+- Rest
+- Earthquake
+
+Samurott-Hisui @ Black Glasses
+Ability: Sharpness
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Flip Turn
+- Sucker Punch
+- Aqua Cutter
+- Sacred Sword
+
+Kingambit @ Air Balloon
+Ability: Supreme Overlord
+EVs: 32 Atk / 2 SpD / 32 Spe
+Adamant Nature
+- Sucker Punch
+- Kowtow Cleave
+- Swords Dance
+- Iron Head
+
+Primarina @ Fairy Feather
+Ability: Liquid Voice
+EVs: 11 HP / 32 SpA / 23 Spe
+Modest Nature
+- Moonblast
+- Psychic Noise
+- Surf
+- Ice Beam
+
+Slowking-Galar @ Colbur Berry
+Ability: Regenerator
+EVs: 32 HP / 2 Def / 32 SpD
+Sassy Nature
+- Sludge Bomb
+- Future Sight
+- Thunder Wave
+- Flamethrower
+
+Zoroark-Hisui @ Focus Sash
+Ability: Illusion
+EVs: 12 HP / 32 SpA / 9 SpD / 13 Spe
+Modest Nature
+- Flamethrower
+- Uproar
+- Shadow Ball
+- Sludge Bomb

@@ -1,0 +1,59 @@
+Iron Moth @ Expert Belt
+Ability: Quark Drive
+Tera Type: Fire
+EVs: 252 SpA / 4 SpD / 252 Spe
+Timid Nature
+- Fiery Dance
+- Sludge Wave
+- Discharge
+- Energy Ball
+
+Cinderace @ Heavy-Duty Boots
+Ability: Libero
+Tera Type: Fire
+EVs: 224 HP / 32 Atk / 252 Spe
+Jolly Nature
+- U-turn
+- Pyro Ball
+- Sucker Punch
+- Court Change
+
+Dragapult @ Heavy-Duty Boots
+Ability: Infiltrator
+Tera Type: Ghost
+EVs: 4 HP / 252 SpA / 252 Spe
+Timid Nature
+- Draco Meteor
+- Fire Blast
+- Hex
+- Shadow Ball
+
+Iron Treads @ Leftovers
+Ability: Quark Drive
+Tera Type: Dark
+EVs: 252 Atk / 4 SpD / 252 Spe
+Jolly Nature
+- Stealth Rock
+- Rapid Spin
+- Earthquake
+- Ice Spinner
+
+Gholdengo @ Choice Scarf
+Ability: Good as Gold
+Tera Type: Flying
+EVs: 176 HP / 52 Def / 120 SpA / 160 Spe
+Modest Nature
+- Make It Rain
+- Shadow Ball
+- Focus Blast
+- Dazzling Gleam
+
+Tornadus-Therian @ Assault Vest
+Ability: Regenerator
+Tera Type: Flying
+EVs: 248 HP / 160 SpD / 100 Spe
+Calm Nature
+- U-turn
+- Focus Blast
+- Knock Off
+- Heat Wave

@@ -1,0 +1,59 @@
+Cresselia @ Covert Cloak
+Ability: Levitate
+Tera Type: Electric
+EVs: 80 HP / 252 SpA / 176 Spe
+Modest Nature
+- Moonlight
+- Thunderbolt
+- Thunder Wave
+- Lunar Dance
+
+Kingambit @ Lum Berry
+Ability: Supreme Overlord
+Tera Type: Bug
+EVs: 248 HP / 252 Atk / 8 Def
+Adamant Nature
+- Swords Dance
+- Iron Head
+- Sucker Punch
+- Low Kick
+
+Dragapult @ Heavy-Duty Boots
+Ability: Clear Body
+Tera Type: Dragon
+EVs: 4 Atk / 252 SpA / 252 Spe
+Hasty Nature
+- Hex
+- Draco Meteor
+- Flamethrower
+- Shadow Ball
+
+Enamorus @ Choice Scarf
+Ability: Contrary
+Tera Type: Ground
+EVs: 252 SpA / 4 SpD / 252 Spe
+Timid Nature
+- Earth Power
+- Moonblast
+- Mystical Fire
+- Healing Wish
+
+Rillaboom @ Choice Band
+Ability: Grassy Surge
+Tera Type: Grass
+EVs: 204 HP / 252 Atk / 52 Spe
+Adamant Nature
+- Grassy Glide
+- Knock Off
+- Drum Beating
+- High Horsepower
+
+Pecharunt @ Rocky Helmet
+Ability: Poison Puppeteer
+Tera Type: Fighting
+EVs: 252 HP / 228 Def / 28 Spe
+Bold Nature
+- Parting Shot
+- Malignant Chain
+- Nasty Plot
+- Shadow Ball

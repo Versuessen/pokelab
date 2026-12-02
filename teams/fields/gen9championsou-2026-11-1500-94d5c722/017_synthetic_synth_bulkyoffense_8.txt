@@ -1,0 +1,53 @@
+Araquanid @ Leftovers
+Ability: Water Bubble
+EVs: 32 HP / 32 SpA / 2 SpD
+Modest Nature
+- Sticky Web
+- Hydro Pump
+- Substitute
+- Mirror Coat
+
+Pawmot @ Leppa Berry
+Ability: Iron Fist
+EVs: 32 Atk / 2 Def / 32 Spe
+Jolly Nature
+- Close Combat
+- Ice Punch
+- Mach Punch
+- Double Shock
+
+Kingambit @ Black Glasses
+Ability: Supreme Overlord
+EVs: 16 HP / 32 Atk / 18 Spe
+Adamant Nature
+- Sucker Punch
+- Swords Dance
+- Kowtow Cleave
+- Low Kick
+
+Zoroark-Hisui @ Choice Scarf
+Ability: Illusion
+EVs: 2 Def / 32 SpA / 32 Spe
+Timid Nature
+- Flamethrower
+- Shadow Ball
+- Psychic
+- Bitter Malice
+
+Corviknight @ Sitrus Berry
+Ability: Pressure
+EVs: 32 HP / 2 Def / 32 SpD
+Careful Nature
+- Body Press
+- Defog
+- Roost
+- U-turn
+
+Slowking-Galar @ Kasib Berry
+Ability: Regenerator
+EVs: 32 HP / 2 SpA / 32 SpD
+Calm Nature
+- Fire Blast
+- Chilly Reception
+- Flamethrower
+- Sludge Bomb

@@ -1,0 +1,59 @@
+Cresselia @ Leftovers
+Ability: Levitate
+Tera Type: Poison
+EVs: 252 HP / 180 Def / 56 SpD / 20 Spe
+Calm Nature
+- Ice Beam
+- Skill Swap
+- Moonlight
+- Lunar Blessing
+
+Dragonite @ Choice Band
+Ability: Multiscale
+Tera Type: Normal
+EVs: 252 Atk / 4 SpD / 252 Spe
+Adamant Nature
+- Earthquake
+- Extreme Speed
+- Outrage
+- Ice Spinner
+
+Primarina @ Assault Vest
+Ability: Torrent
+Tera Type: Dragon
+EVs: 248 HP / 4 Def / 252 SpA / 4 SpD
+Quiet Nature
+- Hyper Voice
+- Energy Ball
+- Protect
+- Moonblast
+
+Kingambit @ Air Balloon
+Ability: Supreme Overlord
+Tera Type: Ghost
+EVs: 140 HP / 252 Atk / 116 Spe
+Adamant Nature
+- Swords Dance
+- Kowtow Cleave
+- Iron Head
+- Sucker Punch
+
+Slowking-Galar @ Colbur Berry
+Ability: Regenerator
+Tera Type: Bug
+EVs: 8 HP / 176 Def / 252 SpA / 72 SpD
+Modest Nature
+- Psychic Noise
+- Eerie Spell
+- Sludge Bomb
+- Future Sight
+
+Great Tusk @ Booster Energy
+Ability: Protosynthesis
+Tera Type: Ghost
+EVs: 252 HP / 4 Atk / 200 Def / 52 Spe
+Impish Nature
+- Rapid Spin
+- Close Combat
+- Stealth Rock
+- Bulk Up

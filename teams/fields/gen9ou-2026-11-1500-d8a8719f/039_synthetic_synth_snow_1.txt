@@ -1,0 +1,59 @@
+Ogerpon-Wellspring @ Wellspring Mask
+Ability: Water Absorb
+Tera Type: Water
+EVs: 252 Atk / 4 SpD / 252 Spe
+Jolly Nature
+- Swords Dance
+- Ivy Cudgel
+- Play Rough
+- Horn Leech
+
+Ninetales-Alola @ Light Clay
+Ability: Snow Warning
+Tera Type: Poison
+EVs: 252 HP / 4 SpA / 252 Spe
+Timid Nature
+- Blizzard
+- Freeze-Dry
+- Encore
+- Aurora Veil
+
+Scizor @ Choice Band
+Ability: Technician
+Tera Type: Steel
+EVs: 248 HP / 252 Atk / 8 SpD
+Adamant Nature
+- Bullet Punch
+- Close Combat
+- Knock Off
+- U-turn
+
+Iron Treads @ Leftovers
+Ability: Quark Drive
+Tera Type: Ghost
+EVs: 4 HP / 252 Atk / 252 Spe
+Jolly Nature
+- Stealth Rock
+- Rapid Spin
+- Ice Spinner
+- Earthquake
+
+Glimmora @ Red Card
+Ability: Toxic Debris
+Tera Type: Fairy
+EVs: 4 Def / 252 SpA / 252 Spe
+Timid Nature
+- Stealth Rock
+- Sludge Wave
+- Earth Power
+- Dazzling Gleam
+
+Primarina @ Leftovers
+Ability: Torrent
+Tera Type: Water
+EVs: 80 HP / 252 SpA / 176 Spe
+Modest Nature
+- Moonblast
+- Draining Kiss
+- Energy Ball
+- Substitute

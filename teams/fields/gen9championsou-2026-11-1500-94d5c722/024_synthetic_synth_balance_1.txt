@@ -1,0 +1,53 @@
+Annihilape @ Chesto Berry
+Ability: Defiant
+EVs: 28 HP / 4 Atk / 30 SpD / 4 Spe
+Careful Nature
+- Drain Punch
+- Substitute
+- Rage Fist
+- Thunder Punch
+
+Garchomp @ Sitrus Berry
+Ability: Rough Skin
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Stealth Rock
+- Earthquake
+- Dragon Tail
+- Dragon Claw
+
+Clefable-Mega @ Clefablite
+Ability: Magic Bounce
+EVs: 21 HP / 32 SpA / 13 Spe
+Modest Nature
+- Moonlight
+- Moonblast
+- Protect
+- Wish
+
+Corviknight @ Leftovers
+Ability: Mirror Armor
+EVs: 32 HP / 2 Def / 32 SpD
+Sassy Nature
+- Roost
+- Brave Bird
+- Defog
+- U-turn
+
+Lopunny-Mega @ Lopunnite
+Ability: Scrappy
+EVs: 1 HP / 32 Atk / 1 SpD / 32 Spe
+Jolly Nature
+- Close Combat
+- U-turn
+- Facade
+- Drain Punch
+
+Dragonite @ Lum Berry
+Ability: Multiscale
+EVs: 1 HP / 32 Atk / 1 Def / 32 Spe
+Jolly Nature
+- Earthquake
+- Fire Punch
+- Dragon Dance
+- Outrage

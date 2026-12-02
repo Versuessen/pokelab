@@ -1,0 +1,53 @@
+Garchomp (M) @ Sitrus Berry
+Ability: Rough Skin
+EVs: 28 HP / 28 Def
+Impish Nature
+- Dragon Tail
+- Earthquake
+- Poison Jab
+- Stealth Rock
+
+Blaziken (M) @ Life Orb
+Ability: Speed Boost
+EVs: 28 Atk / 28 Spe
+Adamant Nature
+- Close Combat
+- Earthquake
+- Flare Blitz
+- Swords Dance
+
+Corviknight (M) @ Leftovers
+Ability: Pressure
+EVs: 28 HP / 28 Def
+Relaxed Nature
+- Brave Bird
+- Defog
+- Roost
+- U-turn
+
+Dragapult (M) @ Choice Scarf
+Ability: Clear Body
+EVs: 28 SpA / 28 Spe
+Rash Nature
+- Draco Meteor
+- Dragon Darts
+- Shadow Ball
+- U-turn
+
+Floette-Eternal @ Floettite
+Ability: Flower Veil
+EVs: 28 HP / 28 Def / 4 SpA
+Bold Nature
+- Calm Mind
+- Draining Kiss
+- Moonblast
+- Synthesis
+
+Samurott-Hisui (M) @ Black Glasses
+Ability: Sharpness
+EVs: 20 HP / 28 Atk / 4 Spe
+Adamant Nature
+- Ceaseless Edge
+- Encore
+- Sucker Punch
+- Swords Dance

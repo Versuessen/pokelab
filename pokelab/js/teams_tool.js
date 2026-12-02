@@ -63,18 +63,38 @@ function moves(fmt, list) {
   return out;
 }
 
+// JSON sets from other tools (e.g. the pkmn teams API) omit default stats:
+// "ivs": {"atk": 0} means the other five are 31. Showdown's validator reads a
+// missing IV as not-perfect, so fill defaults before validating or packing.
+const STATS = ['hp', 'atk', 'def', 'spa', 'spd', 'spe'];
+function fill(sets) {
+  return (sets || []).map(s => {
+    const ivs = {}, evs = {};
+    for (const k of STATS) {
+      ivs[k] = s.ivs && s.ivs[k] !== undefined ? s.ivs[k] : 31;
+      evs[k] = s.evs && s.evs[k] !== undefined ? s.evs[k] : 0;
+    }
+    return Object.assign({name: '', gender: '', moves: []}, s, {ivs, evs});
+  });
+}
+
 function handle(req) {
   switch (req.op) {
   case 'import': return {sets: Teams.import(req.text) || []};
-  case 'export': return {text: Teams.export(req.sets)};
-  case 'pack': return {packed: Teams.pack(req.sets)};
+  case 'export': return {text: Teams.export(fill(req.sets))};
+  case 'pack': return {packed: Teams.pack(fill(req.sets))};
+  case 'fill': return {sets: fill(req.sets)};
   case 'validate': {
-    const sets = req.sets || Teams.import(req.text);
+    const sets = req.sets ? fill(req.sets) : Teams.import(req.text);
     return {problems: validator(req.format).validateTeam(sets)};
   }
   case 'names': return {names: names(req.format, req.kind, req.ids || [])};
   case 'species': return {species: species(req.format, req.names || [])};
   case 'moves': return {moves: moves(req.format, req.names || [])};
+  case 'rules': {
+    const rt = Dex.formats.getRuleTable(Dex.formats.get(req.format));
+    return {rules: [...rt.keys()]};
+  }
   default: return {error: `unknown op ${req.op}`};
   }
 }

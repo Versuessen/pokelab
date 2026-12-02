@@ -1,0 +1,53 @@
+Dragonite-Mega @ Dragoninite
+Ability: Multiscale
+EVs: 1 HP / 32 Atk / 1 SpD / 32 Spe
+Adamant Nature
+- Roost
+- Extreme Speed
+- Hurricane
+- Draco Meteor
+
+Slurpuff @ Focus Sash
+Ability: Unburden
+EVs: 32 SpA / 32 Spe
+Naive Nature
+- Endure
+- Endeavor
+- Dazzling Gleam
+- Flamethrower
+
+Empoleon @ Sitrus Berry
+Ability: Competitive
+EVs: 32 HP / 2 Def / 32 SpD
+Calm Nature
+- Surf
+- Hydro Pump
+- Stealth Rock
+- Vacuum Wave
+
+Volcarona @ Life Orb
+Ability: Flame Body
+EVs: 2 HP / 32 SpA / 32 Spe
+Modest Nature
+- Bug Buzz
+- Quiver Dance
+- Giga Drain
+- Substitute
+
+Serperior @ Wide Lens
+Ability: Contrary
+EVs: 24 HP / 32 SpA / 1 SpD / 9 Spe
+Modest Nature
+- Taunt
+- Dragon Pulse
+- Leaf Storm
+- Light Screen
+
+Annihilape @ Chesto Berry
+Ability: Defiant
+EVs: 32 HP / 32 Atk / 2 SpD
+Adamant Nature
+- Drain Punch
+- Taunt
+- Rest
+- Rage Fist

@@ -1,0 +1,53 @@
+Corviknight @ Rocky Helmet
+Ability: Pressure
+EVs: 32 HP / 2 Def / 32 SpD
+Careful Nature
+- Body Press
+- U-turn
+- Defog
+- Light Screen
+
+Slowking-Galar @ Colbur Berry
+Ability: Regenerator
+EVs: 32 HP / 2 SpA / 32 SpD
+Sassy Nature
+- Ice Beam
+- Chilly Reception
+- Thunder Wave
+- Future Sight
+
+Dragapult @ Life Orb
+Ability: Clear Body
+EVs: 2 HP / 32 Atk / 32 Spe
+Adamant Nature
+- Phantom Force
+- U-turn
+- Dragon Darts
+- Sucker Punch
+
+Absol-Mega-Z @ Absolite Z
+Ability: Sharpness
+EVs: 31 Atk / 3 Def / 32 Spe
+Jolly Nature
+- Shadow Sneak
+- Close Combat
+- Night Slash
+- Psycho Cut
+
+Kingambit @ Black Glasses
+Ability: Supreme Overlord
+EVs: 32 HP / 32 Atk / 2 SpD
+Adamant Nature
+- Swords Dance
+- Sucker Punch
+- Kowtow Cleave
+- Iron Head
+
+Primarina @ Sitrus Berry
+Ability: Liquid Voice
+EVs: 32 HP / 32 Def / 2 SpD
+Bold Nature
+- Psychic Noise
+- Ice Beam
+- Aqua Jet
+- Moonblast

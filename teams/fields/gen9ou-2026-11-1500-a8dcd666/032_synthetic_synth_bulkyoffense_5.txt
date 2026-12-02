@@ -1,0 +1,59 @@
+Great Tusk @ Booster Energy
+Ability: Protosynthesis
+Tera Type: Steel
+EVs: 248 HP / 4 Atk / 4 SpD / 252 Spe
+Jolly Nature
+- Headlong Rush
+- Close Combat
+- Rapid Spin
+- Stealth Rock
+
+Dragapult @ Air Balloon
+Ability: Infiltrator
+Tera Type: Dragon
+EVs: 4 HP / 252 Atk / 252 Spe
+Jolly Nature
+- U-turn
+- Phantom Force
+- Shadow Ball
+- Dragon Darts
+
+Alomomola @ Assault Vest
+Ability: Regenerator
+Tera Type: Fairy
+EVs: 252 HP / 252 Def / 4 SpD
+Relaxed Nature
+- Wish
+- Body Slam
+- Scald
+- Aqua Jet
+
+Darkrai @ Leftovers
+Ability: Bad Dreams
+Tera Type: Poison
+EVs: 252 SpA / 4 SpD / 252 Spe
+Timid Nature
+- Dark Pulse
+- Sludge Bomb
+- Nasty Plot
+- Ice Beam
+
+Moltres @ Heavy-Duty Boots
+Ability: Flame Body
+Tera Type: Water
+EVs: 248 HP / 252 SpA / 8 SpD
+Modest Nature
+- Roost
+- Flamethrower
+- Overheat
+- Hurricane
+
+Slowking-Galar @ Heavy-Duty Boots
+Ability: Regenerator
+Tera Type: Grass
+EVs: 252 HP / 12 Def / 60 SpA / 184 SpD
+Calm Nature
+- Sludge Bomb
+- Flamethrower
+- Thunder Wave
+- Psychic Noise

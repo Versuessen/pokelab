@@ -1,0 +1,59 @@
+Dragapult @ Choice Band
+Ability: Infiltrator
+Tera Type: Dragon
+EVs: 4 Atk / 252 SpA / 252 Spe
+Naive Nature
+- Shadow Ball
+- Sucker Punch
+- Thunderbolt
+- Draco Meteor
+
+Dragonite @ Silk Scarf
+Ability: Multiscale
+Tera Type: Fire
+EVs: 252 Atk / 4 SpD / 252 Spe
+Adamant Nature
+- Dragon Dance
+- Earthquake
+- Thunder Punch
+- Roost
+
+Iron Valiant @ Choice Specs
+Ability: Quark Drive
+Tera Type: Electric
+EVs: 4 HP / 252 SpA / 252 Spe
+Timid Nature
+- Shadow Ball
+- Thunderbolt
+- Vacuum Wave
+- Destiny Bond
+
+Gholdengo @ Air Balloon
+Ability: Good as Gold
+Tera Type: Ghost
+EVs: 252 HP / 252 Def / 4 Spe
+Bold Nature
+- Nasty Plot
+- Flash Cannon
+- Shadow Ball
+- Make It Rain
+
+Zamazenta @ Light Clay
+Ability: Dauntless Shield
+Tera Type: Fire
+EVs: 104 HP / 248 Def / 156 Spe
+Jolly Nature
+- Crunch
+- Roar
+- Body Press
+- Heavy Slam
+
+Lokix @ Heavy-Duty Boots
+Ability: Tinted Lens
+Tera Type: Bug
+EVs: 252 Atk / 4 Def / 252 Spe
+Adamant Nature
+- First Impression
+- U-turn
+- Knock Off
+- Leech Life

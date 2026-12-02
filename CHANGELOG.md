@@ -1,5 +1,30 @@
 # Changelog
 
+## v2 Phase 1: data and meta model (2026-12-02)
+
+Design notes: `docs/DECISIONS.md` D12–D16.
+
+### Added
+- `usage.py`: chaos stats as probabilities (P(species), P(B|A), per-species distributions), newest month auto-detected, closest cutoff (default **1500**, the target band), cached per month; pkmn sample-team fetch with a 24 h cache.
+- `synth.py`: **cohesive** team synthesis (sequential species draws from `Teammates` conditionals), coherent sets (spread leaning, Choice rules, Item Clause), names from the simulator, **validated with repair**. Also `set_candidates()` for usage-derived set options per species (the Phase 3 search space).
+- `roles.py`: explicit role tagger (hazards, removal, pivot, setup, recovery, wall, priority, speed control, weather, screens, …) and archetype classifier.
+- `field.py`: the **weighted opponent field**: pkmn sample teams + synthetic teams, modelled archetype shares, per-team weights, a **stratified hold-out split**, persisted in SQLite (`fields`, `field_teams`) and as files under `teams/fields/<id>/`, plus a Markdown field report.
+- `js/teams_tool.js` + `sdtools.py`: one long-lived node process for import/export/pack/validate/name lookups (~60 validations/s instead of ~1).
+- CLI: `build-field [--format F] [--n 40] [--seed S] [--holdout 0.25] [--cutoff C]`, `field [--id X]`, `candidates --species "Great Tusk"`, `probe-caps --engine all`.
+- Runs can target a field (`teams: {field: latest}`): only the search split is used, and matchups record weight and archetype. Reports lead with the **field-weighted win rate** (with CI) and a by-archetype table; the unweighted rate is still shown.
+
+### Fixed
+- 13 of 21 pkmn sample teams were wrongly rejected, because JSON sets omit default IVs. Defaults are now filled before validating.
+- `metateams` / `meta.build_library` now writes validated cohesive teams. v13's independent-species synthesizer is kept in `meta.py` but unused, because its teams failed validation.
+- The team browser installs pkmn API teams directly (no pokepaste round trip) and lists Champions OU.
+- Shard failures now log the last traceback frames.
+
+### Measured
+- gen9ou field (`gen9ou-1500@2026-11`, 568,176 battles): 21 real + 42 synthetic, 46 search / 17 hold-out. 110 synthesized: 89 legal first try, 21 repaired, 0 discarded.
+- Champions OU field (`gen9championsou-1500@2026-11`, 71,011 battles): 7 real + 40 synthetic, 36 search / 11 hold-out, 0 discarded.
+- Bulk check: 200/200 synthesized teams valid for both formats.
+- First field run (scripted vs scripted, 4 battles per team, 184 battles): field-weighted 65.6% [58.6–72.6] vs unweighted 67.0%.
+
 ## v2 Phase 0.5: gimmicks on every engine (2026-12-02)
 
 See `docs/DECISIONS.md` D11.

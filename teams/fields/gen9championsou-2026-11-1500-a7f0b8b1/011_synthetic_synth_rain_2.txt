@@ -1,0 +1,53 @@
+Cinderace @ Air Balloon
+Ability: Libero
+EVs: 32 Atk / 2 Def / 32 Spe
+Jolly Nature
+- Court Change
+- Sucker Punch
+- U-turn
+- Pyro Ball
+
+Gyarados @ Shell Bell
+Ability: Intimidate
+EVs: 1 HP / 32 Atk / 1 SpD / 32 Spe
+Jolly Nature
+- Earthquake
+- Ice Fang
+- Dragon Dance
+- Waterfall
+
+Pelipper @ Red Card
+Ability: Drizzle
+EVs: 32 HP / 32 Def / 2 SpA
+Relaxed Nature
+- U-turn
+- Hurricane
+- Knock Off
+- Roost
+
+Rillaboom @ Miracle Seed
+Ability: Grassy Surge
+EVs: 32 HP / 32 Atk / 2 Spe
+Adamant Nature
+- Fake Out
+- Grassy Glide
+- U-turn
+- Knock Off
+
+Pawmot @ Focus Sash
+Ability: Iron Fist
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Ice Punch
+- Mach Punch
+- Fake Out
+- Double Shock
+
+Corviknight @ Sitrus Berry
+Ability: Pressure
+EVs: 32 HP / 2 Atk / 32 Def
+Impish Nature
+- Brave Bird
+- Body Press
+- U-turn
+- Iron Head

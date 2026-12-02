@@ -1,0 +1,59 @@
+Excadrill @ Air Balloon
+Ability: Sand Rush
+Tera Type: Rock
+EVs: 248 HP / 228 SpD / 32 Spe
+Careful Nature
+- Swords Dance
+- Earthquake
+- Rapid Spin
+- Rock Slide
+
+Tinkaton @ Air Balloon
+Ability: Mold Breaker
+Tera Type: Water
+EVs: 252 HP / 24 SpD / 232 Spe
+Jolly Nature
+- Stealth Rock
+- Play Rough
+- Encore
+- Knock Off
+
+Garganacl @ Leftovers
+Ability: Purifying Salt
+Tera Type: Water
+EVs: 252 HP / 252 Def / 4 SpD
+Impish Nature
+- Earthquake
+- Salt Cure
+- Ice Punch
+- Stealth Rock
+
+Moltres @ Heavy-Duty Boots
+Ability: Flame Body
+Tera Type: Dragon
+EVs: 240 HP / 248 Def / 20 Spe
+Bold Nature
+- U-turn
+- Roar
+- Will-O-Wisp
+- Roost
+
+Slowking-Galar @ Colbur Berry
+Ability: Regenerator
+Tera Type: Water
+EVs: 252 HP / 4 SpA / 252 SpD
+Calm Nature
+- Toxic
+- Chilly Reception
+- Ice Beam
+- Flamethrower
+
+Corviknight @ Leftovers
+Ability: Pressure
+Tera Type: Ghost
+EVs: 252 HP / 252 Def / 4 SpD
+Impish Nature
+- Brave Bird
+- Roost
+- Defog
+- Body Press

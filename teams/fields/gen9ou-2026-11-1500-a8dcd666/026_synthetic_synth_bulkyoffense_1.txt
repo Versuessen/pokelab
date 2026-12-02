@@ -1,0 +1,59 @@
+Mandibuzz @ Rocky Helmet
+Ability: Big Pecks
+Tera Type: Steel
+EVs: 212 HP / 240 Def / 8 SpD / 48 Spe
+Bold Nature
+- U-turn
+- Foul Play
+- Defog
+- Knock Off
+
+Dondozo @ Leftovers
+Ability: Unaware
+Tera Type: Dragon
+EVs: 252 HP / 252 Def / 4 SpD
+Impish Nature
+- Sleep Talk
+- Rest
+- Body Press
+- Curse
+
+Gliscor @ Toxic Orb
+Ability: Poison Heal
+Tera Type: Fairy
+EVs: 172 HP / 228 Atk / 108 Spe
+Adamant Nature
+- Protect
+- Agility
+- Stealth Rock
+- Earthquake
+
+Blissey @ Heavy-Duty Boots
+Ability: Natural Cure
+Tera Type: Dark
+EVs: 248 HP / 252 Def / 8 SpD
+Calm Nature
+- Calm Mind
+- Soft-Boiled
+- Thunder Wave
+- Shadow Ball
+
+Iron Valiant @ Choice Specs
+Ability: Quark Drive
+Tera Type: Ghost
+EVs: 4 HP / 252 SpA / 252 Spe
+Timid Nature
+- Moonblast
+- Destiny Bond
+- Shadow Ball
+- Psyshock
+
+Excadrill @ Air Balloon
+Ability: Sand Rush
+Tera Type: Ground
+EVs: 252 Atk / 4 SpD / 252 Spe
+Adamant Nature
+- Earthquake
+- Rock Slide
+- Rapid Spin
+- Stealth Rock

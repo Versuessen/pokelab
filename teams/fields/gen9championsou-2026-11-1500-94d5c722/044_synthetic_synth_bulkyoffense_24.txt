@@ -1,0 +1,53 @@
+Garchomp @ Life Orb
+Ability: Rough Skin
+EVs: 32 HP / 30 Def / 4 Spe
+Impish Nature
+- Earthquake
+- Endure
+- Stealth Rock
+- Swords Dance
+
+Glimmora @ Air Balloon
+Ability: Toxic Debris
+EVs: 32 SpA / 2 SpD / 32 Spe
+Timid Nature
+- Stealth Rock
+- Mud Shot
+- Toxic
+- Earth Power
+
+Annihilape @ White Herb
+Ability: Defiant
+EVs: 32 HP / 2 Atk / 32 Def
+Impish Nature
+- U-turn
+- Bulk Up
+- Rage Fist
+- Rest
+
+Hatterene @ Sitrus Berry
+Ability: Magic Bounce
+EVs: 32 HP / 32 SpA / 2 SpD
+Modest Nature
+- Draining Kiss
+- Psychic Noise
+- Future Sight
+- Mystical Fire
+
+Slowking-Galar @ Shuca Berry
+Ability: Regenerator
+EVs: 32 HP / 2 Def / 32 SpD
+Sassy Nature
+- Thunder Wave
+- Psyshock
+- Ice Beam
+- Future Sight
+
+Rotom-Wash @ Leftovers
+Ability: Levitate
+EVs: 32 HP / 27 Def / 7 Spe
+Bold Nature
+- Will-O-Wisp
+- Volt Switch
+- Hydro Pump
+- Trick

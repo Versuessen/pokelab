@@ -1,0 +1,59 @@
+Kingambit @ Air Balloon
+Ability: Supreme Overlord
+Tera Type: Ghost
+EVs: 252 HP / 252 Atk / 4 SpD
+Adamant Nature
+- Low Kick
+- Kowtow Cleave
+- Iron Head
+- Swords Dance
+
+Toxapex @ Black Sludge
+Ability: Regenerator
+Tera Type: Steel
+EVs: 4 HP / 252 Def / 252 SpD
+Careful Nature
+- Recover
+- Baneful Bunker
+- Toxic Spikes
+- Toxic
+
+Garchomp @ Loaded Dice
+Ability: Rough Skin
+Tera Type: Fire
+EVs: 244 HP / 68 Def / 92 SpD / 104 Spe
+Jolly Nature
+- Spikes
+- Earthquake
+- Dragon Tail
+- Stealth Rock
+
+Deoxys-Speed @ Focus Sash
+Ability: Pressure
+Tera Type: Ghost
+EVs: 28 HP / 252 SpA / 228 Spe
+Modest Nature
+- Taunt
+- Reflect
+- Nasty Plot
+- Stealth Rock
+
+Glimmora @ Power Herb
+Ability: Toxic Debris
+Tera Type: Grass
+EVs: 252 HP / 252 Def / 4 SpA
+Bold Nature
+- Memento
+- Earth Power
+- Toxic Spikes
+- Sludge Wave
+
+Zamazenta @ Leftovers
+Ability: Dauntless Shield
+Tera Type: Steel
+EVs: 252 Atk / 4 SpD / 252 Spe
+Jolly Nature
+- Reflect
+- Ice Fang
+- Stone Edge
+- Roar

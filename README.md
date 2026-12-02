@@ -99,5 +99,7 @@ python pokelab.py report
 python pokelab.py calibrate --engine metamon --workers 1
 python pokelab.py probe-caps --engine foulplay
 python pokelab.py probe-metamon
+python pokelab.py build-field    # weighted opponent field: sample teams + cohesive synthetic, hold-out split
+python pokelab.py candidates --species "Great Tusk"
 python pokelab.py --doctor
 ```

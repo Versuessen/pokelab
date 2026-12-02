@@ -1,0 +1,59 @@
+Garganacl @ Leftovers
+Ability: Purifying Salt
+Tera Type: Water
+EVs: 252 HP / 4 Def / 252 SpD
+Careful Nature
+- Protect
+- Recover
+- Salt Cure
+- Iron Defense
+
+Darkrai @ Leftovers
+Ability: Bad Dreams
+Tera Type: Poison
+EVs: 4 Def / 252 SpA / 252 Spe
+Timid Nature
+- Dark Pulse
+- Sludge Bomb
+- Trick
+- Ice Beam
+
+Weezing-Galar @ Heavy-Duty Boots
+Ability: Neutralizing Gas
+Tera Type: Water
+EVs: 252 HP / 252 Def / 4 Spe
+Impish Nature
+- Will-O-Wisp
+- Misty Explosion
+- Defog
+- Sludge Bomb
+
+Corviknight @ Rocky Helmet
+Ability: Pressure
+Tera Type: Dragon
+EVs: 4 Atk / 252 Def / 252 SpD
+Adamant Nature
+- Body Press
+- Brave Bird
+- Defog
+- Roost
+
+Dragapult @ Choice Band
+Ability: Clear Body
+Tera Type: Ghost
+EVs: 4 Atk / 252 SpA / 252 Spe
+Naive Nature
+- Draco Meteor
+- Shadow Ball
+- Flamethrower
+- Thunder
+
+Samurott-Hisui @ Choice Band
+Ability: Sharpness
+Tera Type: Poison
+EVs: 252 Atk / 4 Def / 252 Spe
+Jolly Nature
+- Razor Shell
+- Ceaseless Edge
+- Flip Turn
+- Sucker Punch

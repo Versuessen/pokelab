@@ -1,0 +1,59 @@
+Deoxys-Speed @ Red Card
+Ability: Pressure
+Tera Type: Ghost
+EVs: 248 HP / 8 Def / 252 Spe
+Timid Nature
+- Psycho Boost
+- Focus Blast
+- Shadow Ball
+- Teleport
+
+Darkrai @ Choice Scarf
+Ability: Bad Dreams
+Tera Type: Dark
+EVs: 252 SpA / 4 SpD / 252 Spe
+Timid Nature
+- Ice Beam
+- Dark Pulse
+- Focus Blast
+- Sludge Bomb
+
+Landorus-Therian @ Choice Scarf
+Ability: Intimidate
+Tera Type: Water
+EVs: 248 HP / 12 Def / 248 Spe
+Timid Nature
+- Earth Power
+- Stone Edge
+- U-turn
+- Grass Knot
+
+Kingambit @ Black Glasses
+Ability: Supreme Overlord
+Tera Type: Ghost
+EVs: 4 HP / 252 Atk / 252 Spe
+Jolly Nature
+- Thunder Wave
+- Iron Head
+- Swords Dance
+- Sucker Punch
+
+Weavile @ Heavy-Duty Boots
+Ability: Pressure
+Tera Type: Ice
+EVs: 252 Atk / 4 Def / 252 Spe
+Jolly Nature
+- Ice Shard
+- Triple Axel
+- Low Kick
+- Beat Up
+
+Dragonite @ Life Orb
+Ability: Multiscale
+Tera Type: Fire
+EVs: 252 Atk / 4 Def / 252 Spe
+Jolly Nature
+- Outrage
+- Extreme Speed
+- Roost
+- Earthquake
