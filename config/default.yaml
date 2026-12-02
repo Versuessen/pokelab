@@ -17,8 +17,10 @@ teams:
   holdout: []
 
 engines:
-  my_seat: foulplay        # foulplay | scripted
-  opp_seat: foulplay
+  # scripted | subproc | foulplay | metamon. scripted needs nothing extra, so a
+  # core-only install works out of the box (v13 defaulted to foulplay).
+  my_seat: scripted
+  opp_seat: scripted
   scripted:
     kind: heuristic        # random | maxbp | heuristic
   foulplay:
@@ -29,7 +31,7 @@ engines:
 
 batch:
   battles_per_matchup: 200
-  workers: 4
+  workers: 2
   shard_size: 25
   timeout_per_battle_s: 300
 

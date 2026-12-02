@@ -442,7 +442,7 @@ class App(tk.Tk):
 
         self.fmt_var = tk.StringVar(value=self.cfg["battle_format"])
         fmt_box = ttk.Combobox(g, textvariable=self.fmt_var, width=22,
-                               values=teamlib.COMMON_FORMATS)
+                               values=teamlib.available_formats(self.cfg))
         fmt_box.bind("<<ComboboxSelected>>", lambda e: self._on_format_change())
         field(0, "Format", fmt_box)
 
@@ -556,21 +556,26 @@ class App(tk.Tk):
         total = n * n_meta
         my_e = self.my_engine.get().split(" ")[0]
         opp_e = self.opp_engine.get().split(" ")[0]
-        per = {"scripted": 0.35, "foulplay": 22.0}
-        sec = max(per.get(my_e, 1), per.get(opp_e, 1))
         workers = max(int(self.workers.get() or 1), 1)
-        eta = total * sec / workers
+        from ..calibrate import estimate_seconds
+        try:
+            eta, src = estimate_seconds(db.connect(self.cfg.path_of("storage.db")),
+                                        my_e, opp_e, total, workers, fmt)
+        except Exception as exc:
+            eta, src = None, f"estimate failed: {exc}"
         half = ci_halfwidth(n) * 100 if n else 0
         need = required_n(0.05)
+        when = (f"≈ {human_time(eta)} across {workers} workers ({src})" if eta is not None
+                else f"time: {src}")
         self.est_label.configure(text=(
             f"{n_meta} meta teams × {n} battles = {total:,} battles\n"
-            f"≈ {human_time(eta)} at {sec:.1f}s/battle across {workers} workers\n"
+            f"{when}\n"
             f"±{half:.1f} pp CI per matchup at n={n}\n"
             f"(detecting a 5 pp change needs ~{need:,} per arm)"))
-        warn = teamlib.mechanic_warning(fmt)
+        warn = teamlib.mechanic_warning(fmt, self.cfg, [my_e, opp_e])
         msgs = []
         if warn:
-            msgs.append(f"⚠ {fmt}: no engine implements {warn}. Indicative only.")
+            msgs.append(f"⚠ {warn}")
         if n_meta == 0:
             msgs.append("⚠ No meta teams for this format — generate or add some.")
         if n < 100:
@@ -608,10 +613,8 @@ class App(tk.Tk):
                     self.cfg.set("server.port", newp)
                     self.cfg.save()
                     port = newp
-            self.server = ShowdownServer(
-                self.cfg.path_of("server.ps_root"), host, port,
-                int(self.cfg.get("server.node_max_old_space_mb", 4096)), log=self.log,
-                node_bin=self.cfg.get("server.node_bin", ""))
+            from ..server import server_from_cfg
+            self.server = server_from_cfg(self.cfg, log=self.log)
             self.server.start()
             self.ui(self.refresh_doctor)
         self.bg(work, name="start server")
@@ -631,8 +634,11 @@ class App(tk.Tk):
 
     def calibrate(self) -> None:
         def work():
-            from ..scripted import calibrate
-            asyncio.run(calibrate(self.cfg, n=50, log=self.log))
+            from ..calibrate import calibrate
+            self._persist_run_cfg()
+            calibrate(self.cfg, self.cfg.get("engines.my_seat"),
+                      self.cfg.get("engines.opp_seat"), battles=10,
+                      workers=int(self.cfg.get("batch.workers") or 1), log=self.log)
         self.bg(work, name="calibrate")
 
     def start_run(self) -> None:
@@ -648,10 +654,8 @@ class App(tk.Tk):
             from ..telemetry import ingest_pending
             if self.cfg.get("server.auto_start") and not port_open(
                     self.cfg.get("server.host"), int(self.cfg.get("server.port"))):
-                self.server = ShowdownServer(
-                    self.cfg.path_of("server.ps_root"), self.cfg.get("server.host"),
-                    int(self.cfg.get("server.port")), log=self.log,
-                    node_bin=self.cfg.get("server.node_bin", ""))
+                from ..server import server_from_cfg
+                self.server = server_from_cfg(self.cfg, log=self.log)
                 if not self.server.start():
                     self.log("!! could not start server; aborting")
                     return
@@ -772,11 +776,15 @@ class App(tk.Tk):
         per_cand = sum(rungs)
         total = neigh * per_cand * len(space) * int(self.sweeps.get())
         my_e = self.my_engine.get().split(" ")[0]
-        sec = {"scripted": 0.35, "foulplay": 22.0}.get(my_e, 1)
+        opp_e = self.opp_engine.get().split(" ")[0]
+        from ..calibrate import estimate_seconds
+        eta, src = estimate_seconds(db.connect(self.cfg.path_of("storage.db")), my_e, opp_e,
+                                    total, max(int(self.workers.get()), 1),
+                                    self.cfg["battle_format"])
         self.log(f"search space: {joint:,} joint configs, {neigh} single-step neighbours")
         self.log(f"worst-case ≈ {total:,} battles ≈ "
-                 f"{human_time(total*sec/max(int(self.workers.get()),1))} "
-                 f"(racing usually cuts this 5–20×)")
+                 + (human_time(eta) if eta is not None else "?") + f" [{src}] "
+                 "(racing usually cuts this 5–20×)")
 
     def start_optimize(self) -> None:
         from ..optimize import (candidate_from_export, coordinate_descent,

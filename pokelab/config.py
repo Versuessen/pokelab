@@ -27,6 +27,9 @@ DEFAULTS: dict[str, Any] = {
         "auto_start": True,
         "node_max_old_space_mb": 4096,
         "node_bin": "",   # blank = auto-discover (see server.find_node)
+        # Showdown listens on every interface by default. A --no-security
+        # server must never be reachable from the network.
+        "bindaddress": "127.0.0.1",
     },
     "teams": {
         "mine": "",
@@ -39,6 +42,7 @@ DEFAULTS: dict[str, Any] = {
         "my_seat": "scripted",
         "opp_seat": "scripted",
         "scripted": {"kind": "heuristic"},
+        "subproc": {"kind": "heuristic", "ready_timeout_s": 60},
         "foulplay": {
             "root": "external/foul-play",
             "python": "",
@@ -48,6 +52,11 @@ DEFAULTS: dict[str, Any] = {
             "log_level": "INFO",
             "team_root": "",          # discovered by preflight
             "team_arg_form": "",      # discovered by preflight
+            # poke-engine cargo feature the venv was BUILT with (written by
+            # setup). Must match the format: terastallization for gen 9,
+            # champions for Champions, genN otherwise.
+            "engine_feature": "",
+            "ready_timeout_s": 120,
             "args": {
                 "websocket_uri": "--websocket-uri",
                 "username": "--ps-username",
@@ -60,12 +69,33 @@ DEFAULTS: dict[str, Any] = {
                 "log_level": "--log-level",
             },
         },
+        "metamon": {
+            "root": "external/metamon",
+            "python": "",             # its own venv; Python 3.10/3.11 (see DECISIONS)
+            "cache_dir": "data/metamon-cache",
+            "agent": "Kakuna",        # default for both seats
+            "my_agent": "",           # per-seat overrides
+            "opp_agent": "",
+            "checkpoint": None,
+            "my_checkpoint": None,
+            "opp_checkpoint": None,
+            # Sampling temperature. 1.0 samples from the policy; never argmax
+            # for a "human" pool.
+            "temperature": 1.0,
+            "battle_backend": "",     # blank = the checkpoint's default
+            "team_preview_checkpoint": "",
+            "team_preview_argmax": False,
+            "attention_shim": True,   # CPU fallback when flash-attn is missing
+            "torch_threads": 0,       # 0 = torch default
+            "ready_timeout_s": 900,   # first run downloads checkpoints
+        },
     },
     "batch": {
         "battles_per_matchup": 200,
-        "workers": 4,
+        "workers": 2,
         "shard_size": 25,
         "timeout_per_battle_s": 300,
+        "stall_timeout_s": 0,         # 0 = max(timeout_per_battle_s, 120)
     },
     "optimize": {
         "space_file": "config/space.yaml",
@@ -159,10 +189,18 @@ class Config:
         return p if p.is_absolute() else (ROOT / p)
 
     # -- io ---------------------------------------------------------------
-    def save(self, path: Path | None = None) -> Path:
+    def save(self, path: Path | None = None) -> Path | None:
         # Never write back over config/default.yaml — that file ships with the
         # project and is the base layer. User state belongs in current.yaml.
-        target = Path(path or self.path or ROOT / "config" / "current.yaml")
+        #
+        # A Config built in code (Config(raw) with no path: optimizer
+        # candidates, probes, calibration) is a scratch copy. v13 saved those
+        # to current.yaml too, so a preflight inside an optimizer run could
+        # overwrite the user's settings with a candidate's. Now they never
+        # touch disk unless a path is given explicitly.
+        if path is None and self.path is None:
+            return None
+        target = Path(path or self.path)
         if target.name == "default.yaml":
             target = ROOT / "config" / "current.yaml"
         target.parent.mkdir(parents=True, exist_ok=True)

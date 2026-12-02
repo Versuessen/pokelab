@@ -175,29 +175,59 @@ def check_run(cfg, log=print, repair: bool = True) -> list[Problem]:
                                 fatal=False))
 
     # -- engines ---------------------------------------------------------
+    from .engines import (IMPORT_PROBE, SEAT_CLASSES, foulplay_required_feature,
+                          metamon_gen_tier)
     for seat in ("my_seat", "opp_seat"):
         eng = cfg.get(f"engines.{seat}")
-        if eng == "scripted":
+        if eng not in SEAT_CLASSES:
+            problems.append(Problem(seat, f"unknown engine {eng!r}",
+                                    f"choose one of: {', '.join(SEAT_CLASSES)}"))
+            continue
+        if eng not in IMPORT_PROBE:          # scripted / subproc: poke-env only
             continue
         root = cfg.path_of(f"engines.{eng}.root")
         py = venv_python(cfg.get(f"engines.{eng}.python"))
         if not root.is_dir():
             problems.append(Problem(f"{eng} ({seat})", f"not installed at {root}",
-                                    "bash setup/setup-wsl.sh --yes --engines core," + eng))
+                                    "bash setup/setup.sh --engines core," + eng))
             continue
-        if not Path(py).exists():
+        if not cfg.get(f"engines.{eng}.python") or not Path(py).exists():
             problems.append(Problem(f"{eng} ({seat})", f"interpreter missing: {py}",
                                     "bash setup/fix-engines.sh"))
             continue
 
-        mod = {"foulplay": "fp"}[eng]
+        mod = IMPORT_PROBE[eng]
         ok, why = interpreter_can_import(py, mod, cwd=root)
         if not ok:
             problems.append(Problem(f"{eng} ({seat})", f"cannot import {mod}: {why}",
                                     "bash setup/fix-engines.sh"))
             continue
 
+        if eng == "metamon":
+            if metamon_gen_tier(fmt) is None:
+                problems.append(Problem("metamon", f"Metamon cannot play {fmt}",
+                                        "Metamon plays gen1-9 OU/UU/NU/Ubers only"))
+            r = subprocess.run([py, "-c", "import sys; print(sys.version_info[:2] < (3, 12))"],
+                               capture_output=True, text=True, timeout=30)
+            if r.stdout.strip() == "False":
+                problems.append(Problem(
+                    "metamon", "its venv runs Python 3.12+; amago crashes there "
+                    "(random.randint on a float, removed in 3.12)",
+                    "Recreate it with Python 3.11: bash setup/fix-engines.sh --metamon"))
+
         if eng == "foulplay":
+            need = foulplay_required_feature(fmt)
+            built_with = cfg.get("engines.foulplay.engine_feature") or ""
+            if not built_with:
+                problems.append(Problem(
+                    "foulplay", f"unknown poke-engine build feature (needs '{need}' for {fmt})",
+                    "Re-run setup, or set engines.foulplay.engine_feature if you built "
+                    "it yourself", fatal=False))
+            elif built_with != need:
+                problems.append(Problem(
+                    "foulplay", f"poke-engine was built for '{built_with}' but {fmt} "
+                    f"needs '{need}'. A mismatched build plays silently wrong.",
+                    f"bash setup/fix-engines.sh --foulplay-feature {need}"))
             cached_dir = cfg.get("engines.foulplay.team_root") or ""
             cached_tmpl = cfg.get("engines.foulplay.team_arg_form") or ""
             if not (cached_dir and cached_tmpl and Path(cached_dir).is_dir()):

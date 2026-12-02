@@ -75,9 +75,8 @@ def a_start_server():
         S.cfg.set("server.port", newp)
         S.cfg.save()
         port = newp
-    S.server = ShowdownServer(S.cfg.path_of("server.ps_root"), host, port,
-                              int(S.cfg.get("server.node_max_old_space_mb", 4096)),
-                              log=S.say, node_bin=S.cfg.get("server.node_bin", ""))
+    from .server import server_from_cfg
+    S.server = server_from_cfg(S.cfg, log=S.say)
     S.server.start()
 
 

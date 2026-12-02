@@ -11,12 +11,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 GENS = ["gen1", "gen2", "gen3", "gen4", "gen5", "gen6", "gen7", "gen8", "gen9"]
+# Offline fallback only. The live list comes from the server itself
+# (showdown.list_formats); v13's hardcoded list went stale (it still offered
+# gen9vgc2026regi, a doubles format that no longer exists on Showdown).
 COMMON_FORMATS = [
-    "gen9ou", "gen9ubers", "gen9uu", "gen9vgc2026regi",
+    "gen9ou", "gen9ubers", "gen9uu", "gen9championsou",
     "gen8ou", "gen7ou", "gen6ou", "gen5ou", "gen4ou", "gen3ou", "gen2ou", "gen1ou",
 ]
-# Generations where neither bot engine implements the era mechanic.
-MECHANIC_GAP = {"gen6": "Mega Evolution", "gen7": "Z-Moves", "gen8": "Dynamax"}
 
 
 @dataclass(frozen=True)
@@ -183,14 +184,34 @@ def load_dir(directory: str | Path, prefix: str = "meta") -> list[Team]:
     return out
 
 
+_VALIDATION_CACHE: dict[tuple[str, str, str], tuple[bool, str]] = {}
+
+
 def validate(team: Team, battle_format: str, ps_root: Path) -> tuple[bool, str]:
-    """Validate against real server rules via the PS CLI (authoritative)."""
+    """Validate against real server rules via the PS CLI (authoritative).
+
+    Cached per (team content, format, Showdown commit) within the process:
+    v13 re-spawned node for every meta team on every optimizer evaluation.
+    """
     ps_root = Path(ps_root)
     if not (ps_root / "pokemon-showdown").exists():
         return True, "SKIPPED (pokemon-showdown not installed)"
+    from .showdown import commit
+    key = (team.team_id, battle_format, commit(ps_root))
+    if key in _VALIDATION_CACHE:
+        return _VALIDATION_CACHE[key]
+    res = _validate_uncached(team, battle_format, ps_root)
+    if not res[1].startswith("SKIPPED"):
+        _VALIDATION_CACHE[key] = res
+    return res
+
+
+def _validate_uncached(team: Team, battle_format: str, ps_root: Path) -> tuple[bool, str]:
+    from .server import find_node
+    node = find_node() or "node"
     try:
         proc = subprocess.run(
-            ["node", "pokemon-showdown", "validate-team", battle_format],
+            [node, "pokemon-showdown", "validate-team", battle_format],
             cwd=str(ps_root), input=team.packed, capture_output=True, text=True,
             timeout=60,
         )
@@ -207,5 +228,33 @@ def gen_of(battle_format: str) -> str:
     return m.group(1) if m else "gen9"
 
 
-def mechanic_warning(battle_format: str) -> str:
-    return MECHANIC_GAP.get(gen_of(battle_format), "")
+def available_formats(cfg) -> list[str]:
+    """Singles formats from the installed server, falling back to a short list."""
+    try:
+        from .showdown import list_formats
+        ids = [f["id"] for f in list_formats(cfg)]
+        return ids or list(COMMON_FORMATS)
+    except Exception:
+        return list(COMMON_FORMATS)
+
+
+def mechanic_warning(battle_format: str, cfg=None, engines: list[str] | None = None) -> str:
+    """One-line summary of capability warnings (see capabilities.run_warnings).
+
+    Kept for the UI/report call sites. Without a config it cannot ask the
+    simulator, so it says nothing rather than guess from the gen number.
+    """
+    if cfg is None:
+        return ""
+    try:
+        from . import db
+        from .capabilities import run_warnings
+        from .config import Config
+        import copy
+        c = Config(copy.deepcopy(cfg.raw), None)
+        c.set("battle_format", battle_format)
+        con = db.connect(cfg.path_of("storage.db"))
+        engines = engines or [cfg.get("engines.my_seat"), cfg.get("engines.opp_seat")]
+        return " ".join(run_warnings(c, con, engines))
+    except Exception as exc:
+        return f"capability check failed: {exc}"

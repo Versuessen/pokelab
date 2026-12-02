@@ -31,8 +31,6 @@ sys.path.insert(0, str(ROOT))
 from pokelab import config as cfgmod          # noqa: E402
 from pokelab import db, report, teams as teamlib  # noqa: E402
 
-SEC_PER_BATTLE = {"scripted": 0.35, "foulplay": 19.0}
-
 
 def human(seconds: float) -> str:
     if seconds < 60:
@@ -67,9 +65,10 @@ def main() -> int:
 
     n_pairs = len(pool) * (len(pool) - 1)
     total = n_pairs * args.battles
-    sec = max(SEC_PER_BATTLE.get(me, 1.0), SEC_PER_BATTLE.get(opp, 1.0))
-    workers = args.workers or int(base.get("batch.workers", 4))
-    eta = total * sec / max(workers, 1)
+    workers = args.workers or int(base.get("batch.workers", 2))
+    from pokelab.calibrate import estimate_seconds
+    eta, src = estimate_seconds(db.connect(base.path_of("storage.db")), me, opp, total,
+                                workers, fmt)
 
     print(f"\nRound robin · {fmt}")
     print(f"  teams        : {len(pool)}")
@@ -79,7 +78,8 @@ def main() -> int:
     print(f"  pairings     : {n_pairs} ordered  ({len(pool)*(len(pool)-1)//2} unique)")
     print(f"  battles each : {args.battles}")
     print(f"  TOTAL        : {total:,} battles")
-    print(f"  estimate     : {human(eta)} at {sec:.1f}s/battle across {workers} workers\n")
+    print(f"  estimate     : {human(eta) if eta is not None else '?'} across "
+          f"{workers} workers [{src}]\n")
 
     if args.dry_run:
         print("dry run — nothing played.")

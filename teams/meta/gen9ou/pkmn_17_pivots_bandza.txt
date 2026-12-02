@@ -1,0 +1,61 @@
+Weezing-Galar (M) @ Leftovers
+Ability: Neutralizing Gas
+Tera Type: Grass
+EVs: 248 HP / 240 Def / 20 Spe
+Bold Nature
+IVs: 0 Atk
+- Defog
+- Protect
+- Toxic
+- Will-O-Wisp
+
+Alomomola (M) @ Rocky Helmet
+Ability: Regenerator
+Tera Type: Ghost
+EVs: 12 HP / 244 Def / 252 SpD
+Relaxed Nature
+IVs: 0 Spe
+- Flip Turn
+- Protect
+- Tickle
+- Wish
+
+Iron Treads @ Leftovers
+Ability: Quark Drive
+Tera Type: Ice
+EVs: 156 HP / 64 Atk / 96 SpD / 192 Spe
+Jolly Nature
+- Earthquake
+- Ice Spinner
+- Rapid Spin
+- Stealth Rock
+
+Lokix (M) @ Choice Band
+Ability: Tinted Lens
+Tera Type: Bug
+EVs: 252 Atk / 4 SpD / 252 Spe
+Adamant Nature
+- First Impression
+- Knock Off
+- Leech Life
+- U-turn
+
+Tornadus-Therian @ Assault Vest
+Ability: Regenerator
+Tera Type: Water
+EVs: 248 HP / 20 Def / 240 Spe
+Timid Nature
+- Bleakwind Storm
+- Heat Wave
+- Knock Off
+- U-turn
+
+Zamazenta @ Choice Band
+Ability: Dauntless Shield
+Tera Type: Dark
+EVs: 252 Atk / 4 SpD / 252 Spe
+Adamant Nature
+- Close Combat
+- Crunch
+- Heavy Slam
+- Stone Edge

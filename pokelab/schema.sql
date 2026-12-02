@@ -63,3 +63,30 @@ CREATE TABLE IF NOT EXISTS seat_map (
   is_me INTEGER, created_at TEXT
 );
 CREATE INDEX IF NOT EXISTS ix_seatmap_run ON seat_map(run_id);
+
+-- v2 Phase 0 -------------------------------------------------------------
+-- Measured throughput per engine pairing on THIS machine (pokelab calibrate).
+CREATE TABLE IF NOT EXISTS calibration (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  my_engine TEXT, opp_engine TEXT, battle_format TEXT,
+  workers INTEGER, battles INTEGER, seconds REAL,
+  sec_per_battle REAL,              -- wall seconds per battle per worker
+  battles_per_hour REAL,            -- with `workers` in parallel
+  rss_my_mb REAL, rss_opp_mb REAL,  -- peak resident memory per seat process
+  rss_total_mb REAL,                -- peak sum over all seat processes
+  host TEXT, ps_commit TEXT, engine_detail TEXT, measured_at TEXT
+);
+
+-- Which mechanics each engine actually uses, observed in real battles.
+CREATE TABLE IF NOT EXISTS capabilities (
+  engine TEXT, engine_detail TEXT, battle_format TEXT, mechanic TEXT,
+  status TEXT,          -- used | not_used | crashed | unsupported | n/a
+  battles INTEGER, uses INTEGER, note TEXT, probed_at TEXT, ps_commit TEXT,
+  PRIMARY KEY (engine, battle_format, mechanic)
+);
+
+-- Cache of simulator answers (formats, mechanics), keyed by Showdown commit.
+CREATE TABLE IF NOT EXISTS format_cache (
+  ps_commit TEXT, format TEXT, info_json TEXT,
+  PRIMARY KEY (ps_commit, format)
+);

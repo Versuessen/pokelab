@@ -135,7 +135,9 @@ class ShowdownServer:
     """Starts `node pokemon-showdown start --no-security` and tails its output."""
 
     def __init__(self, ps_root: Path, host: str = "localhost", port: int = 8000,
-                 max_old_space_mb: int = 4096, log=print, node_bin: str = ""):
+                 max_old_space_mb: int = 4096, log=print, node_bin: str = "",
+                 bindaddress: str = "127.0.0.1"):
+        self.bindaddress = bindaddress
         self.ps_root = Path(ps_root)
         self.node_bin = node_bin
         self.host, self.port = host, port
@@ -168,9 +170,18 @@ class ShowdownServer:
             cfg.write_text(text)
             self.log("enabled logchallenges in config.js")
         elif "exports.logchallenges = false" in text:
-            cfg.write_text(text.replace("exports.logchallenges = false",
-                                        "exports.logchallenges = true"))
+            text = text.replace("exports.logchallenges = false",
+                                "exports.logchallenges = true")
+            cfg.write_text(text)
             self.log("flipped logchallenges to true")
+        # --no-security means no authentication: never listen beyond loopback.
+        # (Showdown's default bindaddress is 0.0.0.0, i.e. the whole network.)
+        if self.bindaddress and f"exports.bindaddress = '{self.bindaddress}'" not in text:
+            import re as _re
+            text = _re.sub(r"\n// added by pokelab: bind\nexports\.bindaddress = '[^']*';\n", "\n", text)
+            text += f"\n// added by pokelab: bind\nexports.bindaddress = '{self.bindaddress}';\n"
+            cfg.write_text(text)
+            self.log(f"server bound to {self.bindaddress} only")
 
     def start(self, wait: float = 45.0) -> bool:
         if self.running:
@@ -304,3 +315,12 @@ class ShowdownServer:
     @property
     def logs_dir(self) -> Path:
         return self.ps_root / "logs"
+
+
+def server_from_cfg(cfg, log=print) -> ShowdownServer:
+    """The one way to build a server from config (keeps bindaddress etc. consistent)."""
+    return ShowdownServer(cfg.path_of("server.ps_root"), cfg.get("server.host"),
+                          int(cfg.get("server.port")),
+                          int(cfg.get("server.node_max_old_space_mb", 4096)), log=log,
+                          node_bin=cfg.get("server.node_bin", ""),
+                          bindaddress=cfg.get("server.bindaddress", "127.0.0.1"))

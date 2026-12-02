@@ -206,6 +206,84 @@ def ingest_one(con: sqlite3.Connection, battle_id: str, my_username: str,
     return True
 
 
+def _team_slots(team: tuple) -> dict[str, int]:
+    """Map species (and base species) to its 1-based team slot."""
+    slots: dict[str, int] = {}
+    for i, s in enumerate(team or (), start=1):
+        if not isinstance(s, dict):
+            continue
+        sp = str(s.get("species") or s.get("name") or "")
+        if sp:
+            slots.setdefault(sp, i)
+            slots.setdefault(sp.split("-")[0], i)
+    return slots
+
+
+def record_server_battle(con: sqlite3.Connection, b, *, run_id: str, matchup_id: str,
+                         my_username: str, my_engine: str = "", opp_engine: str = "",
+                         my_team_id: str = "", opp_team_id: str = "",
+                         shard: int | None = None) -> bool:
+    """Insert ONE battle (from a Showdown server log) plus its per-mon rows.
+
+    Returns False if the battle was already recorded (idempotent: resuming or
+    re-scanning never double-counts).
+    """
+    my_side = b.side_of(my_username)
+    if my_side is None:
+        return False
+    opp_side = "p2" if my_side == "p1" else "p1"
+    st = parse(list(b.log))
+    won = b.won_by(my_username)
+    my_left = sum(1 for m in st.mons[my_side].values() if not m.fainted)
+    opp_left = sum(1 for m in st.mons[opp_side].values() if not m.fainted)
+    team_size = {"p1": len(b.p1_team) or 6, "p2": len(b.p2_team) or 6}
+    # Mons that never appeared are alive; count them.
+    my_left += max(team_size[my_side] - len(st.mons[my_side]), 0)
+    opp_left += max(team_size[opp_side] - len(st.mons[opp_side]), 0)
+
+    cur = con.execute(
+        "INSERT OR IGNORE INTO battles (battle_id, run_id, matchup_id, won, turns, "
+        "my_remaining, opp_remaining, my_lead, opp_lead, end_reason, seed, log_path, "
+        "my_username, created_at, ingested, room_id, format, p1, p2, my_side, end_type, "
+        "source, my_engine, opp_engine, my_team_id, opp_team_id, shard) "
+        "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,1,?,?,?,?,?,?, 'server_log', ?,?,?,?,?)",
+        (b.battle_id, run_id, matchup_id, won, b.turns or st.turns, my_left, opp_left,
+         st.leads.get(my_side), st.leads.get(opp_side),
+         "tie" if won is None else ("win" if won else "loss"), b.seed, str(b.path),
+         my_username, datetime_now(), b.room_id, b.format, b.p1, b.p2, my_side,
+         b.end_type, my_engine, opp_engine, my_team_id, opp_team_id, shard))
+    if cur.rowcount == 0:
+        return False
+
+    teams = {"p1": b.p1_team, "p2": b.p2_team}
+    for side, label in ((my_side, "me"), (opp_side, "opp")):
+        slots = _team_slots(teams[side])
+        seen = set()
+        for order, (species, m) in enumerate(st.mons[side].items(), start=1):
+            slot = slots.get(species) or slots.get(species.split("-")[0]) or order
+            seen.add(slot)
+            con.execute(
+                "INSERT OR REPLACE INTO mon_battle VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                (b.battle_id, label, species, slot, 1, m.turns_active, m.switch_ins,
+                 round(m.dmg_dealt, 2), round(m.dmg_taken, 2), m.kos, int(m.fainted),
+                 m.faint_turn, m.killer, m.killer_move, round(m.hp, 2),
+                 m.status_turns, int(m.tera)))
+        # Never-revealed team members: brought, never switched in, unharmed.
+        for s in teams[side] or ():
+            if not isinstance(s, dict):
+                continue
+            sp = str(s.get("species") or s.get("name") or "")
+            slot = slots.get(sp)
+            if not sp or slot in seen:
+                continue
+            seen.add(slot)
+            con.execute(
+                "INSERT OR IGNORE INTO mon_battle VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                (b.battle_id, label, sp, slot, 1, 0, 0, 0.0, 0.0, 0, 0, None,
+                 None, None, 100.0, 0, 0))
+    return True
+
+
 def ingest_recorded(cfg, con: sqlite3.Connection, log=print) -> int:
     """Attribute spectated battle logs to runs via the seat map.
 

@@ -152,7 +152,8 @@ def build(cfg, run_id: str | None = None, log=print) -> tuple[Path, Path]:
     wins = sum(r["wins"] for r in mrows)
     lo, hi = wilson(wins, n_total)
     fmt = meta.get("battle_format", cfg["battle_format"])
-    warn = teamlib.mechanic_warning(fmt)
+    warn = teamlib.mechanic_warning(fmt, cfg, [meta.get("my_engine") or cfg.get("engines.my_seat"),
+                                               meta.get("opp_engine") or cfg.get("engines.opp_seat")])
 
     L = [f"# Run report: `{run_id}`", ""]
     L.append(f"*{datetime.now():%Y-%m-%d %H:%M} · {n_total} battles · format `{fmt}` · "

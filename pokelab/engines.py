@@ -1,15 +1,26 @@
-"""Engine adapters. Each seat of a battle is driven by one of these.
+"""Seat adapters. Each side of a battle is driven by one Seat.
 
-  scripted  - poke-env built-in agents (in-process, free, always available)
-  foulplay  - MCTS over poke-engine, search-strong (subprocess, own venv)
+  scripted  - poke-env heuristic, in-process (always available, fastest to start)
+  subproc   - the same poke-env heuristic in its own process (uses more cores;
+              also the reference "external engine" for tests)
+  foulplay  - MCTS over poke-engine (own venv, GPL-3.0, kept a separate process)
+  metamon   - learned policies trained on human replays + self-play (own venv)
 
-Subprocess engines are launched as external processes deliberately: they each
-vendor incompatible poke-env versions, so they must not share our interpreter.
+Every seat speaks the same tiny contract (start/alive/finished_ok/stop) and
+plays by challenge on the local server: the opponent seat is started first as
+the *acceptor*, the runner waits until it is visibly online, then starts my
+seat as the *challenger*. Any combination of engines works the same way; v13
+only special-cased scripted-vs-scripted and silently hung on mixed seats.
+
+Subprocess engines vendor incompatible poke-env versions, so they never share
+PokeLab's interpreter.
 """
 from __future__ import annotations
 
+import asyncio
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -19,111 +30,224 @@ from pathlib import Path
 from .server import _popen_kwargs, terminate
 
 ROOT = Path(__file__).resolve().parent.parent
+SHIMS = Path(__file__).resolve().parent / "engine_shims"
 
 ENGINE_INFO = {
     "scripted": {
-        "label": "Scripted (poke-env heuristic)",
-        "cost": "~0.3 s/battle",
-        "note": "Always available. Rule-based, not humanlike. Best for plumbing and calibration.",
+        "label": "Scripted (poke-env heuristic, in-process)",
+        "note": "Always available. Rule-based, not humanlike. Plumbing, screening, calibration.",
         "needs_subprocess": False,
+    },
+    "subproc": {
+        "label": "Scripted (poke-env heuristic, own process)",
+        "note": "Same policy as scripted, one process per seat: uses more CPU cores.",
+        "needs_subprocess": True,
     },
     "foulplay": {
         "label": "foul-play (MCTS search)",
-        "cost": "15-40 s/battle",
-        "note": "Tactically strong, slow, plays like a computer. Use for stress tests.",
+        "note": "Tactically strong, slow, plays like a computer. Stress tests / ceiling.",
+        "needs_subprocess": True,
+    },
+    "metamon": {
+        "label": "Metamon (learned from human replays)",
+        "note": "Transformer policies trained on human ladder replays + self-play. "
+                "The humanlike seat. Needs its own Python 3.10/3.11 venv.",
         "needs_subprocess": True,
     },
 }
+
+# What each engine's import probe is (module importable in its own venv).
+IMPORT_PROBE = {"foulplay": "fp", "metamon": "metamon"}
 
 
 def venv_python(configured: str | None) -> str:
     """Absolute path to an interpreter WITHOUT resolving symlinks.
 
     A venv's bin/python is a symlink to the base interpreter. Path.resolve()
-    follows it, so you end up running /usr/bin/pythonX with sys.prefix=/usr --
-    the venv's site-packages are never on the path and every dependency
-    installed into that venv appears to be missing.
+    follows it, so you end up running the base interpreter and the venv's
+    site-packages vanish.
     """
     p = (configured or "").strip()
     if not p:
         return sys.executable
-    return os.path.abspath(os.path.expanduser(p))   # expands ~, no symlink following
+    return os.path.abspath(os.path.expanduser(p))
 
 
 def interpreter_can_import(python: str, module: str, cwd: Path | None = None,
-                           timeout: int = 60) -> tuple[bool, str]:
-    """Pre-flight: does this interpreter actually have the module?"""
+                           timeout: int = 120) -> tuple[bool, str]:
     try:
         r = subprocess.run([python, "-c", f"import {module}"],
                            capture_output=True, text=True, timeout=timeout,
                            cwd=str(cwd) if cwd else None)
         if r.returncode == 0:
             return True, "ok"
-        return False, (r.stderr or r.stdout).strip().splitlines()[-1][:200]
+        lines = (r.stderr or r.stdout).strip().splitlines() or ["(no output)"]
+        return False, lines[-1][:200]
     except Exception as exc:
         return False, str(exc)[:200]
+
+
+def proc_tree_rss_mb(pid: int) -> float | None:
+    """Resident memory of a process and all its descendants (Linux /proc)."""
+    if not Path("/proc").exists():
+        return None
+    total, stack, seen = 0, [pid], set()
+    while stack:
+        p = stack.pop()
+        if p in seen:
+            continue
+        seen.add(p)
+        try:
+            for line in Path(f"/proc/{p}/status").read_text().splitlines():
+                if line.startswith("VmRSS:"):
+                    total += int(line.split()[1])
+                    break
+            for task in Path(f"/proc/{p}/task").iterdir():
+                kids = (task / "children").read_text().split()
+                stack.extend(int(k) for k in kids)
+        except (OSError, ValueError):
+            continue
+    return total / 1024.0
 
 
 @dataclass
 class SeatSpec:
     username: str
     team_export: str
-    team_path: Path | None
-    run_count: int
     battle_format: str
-    role: str          # "challenger" | "acceptor"
-    opponent: str = ""  # username to challenge, when role == challenger
+    run_count: int
+    role: str                 # "challenger" | "acceptor"
+    opponent: str             # the other seat's username (both roles need it)
 
 
 class EngineError(RuntimeError):
     pass
 
 
-# --------------------------------------------------------------------------
-class SubprocessSeat:
-    """Common lifecycle for engines that run as their own OS process."""
+class Seat:
+    """Contract shared by in-process and subprocess seats."""
 
-    ready_markers = ("logged in", "waiting", "challenge", "connected")
+    engine = "?"
 
     def __init__(self, cfg, spec: SeatSpec, log_dir: Path, log=print):
         self.cfg, self.spec, self.log = cfg, spec, log
         self.log_dir = Path(log_dir)
         self.log_dir.mkdir(parents=True, exist_ok=True)
+
+    def start(self) -> None: ...
+    def alive(self) -> bool: ...
+    def finished_ok(self) -> bool: ...
+    def failure(self) -> str: return ""
+    def stop(self) -> None: ...
+    def rss_mb(self) -> float | None: return None
+    def own_results(self) -> list[int]:
+        """Win(1)/loss(0) per battle from the seat's OWN point of view.
+
+        Fallback only, for servers that are not writing battle logs.
+        """
+        return []
+
+    @property
+    def ready_timeout(self) -> float:
+        return float(self.cfg.get(f"engines.{self.engine}.ready_timeout_s", 120))
+
+
+# ----------------------------------------------------------------- in-process
+class ScriptedSeat(Seat):
+    """poke-env player running on poke-env's shared background event loop."""
+
+    engine = "scripted"
+
+    def __init__(self, cfg, spec, log_dir, log=print):
+        super().__init__(cfg, spec, log_dir, log)
+        self.player = None
+        self.future = None
+
+    def start(self) -> None:
+        from poke_env import AccountConfiguration, ServerConfiguration
+        from poke_env.concurrency import POKE_LOOP
+        from poke_env.player import (MaxBasePowerPlayer, RandomPlayer,
+                                     SimpleHeuristicsPlayer)
+
+        kind = self.cfg.get("engines.scripted.kind", "heuristic")
+        cls = {"random": RandomPlayer, "maxbp": MaxBasePowerPlayer,
+               "heuristic": SimpleHeuristicsPlayer}.get(kind, SimpleHeuristicsPlayer)
+        server = ServerConfiguration(self.cfg.websocket,
+                                     "https://play.pokemonshowdown.com/action.php?")
+        self.player = cls(
+            account_configuration=AccountConfiguration(self.spec.username, None),
+            server_configuration=server, battle_format=self.spec.battle_format,
+            team=self.spec.team_export, max_concurrent_battles=1,
+            start_timer_on_battle_start=False,
+            ping_interval=30.0, ping_timeout=60.0, open_timeout=30.0)
+        if self.spec.role == "challenger":
+            from .engine_shims.challenge_loop import challenge_loop
+            coro = challenge_loop(self.player, self.spec.opponent, self.spec.run_count,
+                                  self.spec.battle_format)
+        else:
+            coro = self.player.accept_challenges(self.spec.opponent, self.spec.run_count)
+        self.future = asyncio.run_coroutine_threadsafe(coro, POKE_LOOP)
+
+    def alive(self) -> bool:
+        return self.future is not None and not self.future.done()
+
+    def finished_ok(self) -> bool:
+        if self.future is None or not self.future.done() or self.future.cancelled():
+            return False
+        return self.future.exception() is None
+
+    def failure(self) -> str:
+        if self.future is not None and self.future.done() and not self.future.cancelled():
+            exc = self.future.exception()
+            if exc is not None:
+                return f"{type(exc).__name__}: {exc}"
+        return ""
+
+    def own_results(self) -> list[int]:
+        if self.player is None:
+            return []
+        return [int(bool(b.won)) for b in self.player.battles.values()
+                if b.finished and b.won is not None]
+
+    def stop(self) -> None:
+        from poke_env.concurrency import POKE_LOOP
+        if self.future is not None and not self.future.done():
+            self.future.cancel()
+        if self.player is not None:
+            try:
+                asyncio.run_coroutine_threadsafe(
+                    self.player.ps_client.stop_listening(), POKE_LOOP).result(timeout=10)
+            except Exception:
+                pass
+
+
+# ----------------------------------------------------------------- subprocess
+class SubprocessSeat(Seat):
+    """Common lifecycle for engines that run as their own OS process."""
+
+    def __init__(self, cfg, spec, log_dir, log=print):
+        super().__init__(cfg, spec, log_dir, log)
         self.log_path = self.log_dir / f"{spec.username}.log"
         self.proc: subprocess.Popen | None = None
+        self.staged: list[Path] = []
 
+    # engine-specific
     def argv(self) -> list[str]:
         raise NotImplementedError
 
     def cwd(self) -> Path:
-        raise NotImplementedError
+        return ROOT
 
     def env(self) -> dict:
         return dict(os.environ, PYTHONUNBUFFERED="1")
 
-    def start(self, ready_timeout: float = 90.0) -> None:
+    def start(self) -> None:
         argv = self.argv()
-        self.log(f"spawn {self.spec.username}: {' '.join(argv[:6])} ...")
+        self.log(f"spawn {self.engine} {self.spec.username} ({self.spec.role})")
         with open(self.log_path, "wb") as fh:
-            self.proc = subprocess.Popen(
-                argv, cwd=str(self.cwd()), stdout=fh,
-                stderr=subprocess.STDOUT, env=self.env(), **_popen_kwargs())
-        self._await_ready(ready_timeout)
-
-    def _await_ready(self, timeout: float) -> None:
-        deadline = time.time() + timeout
-        while time.time() < deadline:
-            if self.log_path.exists():
-                txt = self.log_path.read_text(errors="ignore").lower()
-                if any(m in txt for m in self.ready_markers):
-                    return
-            if self.proc and self.proc.poll() is not None:
-                tail = self.tail(20)
-                raise EngineError(
-                    f"{self.spec.username} exited early (rc={self.proc.returncode}).\n{tail}")
-            time.sleep(0.4)
-        self.log(f"[warn] {self.spec.username}: no ready marker; continuing anyway")
-        time.sleep(2.0)
+            self.proc = subprocess.Popen(argv, cwd=str(self.cwd()), stdout=fh,
+                                         stderr=subprocess.STDOUT, env=self.env(),
+                                         **_popen_kwargs())
 
     def tail(self, n: int = 40) -> str:
         if not self.log_path.exists():
@@ -137,104 +261,207 @@ class SubprocessSeat:
         return None if self.proc is None else self.proc.poll()
 
     def finished_ok(self) -> bool:
-        """Exited cleanly. A worker that completes its --run-count exits 0;
-        treating that as a crash was a real bug."""
+        """A worker that completes its run count exits 0. That is success."""
+        return self.exit_code() == 0
+
+    def failure(self) -> str:
         rc = self.exit_code()
-        return rc is not None and rc == 0
+        if rc not in (None, 0):
+            return f"exited with code {rc}:\n{self.tail(15)}"
+        return ""
 
-    def battle_results(self, my_username: str) -> list[int]:
-        """Read completed battles straight out of the worker's own log.
+    def rss_mb(self) -> float | None:
+        return proc_tree_rss_mb(self.proc.pid) if self.alive() else None
 
-        foul-play prints 'Winner: <username>' after each battle. That is the
-        authoritative record when Showdown is not writing server-side logs.
-        """
+    def own_results(self) -> list[int]:
         if not self.log_path.exists():
             return []
-        out: list[int] = []
+        out = []
         for line in self.log_path.read_text(errors="ignore").splitlines():
-            m = re.search(r"\bWinner:\s*(\S+)", line)
+            m = re.search(r"\bWinner:\s*(\S*)", line)
             if m:
-                out.append(1 if m.group(1).strip() == my_username else 0)
+                out.append(int(m.group(1).strip().lower() == self.spec.username.lower()))
         return out
 
     def stop(self) -> None:
         terminate(self.proc)
-        self.proc = None
+        for p in self.staged:
+            try:
+                if p.is_dir():
+                    shutil.rmtree(p, ignore_errors=True)
+                else:
+                    p.unlink(missing_ok=True)
+            except OSError:
+                pass
+
+    def staged_team_file(self, suffix: str = ".txt") -> Path:
+        d = ROOT / "data" / "staged_teams"
+        d.mkdir(parents=True, exist_ok=True)
+        p = d / f"{self.spec.username}{suffix}"
+        p.write_text(self.spec.team_export, encoding="utf-8")
+        self.staged.append(p)
+        return p
 
 
-# --------------------------------------------------------------------------
+class SubprocScriptedSeat(SubprocessSeat):
+    engine = "subproc"
+
+    def argv(self) -> list[str]:
+        mode = "challenge_user" if self.spec.role == "challenger" else "accept_challenge"
+        return [sys.executable, str(SHIMS / "pokeenv_seat.py"),
+                "--websocket-uri", self.cfg.websocket,
+                "--ps-username", self.spec.username, "--bot-mode", mode,
+                "--user-to-challenge", self.spec.opponent,
+                "--pokemon-format", self.spec.battle_format,
+                "--run-count", str(self.spec.run_count),
+                "--team-file", str(self.staged_team_file()),
+                "--kind", str(self.cfg.get("engines.subproc.kind", "heuristic"))]
+
+
 class FoulPlaySeat(SubprocessSeat):
+    engine = "foulplay"
+
     def cwd(self) -> Path:
         return self.cfg.path_of("engines.foulplay.root")
-
-    def python(self) -> str:
-        return venv_python(self.cfg.get("engines.foulplay.python"))
 
     def argv(self) -> list[str]:
         fp = self.cfg.get("engines.foulplay")
         a = fp["args"]
         mode = "challenge_user" if self.spec.role == "challenger" else "accept_challenge"
-        argv = [
-            self.python(), "run.py",
-            a["websocket_uri"], self.cfg.websocket,
-            a["username"], self.spec.username,
-            a["bot_mode"], mode,
-            a["pokemon_format"], self.spec.battle_format,
-            a["run_count"], str(self.spec.run_count),
-            a["search_time_ms"], str(fp["search_time_ms"]),
-            a["search_parallelism"], str(fp["search_parallelism"]),
-            a["log_level"], fp["log_level"],
-        ]
-        if self.spec.team_path:
-            argv += [a["team"], self.staged_team()]
-        if self.spec.role == "challenger" and self.spec.opponent:
+        argv = [venv_python(fp.get("python")), "run.py",
+                a["websocket_uri"], self.cfg.websocket,
+                a["username"], self.spec.username,
+                a["bot_mode"], mode,
+                a["pokemon_format"], self.spec.battle_format,
+                a["run_count"], str(self.spec.run_count),
+                a["search_time_ms"], str(fp["search_time_ms"]),
+                a["search_parallelism"], str(fp["search_parallelism"]),
+                a["log_level"], fp["log_level"],
+                a["team"], self.staged_team()]
+        if self.spec.role == "challenger":
             argv += ["--user-to-challenge", self.spec.opponent]
         return argv
 
     def staged_team(self) -> str:
-        """Write the team where foul-play will find it, in the form it wants.
+        """Write the team where foul-play finds it, in the form it wants.
 
-        Both the directory and the naming form are DISCOVERED by preflight
-        (pokelab.preflight.probe_foulplay_team_arg) rather than assumed, because
-        they differ between foul-play versions.
+        Directory and naming form are DISCOVERED by preflight
+        (probe_foulplay_team_arg): they differ between foul-play versions.
         """
         root_cfg = self.cfg.get("engines.foulplay.team_root") or ""
         form = self.cfg.get("engines.foulplay.team_arg_form") or "{fmt}/{stem}.txt"
-        stem = self.spec.username
-        fmt = self.spec.battle_format
-
+        stem, fmt = self.spec.username, self.spec.battle_format
         if form == "__ABS__":
-            import tempfile
-            dest = Path(tempfile.gettempdir()) / f"{stem}.txt"
-            dest.write_text(self.spec.team_export, encoding="utf-8")
-            return str(dest)
-
+            return str(self.staged_team_file())
         root = Path(root_cfg) if root_cfg else (
-            self.cfg.path_of("engines.foulplay.root") / "teams" / "teams")
+            self.cfg.path_of("engines.foulplay.root") / "fp" / "teams" / "teams")
         rel = form.format(fmt=fmt, stem=stem)
         dest = root / (rel if rel.endswith(".txt") else rel + ".txt")
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_text(self.spec.team_export, encoding="utf-8")
+        self.staged.append(dest)
         return rel.replace("\\", "/")
 
 
-SEAT_CLASSES = {"foulplay": FoulPlaySeat}
+# Metamon only knows these tiers; anything else is not a Metamon format.
+METAMON_TIERS = ("ubers", "ou", "uu", "nu")
 
 
-def make_seat(engine: str, cfg, spec: SeatSpec, log_dir: Path, log=print) -> SubprocessSeat:
+def metamon_gen_tier(battle_format: str) -> tuple[int, str] | None:
+    m = re.fullmatch(r"gen(\d)(ubers|ou|uu|nu)", battle_format.lower())
+    return (int(m.group(1)), m.group(2)) if m else None
+
+
+class MetamonSeat(SubprocessSeat):
+    """Metamon via its own `evaluate --eval_type challenge` entry point.
+
+    Launched through engine_shims/metamon_launch.py, which adds a CPU
+    sliding-window attention fallback when flash-attn is unavailable.
+    """
+
+    engine = "metamon"
+
+    def cwd(self) -> Path:
+        return self.cfg.path_of("engines.metamon.root")
+
+    def cache_dir(self) -> Path:
+        return self.cfg.path_of("engines.metamon.cache_dir")
+
+    def env(self) -> dict:
+        env = super().env()
+        env["METAMON_CACHE_DIR"] = str(self.cache_dir())
+        if not self.cfg.get("engines.metamon.attention_shim", True):
+            env["POKELAB_ATTENTION_SHIM"] = "0"
+        threads = self.cfg.get("engines.metamon.torch_threads")
+        if threads:
+            env["OMP_NUM_THREADS"] = env["MKL_NUM_THREADS"] = str(threads)
+        return env
+
+    def argv(self) -> list[str]:
+        mm = self.cfg.get("engines.metamon") or {}
+        gt = metamon_gen_tier(self.spec.battle_format)
+        if gt is None:
+            raise EngineError(
+                f"Metamon only plays gen1-9 {'/'.join(METAMON_TIERS)}; "
+                f"{self.spec.battle_format} is not one of them")
+        gen, tier = gt
+        seat_key = "opp" if self.spec.role == "acceptor" else "my"
+        agent = mm.get(f"{seat_key}_agent") or mm.get("agent") or "Kakuna"
+        argv = [venv_python(mm.get("python")), str(SHIMS / "metamon_launch.py"), "--",
+                "--eval_type", "challenge", "--agent", str(agent),
+                "--username", self.spec.username,
+                "--opponent_username", self.spec.opponent,
+                "--role", self.spec.role,
+                "--gens", str(gen), "--formats", tier,
+                "--total_battles", str(self.spec.run_count),
+                "--team_set", self.stage_team_set(),
+                "--temperature", str(mm.get("temperature", 1.0))]
+        ckpt = mm.get(f"{seat_key}_checkpoint") or mm.get("checkpoint")
+        if ckpt not in (None, ""):
+            argv += ["--checkpoints", str(ckpt)]
+        if mm.get("battle_backend"):
+            argv += ["--battle_backend", str(mm["battle_backend"])]
+        if mm.get("team_preview_checkpoint"):
+            argv += ["--team_preview_checkpoint", str(mm["team_preview_checkpoint"])]
+            if mm.get("team_preview_argmax"):
+                argv.append("--team_preview_use_argmax")
+        return argv
+
+    def stage_team_set(self) -> str:
+        """A one-team custom TeamSet under METAMON_CACHE_DIR/teams/<name>/<fmt>/."""
+        name = f"pokelab_{self.spec.username}"
+        fmt = self.spec.battle_format.lower()
+        d = self.cache_dir() / "teams" / name
+        (d / fmt).mkdir(parents=True, exist_ok=True)
+        (d / fmt / f"team.{fmt}_team").write_text(self.spec.team_export, encoding="utf-8")
+        self.staged.append(d)
+        return name
+
+
+SEAT_CLASSES: dict[str, type[Seat]] = {
+    "scripted": ScriptedSeat,
+    "subproc": SubprocScriptedSeat,
+    "foulplay": FoulPlaySeat,
+    "metamon": MetamonSeat,
+}
+
+
+def make_seat(engine: str, cfg, spec: SeatSpec, log_dir: Path, log=print) -> Seat:
     if engine not in SEAT_CLASSES:
-        raise EngineError(f"{engine!r} is not a subprocess engine")
+        raise EngineError(f"unknown engine {engine!r} (known: {', '.join(SEAT_CLASSES)})")
     return SEAT_CLASSES[engine](cfg, spec, log_dir, log)
 
 
 def engine_available(engine: str, cfg) -> tuple[bool, str]:
     """Cheap pre-flight so the UI can grey out engines that aren't installed."""
-    if engine == "scripted":
+    if engine in ("scripted", "subproc"):
         try:
             import poke_env  # noqa: F401
             return True, "ready"
         except ImportError:
             return False, "poke-env not installed"
+    if engine not in IMPORT_PROBE:
+        return False, f"unknown engine {engine!r}"
     root = cfg.path_of(f"engines.{engine}.root")
     if not root.exists():
         return False, f"not found at {root}"
@@ -244,8 +471,23 @@ def engine_available(engine: str, cfg) -> tuple[bool, str]:
     py = venv_python(py_cfg)
     if not Path(py).exists():
         return False, f"interpreter missing: {py}"
-    probe = {"foulplay": "fp"}[engine]
-    ok, why = interpreter_can_import(py, probe, cwd=root)
+    ok, why = interpreter_can_import(py, IMPORT_PROBE[engine], cwd=root)
     if not ok:
-        return False, f"{Path(py).name} cannot import {probe}: {why}"
+        return False, f"{Path(py).name} cannot import {IMPORT_PROBE[engine]}: {why}"
     return True, f"ready ({py})"
+
+
+# ----------------------------------------------------------------- foul-play build check
+def foulplay_required_feature(battle_format: str) -> str:
+    """The poke-engine cargo feature a format needs.
+
+    poke-engine 0.0.48 features: gen1..gen9, terastallization (= gen9 + Tera),
+    champions. Plain `gen9` is gen 9 WITHOUT Tera, which is what v13's setup
+    scripts built: foul-play then never terastallized and nothing errored.
+    """
+    f = battle_format.lower()
+    if "champions" in f:
+        return "champions"
+    m = re.match(r"gen(\d)", f)
+    gen = int(m.group(1)) if m else 9
+    return "terastallization" if gen == 9 else f"gen{gen}"
