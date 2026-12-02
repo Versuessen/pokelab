@@ -21,7 +21,7 @@ Installs everything into WSL Ubuntu. No Python needed on Windows. Details in
 ## Install (Linux / macOS)
 
 ```bash
-bash setup/setup.sh          # add --full for foul-play + Metamon
+bash setup/setup.sh          # add --full for foul-play + Metamon (Fedora, Debian/Ubuntu, Arch, openSUSE)
 ./start-pokelab.sh
 ```
 
@@ -42,24 +42,27 @@ Docs: [`docs/INSTALL.md`](docs/INSTALL.md) (installer) ·
 - **Optimizes** spreads, items, tera and movesets by coordinate descent with statistical racing
 - **Tracks** every team version tried on a leaderboard
 
-## Three opponent engines
+## Engines
 
-| Engine | Cost/battle | Character |
-|---|---|---|
-| `scripted` | ~0.3 s | poke-env heuristics. Free, always available, not humanlike. |
-| `metamon` | ~1–3 s | Learned from real human ladder replays. Humanlike and cheap. |
-| `foulplay` | 15–40 s | MCTS search. Tactically strong, slow, plays like a computer. |
+| Engine | Character |
+|---|---|
+| `scripted` | poke-env heuristic, in-process. Always available, not humanlike. **Never uses Tera** (0 of 63 seat-battles in testing). |
+| `subproc` | The same heuristic in its own process: uses more CPU cores. |
+| `metamon` | Policies trained on human ladder replays plus self-play (UT Austin). The humanlike seat. Own Python 3.11 venv; CPU works. |
+| `foulplay` | MCTS search. Tactically strong, slow, plays like a computer. Needs a poke-engine build matching the format. |
 
-Both seats are configurable, so you can run humanlike self-play for volume and
-spot-check winners against a searcher.
+Any combination works on either seat. Speed and memory depend on your machine:
+run `python pokelab.py calibrate --engine <name>` once per engine, and every
+estimate uses your numbers. `python pokelab.py probe-caps --engine <name>`
+checks whether an engine actually uses Tera/Mega/Z/Dynamax in your format.
 
 Only `scripted` is required. The app detects what's installed and greys out the rest.
 
 ## Honest limitations
 
 - **No perfect game exists.** Pokémon is imperfect-information, simultaneous-move and stochastic. Every number here comes with an interval; a 5-point improvement needs ~1,570 battles per arm to detect.
-- **Gens 6–8 have a mechanic gap.** No engine implements Mega Evolution, Z-Moves or Dynamax. Results there are flagged as indicative, not verdicts.
-- **Battle RNG can't be pre-seeded** through the server. Seeds are recorded (auditable after the fact) but not specifiable in advance.
+- **Mechanic support differs per engine and is probed, not assumed.** A run warns when an engine was never seen using a mechanic its format has; those results are indicative only.
+- **Battle RNG can't be pre-seeded** through the websocket server. Seeds are recorded per battle (auditable after the fact). Showdown's stdin simulator does accept a seed; using it for paired comparisons is planned.
 - **Contribution scores are associational.** Only paired ablation is causal.
 - **You optimize against a bot, not the ladder.** Keep hold-out teams; if a gain doesn't replicate there, it isn't real.
 
@@ -91,7 +94,10 @@ server. Don't change that.
 ## Headless
 
 ```bash
-python pokelab.py --cli run
-python pokelab.py --cli report
+python pokelab.py run            # batch from config
+python pokelab.py report
+python pokelab.py calibrate --engine metamon --workers 1
+python pokelab.py probe-caps --engine foulplay
+python pokelab.py probe-metamon
 python pokelab.py --doctor
 ```

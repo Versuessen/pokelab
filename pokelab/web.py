@@ -140,13 +140,13 @@ def a_run():
     con = db.connect(S.cfg.path_of("storage.db"))
     ingest_pending(S.cfg, con, log=S.say)
     try:
-        md, html = report.build(S.cfg, log=S.say)
+        md, html = report.build(S.cfg, run_id=S.runner.run_id, log=S.say)
         S.say(f"report: {html.name}")
     except Exception as exc:
         S.say(f"report skipped: {exc}")
     try:
         from . import datasheet
-        datasheet.build(S.cfg, S.cfg.run_id, log=S.say)
+        datasheet.build(S.cfg, S.runner.run_id, log=S.say)
     except Exception as exc:
         S.say(f"datasheet skipped: {exc}")
 
@@ -197,9 +197,13 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/status":
             checks = [{"name": c.name, "ok": c.ok, "detail": c.detail}
                       for c in doctor.all_checks(S.cfg)]
+            cal = {}
             try:
                 con = db.connect(S.cfg.path_of("storage.db"))
                 lb = db.leaderboard(con, 15)
+                for r in con.execute("SELECT my_engine, opp_engine, sec_per_battle "
+                                     "FROM calibration ORDER BY id"):
+                    cal[f"{r['my_engine']}|{r['opp_engine']}"] = r["sec_per_battle"]
             except Exception:
                 lb = []
             rp = S.cfg.path_of("storage.reports")
@@ -233,6 +237,7 @@ class Handler(BaseHTTPRequestHandler):
                 "installed": sorted(tb.installed(S.cfg, fmt)),
                 "local_teams": tb.local_teams(S.cfg, fmt),
                 "my_teams": my_teams, "my_team": cur_mine,
+                "calibration": cal,
             }))
         if path.startswith("/reports/"):
             rel = unquote(path[len("/reports/"):]).lstrip("/")

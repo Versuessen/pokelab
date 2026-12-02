@@ -1,0 +1,43 @@
+# Design decisions
+
+One paragraph per significant decision, newest last. Each says what was decided, why, and what it costs.
+
+## D1. Showdown's server logs are the only record of a battle result (Phase 0)
+
+v13 recorded results from three sources at once: the engine's stdout (`Winner:` lines), a spectator websocket (`recorder.py`), and server log files globbed by mtime. For external engines it attached all three to the same battle, so every foul-play battle was counted twice after `analyze`, and the glob could pick up another run's files. The recorder also overwrote each finished log with an 8-byte `|deinit` line, so per-Pokémon telemetry silently produced nothing (0/12 battles ingested in a v13 test run). The server log glob looked for `battle-gen9ou-*.log.json`, but current Showdown writes `logs/<YYYY-MM>/<format>/<date>/gen9ou-N.log.json`, so it never matched. With `logchallenges` on, Showdown writes one JSON file per finished battle containing the winner, both usernames, both teams, the PRNG seed, the full protocol log and the end type. That file is identical whichever engine played. It is now the single source: one file is one `battles` row, keyed by `room id + hash(seed)`. Room ids restart at 1 when the server restarts, so a room id alone would collide. Engine stdout is used only as a fallback when the server writes no logs, and in that case the run says so loudly. Cost: PokeLab depends on `logchallenges`, which `ensure_config()` already sets.
+
+## D2. Every seat plays by challenge; the acceptor goes first, and the server confirms readiness (Phase 0)
+
+v13 had two code paths: in-process scripted-vs-scripted, and an external path that never started a scripted seat. That path hung on any mixed pairing. Now every engine implements the same `Seat` contract and every pairing runs the same way. The opponent seat starts as the acceptor. The runner asks the *server* whether that username is online (`/cmd userdetails` returns `"rooms": false` for absent users), then starts my seat as the challenger. Readiness no longer depends on grepping each engine's log for words like "waiting". The challenger sends one challenge at a time and re-sends if the battle has not started after 12 s (`engine_shims/challenge_loop.py`). foul-play re-arms slowly between battles, and poke-env's own loop fired the second challenge before foul-play was listening again, which stalled the pair after battle 1.
+
+## D3. My seat is always the challenger, so it is always p1 (Phase 0)
+
+Showdown makes the challenger `p1`. Singles mechanics do not depend on the side (speed ties are random either way), so this does not bias win rates. It is recorded per battle (`battles.my_side`) so it can be checked later rather than assumed.
+
+## D4. Mechanics come from the simulator, engine support comes from playing (Phase 0)
+
+`MECHANIC_GAP` inferred mechanics from the gen number and was wrong both ways. Gen 8 OU bans Dynamax (Dynamax Clause), so the warning there was spurious. Gen 9 Champions has Megas and no Tera, and was unflagged. Gen 9 National Dex has Megas and Z-Moves. `js/format_info.js` now asks the installed simulator: it reads the format's rule table and its battle actions, and checks whether any enabling item is legal by validating a set in-process. Whether an *engine* uses a mechanic is measured by `pokelab probe-caps`, which plays a few engine-vs-scripted games and counts `|-terastallize|`, `|-mega|` and similar events from the engine's side. "not_used" means not observed in N battles, which is evidence and not proof. The run warning says exactly that.
+
+## D5. Metamon runs on Python 3.11 in its own venv, launched through a small shim (Phase 0)
+
+Two facts were found by installing it, not by reading docs. First, amago (Metamon's RL library) calls `random.randint` on `1e10`, a float that Python 3.12+ rejects, so Metamon crashes at startup on Ubuntu 24.04's and Fedora 44's default Python. The installer uses `uv` to provision a private Python 3.11 for Metamon's venv only. Second, every Gen 9 capable checkpoint (Kakuna, Kadabra2–4, Superkazam, Abra, SmallRLGen9Beta) is configured with amago's `FlashAttention` and a sliding window. flash-attn builds only for NVIDIA CUDA (and some AMD Instinct parts), so these models refuse to load on a CPU or a Radeon RX 9070 XT. `engine_shims/metamon_launch.py` swaps in a plain-PyTorch implementation with the same semantics (causal, window `(W, 0)`, in-place kv-cache writes). It is tested against brute-force attention and incremental decoding (`tests/test_attention_shim.py`, max error 2e-7), and it activates only when flash-attn is absent. The remaining difference is numeric: flash-attn computes in bfloat16 and the shim in float32. The seat uses Metamon's own `evaluate --eval_type challenge` entry point rather than private APIs. Its flags are verified by `pokelab probe-metamon` against the installed package, so a future CLI rename fails loudly in the probe.
+
+## D6. foul-play is built per format family, and PokeLab records which build it has (Phase 0)
+
+poke-engine 0.0.48's cargo features are `gen1`–`gen9`, `terastallization` (= gen 9 *with* Tera) and `champions`. v13's installers built `--features poke-engine/gen9`, which is gen 9 *without* Tera, and they installed the latest poke-engine instead of the version foul-play pins. Both fail silently. The installer now builds the pinned version with `terastallization` for gen 9, writes the feature into config, and preflight refuses a mismatch with the format. Champions needs a second build (`.venv-foulplay-champions`). With it, foul-play Mega Evolved in 4/4 Champions probe battles.
+
+## D7. Estimates come from measurements on this machine (Phase 0)
+
+`SEC_PER_BATTLE` constants are gone. `pokelab calibrate --engine X [--vs Y] --workers N` plays a short real batch and stores wall time, battles/hour and peak resident memory per seat in the `calibration` table. Every time estimate reads it, preferring the exact pairing and otherwise the slower seat's self-play number. With nothing measured, the estimate says "uncalibrated" instead of inventing a number. RAM is measured because on a 16 GB machine it is the binding constraint for Metamon: one Kakuna process is ~1.7 GB resident on CPU.
+
+## D8. Scratch configs never write to disk (Phase 0)
+
+`Config.save()` with no path used to write `config/current.yaml`. Preflight saves discovered foul-play settings, and optimizer candidates are scratch configs, so an optimizer run could overwrite the user's settings with the last candidate's team and run id. A `Config` built in code now has no path and `save()` is a no-op unless a path is given.
+
+## D9. Server binds to 127.0.0.1 (Phase 0)
+
+Showdown's default `bindaddress` is `0.0.0.0`, so v13's `--no-security` server was reachable from the whole network despite the "localhost only" promise. `ensure_config()` now sets `exports.bindaddress = '127.0.0.1'` (configurable as `server.bindaddress`). WSL2's localhost forwarding still lets Windows reach it.
+
+## D10. Seeded battles exist, but only on the stdin simulator (Phase 0 finding, used in Phase 2)
+
+Verified on Showdown `fa76963`. `pokemon-showdown simulate-battle` honours `>start {"seed": "sodium,<32 hex>"}`. Two runs with the same seed, the same teams and the same choices produce byte-identical logs, and a different seed diverges (1,404 differing lines in a test). Random-battle *team generation* is not controlled by that seed. The websocket server picks its own seed, so seeding helps only seats that run in-process against the stdin simulator, not Metamon or foul-play. Seeded pairs also share randomness only until the two compared teams make different choices; after that the RNG streams desync. Phase 2 will measure the actual paired correlation before claiming any variance reduction.

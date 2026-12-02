@@ -104,7 +104,7 @@ def count_uses(lines, mech: str, side: str) -> int:
     return n
 
 
-def probe(cfg, engine: str, fmt: str | None = None, battles: int = 4, log=print,
+def probe(cfg, engine: str, fmt: str | None = None, battles: int = 6, log=print,
           con=None) -> dict[str, dict]:
     """Play `battles` engine-vs-scripted games per mechanic and record usage."""
     from . import db, teams as teamlib
@@ -124,7 +124,10 @@ def probe(cfg, engine: str, fmt: str | None = None, battles: int = 4, log=print,
         pfmt = _probe_format(fmt, mech, info)
         team_text = _probe_team(cfg, fmt, mech, info)
         status, uses, n, note = "unsupported", 0, 0, ""
-        if team_text is None:
+        from .engines import metamon_gen_tier
+        if engine == "metamon" and metamon_gen_tier(fmt) is None:
+            note = "Metamon only plays gen1-9 OU/UU/NU/Ubers"
+        elif team_text is None:
             status, note = "n/a", "no probe team available for this mechanic"
         else:
             sub = copy.deepcopy(cfg.raw)
@@ -133,6 +136,9 @@ def probe(cfg, engine: str, fmt: str | None = None, battles: int = 4, log=print,
             c.set("battle_format", pfmt)
             c.set("engines.my_seat", engine)
             c.set("engines.opp_seat", "scripted")
+            if pfmt != fmt:
+                # foul-play needs real usage stats; a custom game has none.
+                c.set("engines.foulplay.smogon_stats_format", fmt)
             c.set("batch.battles_per_matchup", battles)
             c.set("batch.shard_size", battles)
             c.set("batch.workers", 1)

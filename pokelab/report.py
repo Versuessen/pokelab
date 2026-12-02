@@ -161,8 +161,7 @@ def build(cfg, run_id: str | None = None, log=print) -> tuple[Path, Path]:
              f"team `{meta.get('my_team_id','?')}` · git `{meta.get('git_sha','?')}`*")
     L.append("")
     if warn:
-        L.append(f"> **Mechanic gap:** no engine implements {warn} in {fmt}. "
-                 f"Treat these results as indicative, not verdicts.\n")
+        L.append(f"> **Engine capability warning ({fmt}):** {warn}\n")
     L += ["## Overall", "",
           f"- Win rate: **{wins/n_total*100:.1f}%** "
           f"[{lo*100:.1f}–{hi*100:.1f}] ({wins}/{n_total})",

@@ -7,7 +7,18 @@
 #     code; this script confirms the venvs themselves are sound.
 #  2. A partial pip install leaves a venv that exists but cannot import.
 
+#
+#   bash setup/fix-engines.sh                     check both, repair imports
+#   bash setup/fix-engines.sh --metamon           rebuild Metamon venv (Python 3.11)
+#   bash setup/fix-engines.sh --foulplay-feature terastallization|champions|genN
+#                                                 rebuild poke-engine for a format
 set -uo pipefail
+ROOT_EARLY="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+case "${1:-}" in
+  --metamon) exec bash "$ROOT_EARLY/setup/install-engines.sh" --engines metamon --force ;;
+  --foulplay-feature) exec bash "$ROOT_EARLY/setup/install-engines.sh" --engines foulplay \
+                        --foulplay-feature "${2:?feature}" --force ;;
+esac
 G='\033[0;32m'; Y='\033[1;33m'; R='\033[0;31m'; N='\033[0m'
 ok(){ echo -e "${G}[ok]${N}   $*"; }; warn(){ echo -e "${Y}[warn]${N} $*"; }
 err(){ echo -e "${R}[fail]${N} $*"; }
@@ -44,9 +55,8 @@ check_venv () {          # name  venv_python  root  import_name
     # dateutil is imported as `dateutil` but the package is python-dateutil
     "$PY" -m pip install --quiet python-dateutil
   else
-    "$PY" -m pip install --quiet --upgrade pip
-    "$PY" -m pip install --quiet -e "$DIR"
-    "$PY" -m pip install --quiet "git+https://github.com/UT-Austin-RPL/amago.git"
+    # Metamon must run on Python <= 3.11 (amago breaks on 3.12+): rebuild.
+    bash "$ROOT/setup/install-engines.sh" --engines metamon --force
   fi
   if ( cd "$DIR" && "$PY" -c "import $MOD" 2>/dev/null ); then
     ok "repaired - import $MOD now works"
@@ -64,6 +74,18 @@ MM_PY="$MM_DIR/.venv-metamon/bin/python"
 
 RC=0
 [[ -d "$FP_DIR" ]] && { check_venv "foul-play" "$FP_PY" "$FP_DIR" "fp" || RC=1; }
+if [[ -d "$MM_DIR" ]]; then
+  check_venv "metamon" "$MM_PY" "$MM_DIR" "metamon" || RC=1
+  if [[ -x "$MM_PY" ]] && ! "$MM_PY" -c 'import sys; sys.exit(0 if sys.version_info[:2] <= (3,11) else 1)'; then
+    warn "Metamon venv is Python 3.12+; amago crashes there. Rebuilding with 3.11."
+    bash "$ROOT/setup/install-engines.sh" --engines metamon --force || RC=1
+  fi
+fi
+FEAT_FILE="$FP_DIR/.venv-foulplay/.pokelab-engine-feature"
+if [[ -d "$FP_DIR/.venv-foulplay" && ! -f "$FEAT_FILE" ]]; then
+  warn "foul-play's poke-engine build feature is unknown (v13 built 'gen9' = no Tera)."
+  warn "Rebuild for gen 9 with Tera:  bash setup/fix-engines.sh --foulplay-feature terastallization"
+fi
 
 echo
 echo "=== writing interpreter paths into config ==="

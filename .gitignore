@@ -8,3 +8,6 @@ reports/*
 !reports/.gitkeep
 config/current.yaml
 .pytest_cache/
+teams/mine/*/
+teams/meta/*/
+data/staged_teams/

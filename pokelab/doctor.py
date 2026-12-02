@@ -123,9 +123,9 @@ def check_engine(cfg, name: str) -> Check:
     fix = ""
     if not ok:
         if name == "foulplay":
-            fix = ("Clone pmariglia/foul-play into external/foul-play, make a venv, "
-                   "pip install -r requirements.txt, then rebuild poke-engine for "
-                   "your generation. Set the interpreter path in Settings.")
+            fix = "bash setup/install-engines.sh --engines foulplay"
+        elif name == "metamon":
+            fix = "bash setup/install-engines.sh --engines metamon"
     return Check(label, ok, why, fix, required=False)
 
 
@@ -175,6 +175,7 @@ def all_checks(cfg=None) -> list[Check]:
         check_showdown_deps(cfg),
         check_server_running(cfg),
         check_engine(cfg, "foulplay"),
+        check_engine(cfg, "metamon"),
         check_rust(),
         check_tk(),
         check_disk(),

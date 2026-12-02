@@ -12,27 +12,51 @@ warn() { echo -e "${YEL}[warn]${NC} $*"; }
 err()  { echo -e "${RED}[fail]${NC} $*"; }
 step() { echo; echo "=== $* ==="; }
 
-FULL=0
-[[ "${1:-}" == "--full" ]] && FULL=1
+# Engines: --full = foulplay,metamon. Or pick: --engines metamon
+ENGINES=""
+ENGINE_ARGS=()
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --full) ENGINES="foulplay,metamon"; shift ;;
+    --engines) ENGINES="${2//core/}"; shift 2 ;;
+    --foulplay-feature|--metamon-torch) ENGINE_ARGS+=("$1" "$2"); shift 2 ;;
+    *) echo "unknown option: $1"; exit 2 ;;
+  esac
+done
+ENGINES="$(echo "$ENGINES" | sed 's/^,*//; s/,*$//; s/,,*/,/g')"
+
+# Package-manager hint for whatever is missing (native Linux is a first-class
+# path: Fedora/RHEL, Debian/Ubuntu, Arch, openSUSE, macOS).
+pkg_hint () {
+  if command -v dnf >/dev/null 2>&1; then echo "sudo dnf install -y $1"
+  elif command -v apt-get >/dev/null 2>&1; then echo "sudo apt-get install -y $2"
+  elif command -v pacman >/dev/null 2>&1; then echo "sudo pacman -S --needed $3"
+  elif command -v zypper >/dev/null 2>&1; then echo "sudo zypper install -y $1"
+  elif command -v brew >/dev/null 2>&1; then echo "brew install $4"
+  else echo "install: $1"; fi
+}
 
 step "Checking prerequisites"
 
 if ! command -v python3 >/dev/null 2>&1; then
-  err "python3 not found. Install Python 3.11 or 3.12 and re-run."; exit 1
+  err "python3 not found: $(pkg_hint python3 'python3 python3-venv' python python)"; exit 1
 fi
 PYV=$(python3 -c 'import sys;print("%d.%d"%sys.version_info[:2])')
 ok "python3 $PYV"
 python3 -c 'import sys; sys.exit(0 if sys.version_info>=(3,10) else 1)' || {
-  err "Python 3.10+ required (3.11 or 3.12 recommended)"; exit 1; }
+  err "Python 3.10+ required"; exit 1; }
+python3 -c 'import venv, ensurepip' 2>/dev/null || {
+  err "python venv support missing: $(pkg_hint python3 python3-venv python python)"; exit 1; }
 
 if command -v node >/dev/null 2>&1; then
   ok "node $(node --version)"
 else
-  err "node not found. Install Node 20 or 22 LTS from https://nodejs.org and re-run."
+  err "node not found: $(pkg_hint 'nodejs npm' 'nodejs npm' 'nodejs npm' node) (Node 20+)"
   exit 1
 fi
 
-command -v git >/dev/null 2>&1 || { err "git not found"; exit 1; }
+command -v git >/dev/null 2>&1 || { err "git not found: $(pkg_hint git git git git)"; exit 1; }
+command -v npm >/dev/null 2>&1 || { err "npm not found: $(pkg_hint npm npm npm node)"; exit 1; }
 ok "git $(git --version | awk '{print $3}')"
 
 step "Python virtual environment"
@@ -77,31 +101,9 @@ step "Directories"
 mkdir -p teams/mine teams/meta data/replays data/worker_logs data/usage reports config
 ok "project directories ready"
 
-if [[ $FULL -eq 1 ]]; then
-  step "Optional engine: foul-play (MCTS, needs Rust)"
-  if command -v cargo >/dev/null 2>&1; then
-    if [[ ! -d external/foul-play/.git ]]; then
-      git clone --depth 1 https://github.com/pmariglia/foul-play.git external/foul-play \
-        && ok "cloned foul-play"
-    fi
-    python3 -m venv external/foul-play/.venv-foulplay
-    external/foul-play/.venv-foulplay/bin/pip install --upgrade pip --quiet
-    external/foul-play/.venv-foulplay/bin/pip install -r external/foul-play/requirements.txt --quiet \
-      && ok "foul-play dependencies installed"
-    echo "Building poke-engine for gen9 (5-20 min)..."
-    external/foul-play/.venv-foulplay/bin/pip uninstall -y poke-engine --quiet 2>/dev/null
-    external/foul-play/.venv-foulplay/bin/pip install -v --force-reinstall --no-cache-dir \
-      poke-engine --config-settings="build-args=--features poke-engine/gen9 --no-default-features" \
-      && ok "poke-engine built for gen9" \
-      || warn "poke-engine build failed — see docs, foul-play will be unavailable"
-    echo
-    echo "Set this in PokeLab Settings -> foul-play python:"
-    echo "  $ROOT/external/foul-play/.venv-foulplay/bin/python"
-  else
-    warn "cargo not found — skipping foul-play. Install Rust from https://rustup.rs first."
-  fi
-
-
+if [[ -n "$ENGINES" ]]; then
+  bash setup/install-engines.sh --engines "$ENGINES" "${ENGINE_ARGS[@]}" \
+    || warn "some optional engines did not install (PokeLab still works with 'scripted')"
 fi
 
 step "Verifying"
@@ -111,5 +113,5 @@ echo
 ok "Setup complete."
 echo
 echo "  Start PokeLab:   source .venv/bin/activate && python pokelab.py"
-[[ $FULL -eq 0 ]] && echo "  Optional engines: bash setup/setup.sh --full"
+[[ -z "$ENGINES" ]] && echo "  Optional engines: bash setup/setup.sh --full   (foul-play + Metamon)"
 echo

@@ -187,13 +187,17 @@ tr:hover td{background:rgba(255,255,255,.045)}
       </div>
       <div class="row" style="margin-top:9px">
         <div class="col"><label>Your seat</label>
-          <select id="me"><option value="foulplay">foul-play (MCTS)</option>
-          <option value="scripted">scripted (fast)</option></select></div>
+          <select id="me"><option value="scripted">scripted (fast, in-process)</option>
+          <option value="subproc">subproc (scripted, own process)</option>
+          <option value="metamon">Metamon (humanlike)</option>
+          <option value="foulplay">foul-play (MCTS)</option></select></div>
         <div class="col"><label>Opponent seat</label>
-          <select id="op"><option value="foulplay">foul-play (MCTS)</option>
-          <option value="scripted">scripted (fast)</option></select></div>
+          <select id="op"><option value="scripted">scripted (fast, in-process)</option>
+          <option value="subproc">subproc (scripted, own process)</option>
+          <option value="metamon">Metamon (humanlike)</option>
+          <option value="foulplay">foul-play (MCTS)</option></select></div>
         <div class="col"><label>Workers</label>
-          <input id="workers" type="number" value="6" min="1" max="32"></div>
+          <input id="workers" type="number" value="2" min="1" max="32"></div>
         <div class="col"><label>Search ms</label>
           <input id="stms" type="number" value="250" min="50" step="50"></div>
       </div>
@@ -330,16 +334,19 @@ function startRun(){act('run',{fmt:v('fmt'),n:+v('n'),me:v('me'),op:v('op'),
 function saveTeam(){act('save_team',{text:v('team'),name:v('tname'),fmt:v('fmt')});}
 
 function estimate(){
-  const n=+v('n')||0, per={foulplay:19,scripted:0.35};
-  const sec=Math.max(per[v('me')]||1, per[v('op')]||1);
+  // Seconds per battle come from `pokelab calibrate` on THIS machine.
+  const n=+v('n')||0, cal=STATE.calibration||{};
+  const self_=e=>cal[e+'|'+e]||cal[e+'|scripted']||cal['scripted|'+e];
+  let sec=cal[v('me')+'|'+v('op')];
+  if(sec==null && self_(v('me'))!=null && self_(v('op'))!=null) sec=Math.max(self_(v('me')),self_(v('op')));
   const w=Math.max(+v('workers')||1,1);
   const nm=(STATE.local_teams||[]).length;
-  const tot=n*nm, s=tot*sec/w;
-  const h=s<3600?Math.round(s/60)+' min':(s/3600).toFixed(1)+' h';
+  const tot=n*nm, s=sec==null?null:tot*sec/w;
+  const h=s==null?'? (uncalibrated: run pokelab calibrate)':(s<3600?Math.round(s/60)+' min':(s/3600).toFixed(1)+' h');
   const ci=n?(1.96*Math.sqrt(0.25/n)*100).toFixed(1):'—';
   el('estimate').innerHTML = nm
     ? `${nm} opponent team(s) &times; ${n} battles = <b>${tot.toLocaleString()}</b> battles
-       &middot; about <b>${h}</b> at ${sec}s/battle across ${w} workers
+       &middot; about <b>${h}</b>${sec==null?'':' at '+sec.toFixed(2)+'s/battle (measured)'} across ${w} workers
        &middot; &plusmn;${ci} pp CI per matchup
        <br>Detecting a 5 pp change needs ~1,570 battles per arm.`
     : 'No opponent teams for this format yet — add some in the Teams Browser.';

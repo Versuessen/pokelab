@@ -153,9 +153,24 @@ class Config:
         return self.raw[k]
 
     # -- identity ---------------------------------------------------------
+    # Keys that preflight DISCOVERS and caches. They describe the install, not
+    # the experiment, so they must not change the run id mid-run (v13: the
+    # foul-play probe saved them during preflight, the hash changed, and the
+    # report then looked for a run that did not exist).
+    _HASH_IGNORE = {("engines", "foulplay", "team_root"),
+                    ("engines", "foulplay", "team_arg_form")}
+
     @property
     def hash(self) -> str:
-        payload = {k: v for k, v in self.raw.items() if k != "ui"}
+        payload = copy.deepcopy({k: v for k, v in self.raw.items() if k != "ui"})
+        for path in self._HASH_IGNORE:
+            node = payload
+            for part in path[:-1]:
+                node = node.get(part) if isinstance(node, dict) else None
+                if node is None:
+                    break
+            if isinstance(node, dict):
+                node.pop(path[-1], None)
         return hashlib.sha256(
             json.dumps(payload, sort_keys=True, default=str).encode()
         ).hexdigest()[:12]

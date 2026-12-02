@@ -52,9 +52,23 @@ def main() -> None:
         from pokelab.probe import probe_network
         sys.exit(probe_network(cfgmod.load()))
 
+    if "--probe-metamon" in args:
+        # Called by the installers. (v13 had no handler for this flag, so the
+        # installer's verify step fell through and launched the GUI.)
+        from pokelab import config as cfgmod
+        from pokelab.metamon_probe import probe_metamon
+        sys.exit(probe_metamon(cfgmod.load()))
+
     if "--cli" in args:
         from pokelab.cli import main as cli_main
         sys.exit(cli_main(args[args.index("--cli") + 1:]))
+
+    # New style: `python pokelab.py calibrate --engine scripted`
+    if args and not args[0].startswith("-"):
+        from pokelab.cli import COMMANDS, main as cli_main
+        if args[0] in COMMANDS:
+            sys.exit(cli_main(args))
+        _die(f"unknown command {args[0]!r}. Commands: {', '.join(COMMANDS)}")
 
     if "--web" in args:
         from pokelab.web import serve

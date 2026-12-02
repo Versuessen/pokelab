@@ -183,63 +183,27 @@ grep -q "exports.logchallenges = true" config/config.js || \
 popd >/dev/null || exit 1
 ok "Showdown installed, battle logging enabled"
 
-# ---------------------------------------------------------------- foul-play
-MM_PY=""
-FP_PY=""
-
-if want foulplay; then
-  prog 58 "Installing foul-play (Rust build, 5-20 min)"
-  step "foul-play + poke-engine"
-  if ! command -v cargo >/dev/null 2>&1; then
-    curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y >/dev/null 2>&1
-    # shellcheck disable=SC1091
-    [[ -s "$HOME/.cargo/env" ]] && . "$HOME/.cargo/env"
-  fi
-  if command -v cargo >/dev/null 2>&1; then
-    ok "rust $(rustc --version 2>/dev/null | awk '{print $2}')"
-    [[ -d external/foul-play/.git ]] || \
-      git clone --depth 1 https://github.com/pmariglia/foul-play.git external/foul-play 2>&1 | sed 's/^/  /'
-    python3 -m venv external/foul-play/.venv-foulplay
-    FP_PY="$TARGET/external/foul-play/.venv-foulplay/bin/python"
-    "$FP_PY" -m pip install --upgrade pip --quiet
-    "$FP_PY" -m pip install -r external/foul-play/requirements.txt --quiet
-    prog 65 "Building poke-engine for gen9 (this is the slow part)"
-    # Default build is GEN 4. Without these exact flags you get a gen4 engine
-    # that plays gen9 badly and never errors.
-    "$FP_PY" -m pip uninstall -y poke-engine --quiet 2>/dev/null
-    if "$FP_PY" -m pip install --force-reinstall --no-cache-dir poke-engine \
-         --config-settings="build-args=--features poke-engine/gen9 --no-default-features" \
-         2>&1 | tail -3 | sed 's/^/  /'; then
-      ok "poke-engine built for gen9"
-    else
-      warn "poke-engine build failed - foul-play will be unavailable"
-      FAILED_OPTIONAL+=("foul-play")
-      FP_PY=""
-    fi
-  else
-    warn "rust unavailable - skipping foul-play"
-    FAILED_OPTIONAL+=("foul-play")
-  fi
+# ---------------------------------------------------------------- engines
+# Shared with native Linux (setup/install-engines.sh). It writes the engine
+# interpreter paths and the poke-engine build feature into config/current.yaml.
+OPT_ENGINES="$(echo ",$ENGINES," | sed 's/,core,/,/g; s/^,*//; s/,*$//')"
+if [[ -n "$OPT_ENGINES" ]]; then
+  bash setup/install-engines.sh --engines "$OPT_ENGINES" --target "$TARGET" || {
+    warn "some optional engines did not install"
+    FAILED_OPTIONAL+=("$OPT_ENGINES (see log)")
+  }
 fi
-
-# ---------------------------------------------------------------- metamon
 
 # ---------------------------------------------------------------- config
 prog 92 "Writing configuration"
 step "Configuration"
 
 mkdir -p config teams/mine teams/meta data reports
-python3 - "$MM_PY" "$FP_PY" "$TARGET" "${NODE_BIN:-}" <<'PY'
+.venv/bin/python - "${NODE_BIN:-}" <<'PY'
 import sys, pathlib, yaml
-mm, fp, target, node_bin = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
+node_bin = sys.argv[1]
 p = pathlib.Path("config/current.yaml")
 cfg = yaml.safe_load(p.read_text()) if p.exists() else {}
-eng = cfg.setdefault("engines", {})
-if mm:
-    eng.setdefault("metamon", {})["python"] = mm
-    eng["metamon"]["cache_dir"] = target + "/data/metamon-cache"
-if fp:
-    eng.setdefault("foulplay", {})["python"] = fp
 srv = cfg.setdefault("server", {})
 srv["host"] = "localhost"
 srv["auto_start"] = True
@@ -254,9 +218,6 @@ ok "configuration written"
 prog 96 "Verifying"
 step "Verification"
 python pokelab.py --doctor 2>&1 | sed 's/^/  /' || true
-if want metamon && [[ -n "$MM_PY" ]]; then
-  python pokelab.py --probe-metamon 2>&1 | tail -20 | sed 's/^/  /' || true
-fi
 
 chmod +x start-pokelab.sh setup/*.sh 2>/dev/null
 

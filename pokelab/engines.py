@@ -340,6 +340,11 @@ class FoulPlaySeat(SubprocessSeat):
                 a["team"], self.staged_team()]
         if self.spec.role == "challenger":
             argv += ["--user-to-challenge", self.spec.opponent]
+        # foul-play downloads Smogon usage stats for the format it plays and
+        # crashes when none exist (custom games, brand-new formats).
+        stats_fmt = fp.get("smogon_stats_format") or ""
+        if stats_fmt:
+            argv += ["--smogon-stats-format", stats_fmt]
         return argv
 
     def staged_team(self) -> str:

@@ -127,9 +127,15 @@ def _pack_fallback(export: str) -> str:
         # when it equals NAME. With no nickname, NAME carries the species.
         name_field = nick or species
         species_field = ident(species) if nick else ""
+        # The final packed field is itself comma-separated:
+        # HAPPINESS,POKEBALL,HIDDENPOWERTYPE,GIGANTAMAX,DYNAMAXLEVEL,TERATYPE.
+        # v13 wrote these as extra '|' fields, which silently dropped Tera.
+        tail = happiness
+        if tera:
+            tail = ",".join([happiness, "", "", "", "", tera])
         packed.append("|".join([
             name_field, species_field, item, ability, ",".join(moves),
-            nature, evs, gender, ivs, shiny, level, happiness, "", "", "", tera,
+            nature, evs, gender, ivs, shiny, level, tail,
         ]))
     return "]".join(packed)
 

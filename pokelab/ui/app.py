@@ -670,7 +670,7 @@ class App(tk.Tk):
             con = db.connect(self.cfg.path_of("storage.db"))
             ingest_pending(self.cfg, con, log=self.log)
             try:
-                md, html = report.build(self.cfg, log=self.log)
+                md, html = report.build(self.cfg, run_id=self.runner.run_id, log=self.log)
                 self.last_report = html
                 self.ui(self.refresh_reports)
             except Exception as exc:
