@@ -28,14 +28,17 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--pokemon-format", required=True)
     ap.add_argument("--run-count", type=int, default=1)
     ap.add_argument("--team-file", required=True)
-    ap.add_argument("--kind", default="heuristic", choices=["random", "maxbp", "heuristic"])
+    ap.add_argument("--kind", default="heuristic",
+                    choices=["random", "maxbp", "heuristic", "heuristic_stock"])
     a = ap.parse_args(argv)
 
     from poke_env import AccountConfiguration, ServerConfiguration
     from poke_env.player import MaxBasePowerPlayer, RandomPlayer, SimpleHeuristicsPlayer
+    from heuristic_player import GimmickHeuristicsPlayer   # same directory
 
     cls = {"random": RandomPlayer, "maxbp": MaxBasePowerPlayer,
-           "heuristic": SimpleHeuristicsPlayer}[a.kind]
+           "heuristic": GimmickHeuristicsPlayer,
+           "heuristic_stock": SimpleHeuristicsPlayer}[a.kind]
     team = open(a.team_file, encoding="utf-8").read()
     server = ServerConfiguration(a.websocket_uri, "https://play.pokemonshowdown.com/action.php?")
     player = cls(account_configuration=AccountConfiguration(a.ps_username, None),

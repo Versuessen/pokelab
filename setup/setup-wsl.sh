@@ -188,7 +188,8 @@ ok "Showdown installed, battle logging enabled"
 # interpreter paths and the poke-engine build feature into config/current.yaml.
 OPT_ENGINES="$(echo ",$ENGINES," | sed 's/,core,/,/g; s/^,*//; s/,*$//')"
 if [[ -n "$OPT_ENGINES" ]]; then
-  bash setup/install-engines.sh --engines "$OPT_ENGINES" --target "$TARGET" || {
+  bash setup/install-engines.sh --engines "$OPT_ENGINES" --target "$TARGET" \
+       --foulplay-feature terastallization,champions || {
     warn "some optional engines did not install"
     FAILED_OPTIONAL+=("$OPT_ENGINES (see log)")
   }

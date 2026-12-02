@@ -9,7 +9,7 @@
 # Options
 #   --engines LIST          comma list: foulplay, metamon
 #   --target DIR            PokeLab root (default: this checkout)
-#   --foulplay-feature F    poke-engine cargo feature (default: terastallization
+#   --foulplay-feature F    poke-engine cargo feature(s), comma list (default: terastallization
 #                           = gen 9 with Tera; 'champions' for Champions formats;
 #                           genN for older gens). Plain 'gen9' = NO Tera.
 #   --metamon-torch KIND    cpu (default) | rocm | cuda
@@ -72,6 +72,17 @@ print(f"  config: {key} = {val!r}")
 PY
 }
 
+# Several poke-engine builds: install each in its own venv, one at a time.
+if want foulplay && [[ "$FP_FEATURE" == *,* ]]; then
+  RC_FP=0
+  for f in ${FP_FEATURE//,/ }; do
+    bash "${BASH_SOURCE[0]}" --engines foulplay --foulplay-feature "$f" --target "$ROOT" \
+      $([[ $FORCE -eq 1 ]] && echo --force) || RC_FP=1
+  done
+  [[ $RC_FP -ne 0 ]] && FAILED+=("foul-play (some builds)")
+  ENGINES="$(echo ",$ENGINES," | sed 's/,foulplay,/,/g')"
+fi
+
 # ---------------------------------------------------------------- foul-play
 if want foulplay; then
   prog 60 "Installing foul-play ($FP_FEATURE build, 5-20 min)"
@@ -115,14 +126,11 @@ if want foulplay; then
          2>&1 | tail -3 | sed 's/^/  /' && (cd external/foul-play && "$FP_PY" -c 'import fp, poke_engine'); then
       ok "$PE_VER built with feature $FP_FEATURE"
       echo "$FP_FEATURE" > "$VENV/.pokelab-engine-feature"
+      # Every build is registered; PokeLab picks the one the format needs.
+      set_cfg "engines.foulplay.builds.$FP_FEATURE" "$FP_PY"
       if [[ "$FP_FEATURE" == "terastallization" ]]; then
         set_cfg engines.foulplay.python "$FP_PY"
         set_cfg engines.foulplay.engine_feature "$FP_FEATURE"
-      else
-        set_cfg "engines.foulplay.python_$FP_FEATURE" "$FP_PY"
-        warn "Champions/other builds live in their own venv. To use it, set"
-        warn "  engines.foulplay.python = $FP_PY"
-        warn "  engines.foulplay.engine_feature = $FP_FEATURE"
       fi
     else
       warn "poke-engine build failed - foul-play will be unavailable"

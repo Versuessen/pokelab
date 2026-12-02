@@ -1,5 +1,15 @@
 # Changelog
 
+## v2 Phase 0.5: gimmicks on every engine (2026-12-02)
+
+See `docs/DECISIONS.md` D11.
+
+- Scripted/subproc heuristic now uses **Tera** (it never did: poke-env lost the Tera type), **Mega**, **Z-Moves** and **Dynamax**. Measured Tera 6/6, Mega 4/4, Z 4/4, Dynamax 4/4 in probes. `kind: heuristic_stock` keeps the original.
+- **foul-play**: one poke-engine build per format family (`engines.foulplay.builds`), selected automatically per format; installers build `terastallization` and `champions`. Mega confirmed in Champions.
+- **Metamon plays Champions OU** through a gen9ou policy: format alias, auto-Mega, dex augmentation from the installed Showdown (93 missing species incl. new Megas), and Mega-aware parsing. 6/6 battles completed, Mega in 4/6. Labelled out of distribution.
+- `probe-caps` now prefers a real, legal team from `teams/meta/<format>/` that carries the mechanic's item, and has probe teams for Z-Moves and Dynamax. The format-mechanics cache is keyed by the probe script's hash too, so rule fixes take effect immediately. BDSP formats no longer claim Dynamax.
+- Sample-team downloads need a User-Agent (data.pkmn.cc answers 403 to Python's default).
+
 ## v2 Phase 0: Stabilize (2026-12-02)
 
 Goal: every seat combination works, every battle is counted exactly once, the humanlike engine exists, and estimates come from this machine. Design reasoning is in `docs/DECISIONS.md` (D1–D9).

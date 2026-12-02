@@ -187,6 +187,9 @@ def check_run(cfg, log=print, repair: bool = True) -> list[Problem]:
             continue
         root = cfg.path_of(f"engines.{eng}.root")
         py = venv_python(cfg.get(f"engines.{eng}.python"))
+        if eng == "foulplay":
+            from .engines import foulplay_python
+            py = foulplay_python(cfg, fmt)
         if not root.is_dir():
             problems.append(Problem(f"{eng} ({seat})", f"not installed at {root}",
                                     "bash setup/setup.sh --engines core," + eng))
@@ -204,9 +207,15 @@ def check_run(cfg, log=print, repair: bool = True) -> list[Problem]:
             continue
 
         if eng == "metamon":
-            if metamon_gen_tier(fmt) is None:
+            from .engines import metamon_agent_format
+            mapped = metamon_agent_format(fmt, bool(cfg.get("engines.metamon.allow_proxy_formats", True)))
+            if mapped is None:
                 problems.append(Problem("metamon", f"Metamon cannot play {fmt}",
-                                        "Metamon plays gen1-9 OU/UU/NU/Ubers only"))
+                                        "Metamon plays gen1-9 OU/UU/NU/Ubers (+ Champions via gen9ou)"))
+            elif mapped[1]:
+                problems.append(Problem("metamon", f"{fmt} is played by a {mapped[0]} policy "
+                                        "(out of distribution; Megas added automatically)",
+                                        "", fatal=False))
             r = subprocess.run([py, "-c", "import sys; print(sys.version_info[:2] < (3, 12))"],
                                capture_output=True, text=True, timeout=30)
             if r.stdout.strip() == "False":
@@ -216,8 +225,9 @@ def check_run(cfg, log=print, repair: bool = True) -> list[Problem]:
                     "Recreate it with Python 3.11: bash setup/fix-engines.sh --metamon"))
 
         if eng == "foulplay":
+            from .engines import foulplay_build
             need = foulplay_required_feature(fmt)
-            built_with = cfg.get("engines.foulplay.engine_feature") or ""
+            py, built_with = foulplay_build(cfg, fmt)
             if not built_with:
                 problems.append(Problem(
                     "foulplay", f"unknown poke-engine build feature (needs '{need}' for {fmt})",
@@ -227,7 +237,7 @@ def check_run(cfg, log=print, repair: bool = True) -> list[Problem]:
                 problems.append(Problem(
                     "foulplay", f"poke-engine was built for '{built_with}' but {fmt} "
                     f"needs '{need}'. A mismatched build plays silently wrong.",
-                    f"bash setup/fix-engines.sh --foulplay-feature {need}"))
+                    f"bash setup/install-engines.sh --engines foulplay --foulplay-feature {need}"))
             cached_dir = cfg.get("engines.foulplay.team_root") or ""
             cached_tmpl = cfg.get("engines.foulplay.team_arg_form") or ""
             if not (cached_dir and cached_tmpl and Path(cached_dir).is_dir()):

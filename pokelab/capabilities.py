@@ -81,12 +81,33 @@ def _probe_team(cfg, fmt: str, mech: str, info) -> str | None:
             return metas[0].export
         mine = cfg.path_of("teams.mine")
         return teamlib.load_team(mine).export if mine.is_file() else None
+    if mech == "zmove":
+        return ("Snorlax @ Normalium Z\nAbility: Thick Fat\nEVs: 4 HP\nHardy Nature\n"
+                "- Body Slam\n- Double-Edge\n")
+    if mech == "dynamax":
+        return ("Snorlax @ Leftovers\nAbility: Thick Fat\nEVs: 4 HP\nHardy Nature\n"
+                "- Body Slam\n- Double-Edge\n")
     ex = info.mechanics.get("mega_example")
     if mech == "mega" and isinstance(ex, dict):
         # A custom game has no team rules, so a 1-mon team holding a legal
         # stone is enough to see whether the engine ever Mega Evolves.
         return (f"{ex['species']} @ {ex['item']}\nAbility: {ex['ability']}\n"
                 "EVs: 4 HP\nHardy Nature\n- Protect\n- Tackle\n")
+    return None
+
+
+def _real_format_team(cfg, fmt: str, mech: str) -> str | None:
+    """A team from teams/meta/<fmt>/ that carries the mechanic's item."""
+    import re
+    from . import teams as teamlib
+    pat = {"mega": r"@ [A-Za-z]+ite( [XY])?$", "zmove": r"@ [A-Za-z]+ium Z$"}.get(mech)
+    if pat is None:
+        return None
+    from pathlib import Path
+    d = Path(cfg.path_of("teams.meta_dir")).parent / fmt
+    for t in teamlib.load_dir(d, "meta"):
+        if re.search(pat, t.export, re.M):
+            return t.export
     return None
 
 
@@ -123,9 +144,14 @@ def probe(cfg, engine: str, fmt: str | None = None, battles: int = 6, log=print,
             continue
         pfmt = _probe_format(fmt, mech, info)
         team_text = _probe_team(cfg, fmt, mech, info)
+        real = _real_format_team(cfg, fmt, mech)
+        if real is not None:
+            # Prefer a real, legal team in the real format when one exists.
+            pfmt, team_text = fmt, real
         status, uses, n, note = "unsupported", 0, 0, ""
-        from .engines import metamon_gen_tier
-        if engine == "metamon" and metamon_gen_tier(fmt) is None:
+        from .engines import metamon_agent_format
+        mm_map = metamon_agent_format(fmt) if engine == "metamon" else None
+        if engine == "metamon" and mm_map is None:
             note = "Metamon only plays gen1-9 OU/UU/NU/Ubers"
         elif team_text is None:
             status, note = "n/a", "no probe team available for this mechanic"

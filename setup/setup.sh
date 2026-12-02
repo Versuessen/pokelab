@@ -17,7 +17,9 @@ ENGINES=""
 ENGINE_ARGS=()
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    --full) ENGINES="foulplay,metamon"; shift ;;
+    --full) ENGINES="foulplay,metamon"
+            # gen 9 (Tera) and Champions (Mega) need separate poke-engine builds
+            ENGINE_ARGS+=(--foulplay-feature terastallization,champions); shift ;;
     --engines) ENGINES="${2//core/}"; shift 2 ;;
     --foulplay-feature|--metamon-torch) ENGINE_ARGS+=("$1" "$2"); shift 2 ;;
     *) echo "unknown option: $1"; exit 2 ;;

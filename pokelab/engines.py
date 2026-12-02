@@ -169,9 +169,13 @@ class ScriptedSeat(Seat):
         from poke_env.player import (MaxBasePowerPlayer, RandomPlayer,
                                      SimpleHeuristicsPlayer)
 
+        from .engine_shims.heuristic_player import GimmickHeuristicsPlayer
         kind = self.cfg.get("engines.scripted.kind", "heuristic")
+        # "heuristic" = the gimmick-aware version; "heuristic_stock" keeps
+        # poke-env's original (no Tera/Mega/Z) for comparisons.
         cls = {"random": RandomPlayer, "maxbp": MaxBasePowerPlayer,
-               "heuristic": SimpleHeuristicsPlayer}.get(kind, SimpleHeuristicsPlayer)
+               "heuristic": GimmickHeuristicsPlayer,
+               "heuristic_stock": SimpleHeuristicsPlayer}.get(kind, GimmickHeuristicsPlayer)
         server = ServerConfiguration(self.cfg.websocket,
                                      "https://play.pokemonshowdown.com/action.php?")
         self.player = cls(
@@ -328,7 +332,7 @@ class FoulPlaySeat(SubprocessSeat):
         fp = self.cfg.get("engines.foulplay")
         a = fp["args"]
         mode = "challenge_user" if self.spec.role == "challenger" else "accept_challenge"
-        argv = [venv_python(fp.get("python")), "run.py",
+        argv = [foulplay_python(self.cfg, self.spec.battle_format), "run.py",
                 a["websocket_uri"], self.cfg.websocket,
                 a["username"], self.spec.username,
                 a["bot_mode"], mode,
@@ -373,8 +377,44 @@ METAMON_TIERS = ("ubers", "ou", "uu", "nu")
 
 
 def metamon_gen_tier(battle_format: str) -> tuple[int, str] | None:
+    """Formats Metamon was trained on (gen1-9 OU/UU/NU/Ubers)."""
     m = re.fullmatch(r"gen(\d)(ubers|ou|uu|nu)", battle_format.lower())
     return (int(m.group(1)), m.group(2)) if m else None
+
+
+# Formats Metamon can play through a policy trained on a sibling format.
+# Results there are out of distribution and labelled so (see DECISIONS D11).
+METAMON_PROXY = {
+    re.compile(r"gen9champions(ou|uu|ubers)"): "gen9ou",
+}
+
+
+def metamon_agent_format(battle_format: str, allow_proxy: bool = True) -> tuple[str, bool] | None:
+    """(format the policy thinks it plays, is_out_of_distribution) or None."""
+    f = battle_format.lower()
+    if metamon_gen_tier(f):
+        return f, False
+    if allow_proxy:
+        for pat, agent in METAMON_PROXY.items():
+            if pat.fullmatch(f):
+                return agent, True
+    return None
+
+
+def dex_dump(cfg, battle_format: str) -> Path:
+    """Species/moves of the format's mod as JSON (cached per Showdown commit)."""
+    from .showdown import _node, commit
+    ps_root = cfg.path_of("server.ps_root")
+    out = ROOT / "data" / "cache" / f"dex_{battle_format}_{commit(ps_root)}.json"
+    if not out.exists():
+        out.parent.mkdir(parents=True, exist_ok=True)
+        r = subprocess.run([_node(cfg), str(Path(__file__).parent / "js" / "dump_dex.js"),
+                            str(ps_root), battle_format], capture_output=True, text=True,
+                           timeout=120)
+        if r.returncode != 0:
+            raise EngineError(f"dex dump failed: {r.stderr[-300:]}")
+        out.write_text(r.stdout, encoding="utf-8")
+    return out
 
 
 class MetamonSeat(SubprocessSeat):
@@ -395,6 +435,12 @@ class MetamonSeat(SubprocessSeat):
     def env(self) -> dict:
         env = super().env()
         env["METAMON_CACHE_DIR"] = str(self.cache_dir())
+        mapped = metamon_agent_format(self.spec.battle_format,
+                                      bool(self.cfg.get("engines.metamon.allow_proxy_formats", True)))
+        if mapped and mapped[1]:
+            env["POKELAB_REAL_FORMAT"] = self.spec.battle_format
+            env["POKELAB_AGENT_FORMAT"] = mapped[0]
+            env["POKELAB_DEX_AUGMENT"] = str(dex_dump(self.cfg, self.spec.battle_format))
         if not self.cfg.get("engines.metamon.attention_shim", True):
             env["POKELAB_ATTENTION_SHIM"] = "0"
         threads = self.cfg.get("engines.metamon.torch_threads")
@@ -404,12 +450,13 @@ class MetamonSeat(SubprocessSeat):
 
     def argv(self) -> list[str]:
         mm = self.cfg.get("engines.metamon") or {}
-        gt = metamon_gen_tier(self.spec.battle_format)
-        if gt is None:
+        mapped = metamon_agent_format(self.spec.battle_format,
+                                      bool(mm.get("allow_proxy_formats", True)))
+        if mapped is None:
             raise EngineError(
-                f"Metamon only plays gen1-9 {'/'.join(METAMON_TIERS)}; "
-                f"{self.spec.battle_format} is not one of them")
-        gen, tier = gt
+                f"Metamon only plays gen1-9 {'/'.join(METAMON_TIERS)} (plus proxied "
+                f"Champions formats); {self.spec.battle_format} is not one of them")
+        gen, tier = metamon_gen_tier(mapped[0])
         seat_key = "opp" if self.spec.role == "acceptor" else "my"
         agent = mm.get(f"{seat_key}_agent") or mm.get("agent") or "Kakuna"
         argv = [venv_python(mm.get("python")), str(SHIMS / "metamon_launch.py"), "--",
@@ -435,10 +482,16 @@ class MetamonSeat(SubprocessSeat):
     def stage_team_set(self) -> str:
         """A one-team custom TeamSet under METAMON_CACHE_DIR/teams/<name>/<fmt>/."""
         name = f"pokelab_{self.spec.username}"
-        fmt = self.spec.battle_format.lower()
         d = self.cache_dir() / "teams" / name
-        (d / fmt).mkdir(parents=True, exist_ok=True)
-        (d / fmt / f"team.{fmt}_team").write_text(self.spec.team_export, encoding="utf-8")
+        # Under the real format AND the policy's format: Metamon's TeamSet
+        # looks the team up by the (possibly aliased) agent format.
+        fmts = {self.spec.battle_format.lower()}
+        mapped = metamon_agent_format(self.spec.battle_format)
+        if mapped:
+            fmts.add(mapped[0])
+        for fmt in fmts:
+            (d / fmt).mkdir(parents=True, exist_ok=True)
+            (d / fmt / f"team.{fmt}_team").write_text(self.spec.team_export, encoding="utf-8")
         self.staged.append(d)
         return name
 
@@ -474,6 +527,8 @@ def engine_available(engine: str, cfg) -> tuple[bool, str]:
     if not py_cfg:
         return False, "no interpreter configured (needs its own venv)"
     py = venv_python(py_cfg)
+    if engine == "foulplay":
+        py = foulplay_python(cfg, cfg.get("battle_format", "gen9ou"))
     if not Path(py).exists():
         return False, f"interpreter missing: {py}"
     ok, why = interpreter_can_import(py, IMPORT_PROBE[engine], cwd=root)
@@ -483,6 +538,28 @@ def engine_available(engine: str, cfg) -> tuple[bool, str]:
 
 
 # ----------------------------------------------------------------- foul-play build check
+def foulplay_build(cfg, battle_format: str) -> tuple[str, str]:
+    """(interpreter, feature it was built with) to use for a format.
+
+    poke-engine is compiled for ONE generation/feature, so gen 9 (Tera) and
+    Champions (Mega) need separate venvs. `engines.foulplay.builds` maps
+    feature -> interpreter (written by setup/install-engines.sh); the plain
+    `python` / `engine_feature` pair is the default build.
+    """
+    fp = cfg.get("engines.foulplay") or {}
+    need = foulplay_required_feature(battle_format)
+    builds = dict(fp.get("builds") or {})
+    if fp.get("python") and fp.get("engine_feature"):
+        builds.setdefault(fp["engine_feature"], fp["python"])
+    if need in builds:
+        return venv_python(builds[need]), need
+    return venv_python(fp.get("python")), fp.get("engine_feature") or ""
+
+
+def foulplay_python(cfg, battle_format: str) -> str:
+    return foulplay_build(cfg, battle_format)[0]
+
+
 def foulplay_required_feature(battle_format: str) -> str:
     """The poke-engine cargo feature a format needs.
 

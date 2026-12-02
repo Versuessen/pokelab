@@ -72,6 +72,13 @@ def commit(ps_root: Path) -> str:
         return "unknown"
 
 
+def _cache_key(ps_root: Path) -> str:
+    """Showdown commit + our probe script's hash: either changing invalidates."""
+    import hashlib
+    js = hashlib.sha256(FORMAT_INFO_JS.read_bytes()).hexdigest()[:8]
+    return f"{commit(ps_root)}:{js}"
+
+
 def built(ps_root: Path) -> bool:
     return (Path(ps_root) / "dist" / "sim" / "index.js").exists()
 
@@ -91,7 +98,7 @@ def _run_info(ps_root: Path, arg: str, node: str, timeout: int = 120) -> object:
 def format_info(cfg, fmt: str, con=None) -> FormatInfo:
     """Mechanics and metadata for one format, from the simulator itself."""
     ps_root = cfg.path_of("server.ps_root")
-    key = commit(ps_root)
+    key = _cache_key(ps_root)
     if con is not None:
         row = con.execute("SELECT info_json FROM format_cache WHERE ps_commit=? AND format=?",
                           (key, fmt)).fetchone()
@@ -114,7 +121,7 @@ def _to_info(raw: dict) -> FormatInfo:
 def list_formats(cfg, singles_only: bool = True, con=None) -> list[dict]:
     """The server's own format list (replaces v13's hardcoded COMMON_FORMATS)."""
     ps_root = cfg.path_of("server.ps_root")
-    key = commit(ps_root)
+    key = _cache_key(ps_root)
     rows = None
     if con is not None:
         row = con.execute("SELECT info_json FROM format_cache WHERE ps_commit=? AND format='__list__'",

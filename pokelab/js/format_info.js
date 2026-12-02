@@ -64,7 +64,8 @@ function info(formatid) {
 
   const zCrystals = dex.items.all().filter(i => i.zMove === true && i.zMoveType === 'Normal');
   mechanics.zmove = gen >= 7 && !!(zCrystals.length && anyLegal(dex, validator, zCrystals, () => ['Snorlax']));
-  mechanics.dynamax = gen === 8 && !rt.has('dynamaxclause');
+  // BDSP formats are gen 8 but the games have no Dynamax.
+  mechanics.dynamax = gen === 8 && !rt.has('dynamaxclause') && !String(fmt.mod).includes('bdsp');
 
   return {
     id: fmt.id, name: fmt.name, exists: true, gen, mod: fmt.mod,
