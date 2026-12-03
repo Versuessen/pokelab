@@ -67,6 +67,28 @@ Only `scripted` is required. The app detects what's installed and greys out the 
 - **Contribution scores are associational.** Only paired ablation is causal.
 - **You optimize against a bot, not the ladder.** Keep hold-out teams; if a gain doesn't replicate there, it isn't real.
 
+## Humanized evaluation
+
+A team that only wins when a perfect searcher pilots it is no use to a human, so
+finalists are measured twice against the same opponents:
+
+- **humanlike**: my seat played by `metamon:Abra` (about 50 % GXE against humans, a
+  median ladder player, sampling its moves); this is the number to choose by
+- **ceiling**: my seat played by `metamon:Kakuna` (about 71 % GXE), the strongest local model
+- **gap** = ceiling − humanlike, paired draw by draw. A small gap means the team is
+  **forgiving**.
+
+Opponents come from a named, versioned **pool**, a weighted mix of policies that
+stands in for a rating band (`config/pools/ladder-1500.yaml`, `ladder-1800`,
+`stress-test`). The weights are a model, not a measurement, and every report
+prints them. Opponent teams come from the hold-out split, which the search never saw.
+
+Seats can be any policy string: `scripted`, `foulplay`, `metamon:Abra`,
+`metamon:Kakuna@temperature=0.8`. Change them in `config/*.yaml` under
+`evaluation:` or per run (`--pool ladder-1800 --humanlike metamon:SmallRLGen9Beta`).
+With Metamon on both seats, each battle needs about 3.5 GB of RAM, and PokeLab runs
+only as many parallel workers as fit in free memory.
+
 ## Constraints (team generation)
 
 ```yaml
@@ -129,6 +151,9 @@ python pokelab.py train --mode novel --budget 2h      # off-meta search, reports
 python pokelab.py export <session> --key <team> --out team.txt
 python pokelab.py check-team --team team.txt --constraints config/constraints/rain_example.yaml
 python pokelab.py confirm <session>                   # champion vs original on the hold-out set
+python pokelab.py humanize <session> --budget 3h      # humanlike vs ceiling pilot, per finalist
+python pokelab.py report <humanize-session>           # Markdown + HTML report
+python pokelab.py pools                               # opponent pools, members and weights
 python pokelab.py ablate --n 10                       # causal value of each slot
 python pokelab.py sprt-sim                            # what your acceptance test costs
 python pokelab.py --doctor

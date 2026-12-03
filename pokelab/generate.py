@@ -190,8 +190,8 @@ class GenerateMode(Mode):
         left = n
         while left > 0:
             jobs.append({"purpose": tier, "cand": cand, "opp": self.s.pick_opponent(self.w),
-                         "k": min(k, left), "my_engine": t.get("my_engine"),
-                         "opp_engine": t.get("opp_engine")})
+                         "k": min(k, left), "my_engine": self.s.resolve_policy(t.get("my_engine")),
+                         "opp_engine": self.s.resolve_policy(t.get("opp_engine"))})
             left -= k
         return jobs
 

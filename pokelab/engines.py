@@ -110,6 +110,72 @@ def proc_tree_rss_mb(pid: int) -> float | None:
     return total / 1024.0
 
 
+@dataclass(frozen=True)
+class Policy:
+    """Who plays a seat: engine plus per-seat overrides.
+
+    Text form (stored verbatim with every battle):
+        engine[:agent][@key=value,key=value]
+    e.g. scripted, scripted:heuristic_stock, foulplay@search_time_ms=500,
+         metamon:Abra, metamon:Kakuna@temperature=0.8
+    Keys override engines.<engine>.<key> from config for this seat only."""
+    engine: str
+    agent: str = ""
+    params: tuple = ()
+
+    def get(self, key: str, default=None):
+        for k, v in self.params:
+            if k == key:
+                return v
+        return default
+
+    def __str__(self) -> str:
+        out = self.engine + (f":{self.agent}" if self.agent else "")
+        if self.params:
+            out += "@" + ",".join(f"{k}={v}" for k, v in self.params)
+        return out
+
+
+def _coerce(v: str):
+    lv = v.lower()
+    if lv in ("true", "false"):
+        return lv == "true"
+    try:
+        return int(v)
+    except ValueError:
+        pass
+    try:
+        return float(v)
+    except ValueError:
+        return v
+
+
+def parse_policy(text) -> Policy:
+    if isinstance(text, Policy):
+        return text
+    s = str(text or "").strip()
+    if not s:
+        raise EngineError("empty seat policy")
+    params: tuple = ()
+    if "@" in s:
+        s, rest = s.split("@", 1)
+        kv = []
+        for part in rest.split(","):
+            if not part.strip():
+                continue
+            if "=" not in part:
+                raise EngineError(f"policy parameter {part!r} needs key=value")
+            k, v = part.split("=", 1)
+            kv.append((k.strip(), _coerce(v.strip())))
+        params = tuple(sorted(kv))
+    engine, _, agent = s.partition(":")
+    engine = engine.strip()
+    if engine not in SEAT_CLASSES:
+        raise EngineError(f"unknown engine {engine!r} in policy {text!r} "
+                          f"(known: {', '.join(SEAT_CLASSES)})")
+    return Policy(engine, agent.strip(), params)
+
+
 @dataclass
 class SeatSpec:
     username: str
@@ -118,6 +184,7 @@ class SeatSpec:
     run_count: int
     role: str                 # "challenger" | "acceptor"
     opponent: str             # the other seat's username (both roles need it)
+    policy: Policy | None = None
 
 
 class EngineError(RuntimeError):
@@ -126,6 +193,16 @@ class EngineError(RuntimeError):
 
 class Seat:
     """Contract shared by in-process and subprocess seats."""
+
+    def opt(self, key: str, default=None):
+        """Per-seat policy override, else engines.<engine>.<key>, else default."""
+        p = getattr(self.spec, "policy", None)
+        if p is not None:
+            v = p.get(key)
+            if v is not None:
+                return v
+        v = self.cfg.get(f"engines.{self.engine}.{key}")
+        return default if v in (None, "") else v
 
     engine = "?"
 
@@ -170,7 +247,8 @@ class ScriptedSeat(Seat):
                                      SimpleHeuristicsPlayer)
 
         from .engine_shims.heuristic_player import GimmickHeuristicsPlayer
-        kind = self.cfg.get("engines.scripted.kind", "heuristic")
+        pol = self.spec.policy
+        kind = (pol.agent if pol and pol.agent else None) or self.opt("kind", "heuristic")
         # "heuristic" = the gimmick-aware version; "heuristic_stock" keeps
         # poke-env's original (no Tera/Mega/Z) for comparisons.
         cls = {"random": RandomPlayer, "maxbp": MaxBasePowerPlayer,
@@ -338,8 +416,8 @@ class FoulPlaySeat(SubprocessSeat):
                 a["bot_mode"], mode,
                 a["pokemon_format"], self.spec.battle_format,
                 a["run_count"], str(self.spec.run_count),
-                a["search_time_ms"], str(fp["search_time_ms"]),
-                a["search_parallelism"], str(fp["search_parallelism"]),
+                a["search_time_ms"], str(self.opt("search_time_ms", fp["search_time_ms"])),
+                a["search_parallelism"], str(self.opt("search_parallelism", fp["search_parallelism"])),
                 a["log_level"], fp["log_level"],
                 a["team"], self.staged_team()]
         if self.spec.role == "challenger":
@@ -458,7 +536,9 @@ class MetamonSeat(SubprocessSeat):
                 f"Champions formats); {self.spec.battle_format} is not one of them")
         gen, tier = metamon_gen_tier(mapped[0])
         seat_key = "opp" if self.spec.role == "acceptor" else "my"
-        agent = mm.get(f"{seat_key}_agent") or mm.get("agent") or "Kakuna"
+        pol = self.spec.policy
+        agent = ((pol.agent if pol and pol.agent else None)
+                 or mm.get(f"{seat_key}_agent") or mm.get("agent") or "Kakuna")
         argv = [venv_python(mm.get("python")), str(SHIMS / "metamon_launch.py"), "--",
                 "--eval_type", "challenge", "--agent", str(agent),
                 "--username", self.spec.username,
@@ -467,15 +547,16 @@ class MetamonSeat(SubprocessSeat):
                 "--gens", str(gen), "--formats", tier,
                 "--total_battles", str(self.spec.run_count),
                 "--team_set", self.stage_team_set(),
-                "--temperature", str(mm.get("temperature", 1.0))]
-        ckpt = mm.get(f"{seat_key}_checkpoint") or mm.get("checkpoint")
+                "--temperature", str(self.opt("temperature", 1.0))]
+        ckpt = ((pol.get("checkpoint") if pol else None)
+                or mm.get(f"{seat_key}_checkpoint") or mm.get("checkpoint"))
         if ckpt not in (None, ""):
             argv += ["--checkpoints", str(ckpt)]
         if mm.get("battle_backend"):
             argv += ["--battle_backend", str(mm["battle_backend"])]
-        if mm.get("team_preview_checkpoint"):
-            argv += ["--team_preview_checkpoint", str(mm["team_preview_checkpoint"])]
-            if mm.get("team_preview_argmax"):
+        if self.opt("team_preview_checkpoint"):
+            argv += ["--team_preview_checkpoint", str(self.opt("team_preview_checkpoint"))]
+            if self.opt("team_preview_argmax", False):
                 argv.append("--team_preview_use_argmax")
         return argv
 
@@ -504,14 +585,21 @@ SEAT_CLASSES: dict[str, type[Seat]] = {
 }
 
 
-def make_seat(engine: str, cfg, spec: SeatSpec, log_dir: Path, log=print) -> Seat:
-    if engine not in SEAT_CLASSES:
-        raise EngineError(f"unknown engine {engine!r} (known: {', '.join(SEAT_CLASSES)})")
-    return SEAT_CLASSES[engine](cfg, spec, log_dir, log)
+def make_seat(policy, cfg, spec: SeatSpec, log_dir: Path, log=print) -> Seat:
+    """`policy` is an engine name or a full policy string (see Policy)."""
+    import dataclasses
+    pol = parse_policy(policy)
+    spec = dataclasses.replace(spec, policy=pol)
+    return SEAT_CLASSES[pol.engine](cfg, spec, log_dir, log)
 
 
 def engine_available(engine: str, cfg) -> tuple[bool, str]:
-    """Cheap pre-flight so the UI can grey out engines that aren't installed."""
+    """Cheap pre-flight so the UI can grey out engines that aren't installed.
+    Accepts an engine name or a full policy string."""
+    try:
+        engine = parse_policy(engine).engine
+    except EngineError as e:
+        return False, str(e)
     if engine in ("scripted", "subproc"):
         try:
             import poke_env  # noqa: F401

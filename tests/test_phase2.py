@@ -114,6 +114,7 @@ def fake_session_env(cfg, tmp_path, server_logs, team_files, monkeypatch):
     monkeypatch.setitem(engines.SEAT_CLASSES, "fake", FakeSeat)
     monkeypatch.setattr(runner_mod, "wait_online", lambda *a, **k: True)
     monkeypatch.setattr(runner_mod, "engine_available", lambda *a, **k: (True, "ok"))
+    monkeypatch.setattr(engines, "engine_available", lambda *a, **k: (True, "ok"))
     monkeypatch.setattr(fieldmod, "ROOT", tmp_path)
     U = usage_mod._from_file("gen9ou", "2026-11", 1500, FIX / "usage_gen9ou_small.json")
     monkeypatch.setattr(usage_mod, "load", lambda *a, **k: U)

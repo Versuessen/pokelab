@@ -248,6 +248,19 @@ def install_auto_mega() -> None:
     UniversalAction.action_idx_to_BattleOrder = staticmethod(patched)
 
 
+def install_pokeagent_backend_fix() -> bool:
+    """Upstream bug (metamon 0a00a75): env/wrappers.py selects PokeAgentPlayer
+    for battle_backend="pokeagent" but never imports it, so every agent on that
+    backend (Abra, Kadabra*, SmallRLGen9Beta, Minikazam, ...) dies with
+    NameError before its first battle. Inject the class the branch expects."""
+    import metamon.env.wrappers as w
+    if hasattr(w, "PokeAgentPlayer"):
+        return False
+    from metamon.env.metamon_player import PokeAgentPlayer
+    w.PokeAgentPlayer = PokeAgentPlayer
+    return True
+
+
 def probe() -> dict:
     """Report what this interpreter can do. Printed as one JSON line."""
     out: dict = {"python": sys.version.split()[0]}
@@ -316,6 +329,9 @@ def main(argv: list[str]) -> int:
     if os.environ.get("POKELAB_AUTO_MEGA", "1") != "0":
         install_mega_parsing()
         install_auto_mega()
+    if install_pokeagent_backend_fix():
+        print("[pokelab] patched metamon: PokeAgentPlayer import for the pokeagent backend",
+              flush=True)
     module = os.environ.get("POKELAB_METAMON_MODULE", "metamon.rl.evaluate")
     sys.argv = [module] + argv
     runpy.run_module(module, run_name="__main__", alter_sys=True)

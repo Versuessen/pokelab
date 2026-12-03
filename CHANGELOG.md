@@ -1,5 +1,55 @@
 # Changelog
 
+## v2 Phase 4: humanized evaluation (2026-12-03)
+
+Design notes: `docs/DECISIONS.md` D29–D35.
+
+### Added
+- **Policy strings for seats** (`engine[:agent][@key=value]`, e.g. `metamon:Abra`, `metamon:Kakuna@temperature=0.8`). Every battle stores the exact policy that played it. `calibrate`, `probe-caps` and sessions accept them.
+- **Opponent pools** (`config/pools/`): `ladder-1500`, `ladder-1800`, `stress-test`. Each is versioned and hashed (`ladder-1500@v1#98f27c49`), its weights are labelled *modelled*, and each member's strength figure cites its source.
+  - The loader refuses argmax policies as humanlike members: Metamon ensembles, temperature < 0.3, team-preview argmax.
+  - `pokelab pools` lists the pools.
+- **`pokelab humanize <session> | --team …`**: a resumable session that plays each finalist with a humanlike pilot (`metamon:Abra`, ~50 % GXE) and a ceiling pilot (`metamon:Kakuna`, ~71 % GXE).
+  - Both pilots face the *same* hold-out opponent teams and pool policies, so the gap is a paired difference.
+  - Reports per finalist: humanlike and ceiling win rates (Wilson CI), the paired gap (t CI), a forgiveness verdict, and humanlike win rate per opponent policy.
+- **`pokelab report <humanize-session>`** writes Markdown and HTML.
+- **Symbolic seats in search tiers**: `@humanlike`, `@ceiling`, `@pool`, `@pool:NAME`. They are drawn at plan time and persisted, so a resume replays them.
+- **Memory-aware concurrency**: workers are capped so the Metamon seats of parallel battles fit in RAM (8 GB with Metamon on both seats → 1 worker).
+- **Engine availability checks** before humanize sessions and per job batch, with a message naming the missing engine.
+- `evaluation:` config block (pool, humanlike, ceiling, metamon_seat_mb).
+- 18 new tests (policies, pools, must-sample rules, capability fallback, memory cap, paired humanize arms on the hold-out set, verdicts, small-sample CIs, symbolic seats, unavailable engines). 90 in total.
+
+### Fixed
+- **Metamon's `pokeagent` backend could not start** (upstream: `PokeAgentPlayer` is used but never imported). This affected Abra, the Kadabras, SmallRLGen9Beta and Minikazam. It is patched in our launcher; the upstream checkout is untouched.
+- Small-sample gap intervals collapsed to a point (2 identical draws printed "+50 [+50, +50]"). Now the CI is t-based with an SD floor, and no CI or verdict is given below 10 draws.
+- `capabilities` treated `metamon:Abra` as an unknown engine; it now falls back to the engine's probes.
+- `sessions`: the stale threshold is 15 min, so a slow Metamon batch isn't flagged.
+
+### Measured (dev sandbox: 2 cores, 8 GB)
+- Agents vs scripted, 6 battles each (after the backend patch):
+
+  | agent | won | battles/h | peak RSS |
+  |---|---|---|---|
+  | Abra | 6/6 | 236 | 1.7 GB |
+  | SmallRLGen9Beta | 5/6 | 357 | 1.4 GB |
+  | Kadabra3 | 6/6 | 312 | 1.6 GB |
+
+- Humanize throughput: ~150 battles/h, with Metamon on both seats and 1 worker (memory-capped).
+- **Acceptance** (humanize the 5 Phase 3 rain finalists, `ladder-1500` pool, 115 min, 272 battles): **PASS**. The report shows humanlike vs ceiling for each finalist.
+
+  | finalist (besides Pelipper + Barraskewda) | humanlike | ceiling | gap (paired) |
+  |---|---|---|---|
+  | Iron Treads, Walking Wake, Hatterene, Iron Valiant | 67.9 % [49–82] | 76.9 % [58–89] | +11.5 [−19, +42] |
+  | Kyurem, Ting-Lu, Hatterene, Iron Treads | 53.8 % [36–71] | 78.6 % [61–90] | +23.1 [−7, +53] |
+  | Gholdengo, Great Tusk, Samurott-H, Zapdos | 78.6 % [61–90] | 88.5 % [71–96] | +7.7 [−23, +38] |
+  | Gholdengo, Great Tusk, Samurott-H, Ting-Lu | 42.9 % [27–61] | 53.6 % [36–71] | +10.7 [−18, +39] |
+  | Raging Bolt, Corviknight, Iron Treads, Iron Valiant | 71.4 % [53–85] | 96.2 % [81–99] | +19.2 [−11, +50] |
+  | **all five, pooled** | | | **+14.4 [+2.2, +26.6]**, 66 draws |
+
+  - Each team has 13–14 paired draws and n ≈ 26–28 per arm, so every per-team verdict is *unclear*. Pooled, the precise pilot is significantly better: these rain teams reward precise play.
+  - **Cheap-tier rankings mislead.** The Raging Bolt team went 16/16 against the scripted bot but 1/8 against Abra. Phase 3 ranked finalists with scripted opponents only; that ranking and the humanlike ranking disagree.
+  - Power: the per-draw SD is ≈ 0.55. Separating a 15-point gap from 5 points per team needs ~120 draws (~480 battles) per team, about 4 h per team on this sandbox and less on a 16 GB / 8-core desktop.
+
 ## v2 Phase 3: generators (2026-12-02)
 
 Design notes: `docs/DECISIONS.md` D22–D28.

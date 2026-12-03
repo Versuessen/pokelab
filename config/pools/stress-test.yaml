@@ -1,0 +1,17 @@
+name: stress-test
+version: 1
+weights_basis: modelled
+description: >
+  The strongest opponents available locally. Not a ladder model: use it to see
+  how a team holds up against precise play.
+members:
+  - name: strong
+    policy: metamon:Kakuna
+    weight: 0.5
+    gxe: 0.71
+    note: ~71% GXE gen9ou (Metamon docstring)
+  - name: search
+    policy: foulplay
+    weight: 0.5
+    humanlike: false
+    note: MCTS with set prediction (foul-play)

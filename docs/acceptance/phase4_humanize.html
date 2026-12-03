@@ -1,0 +1,48 @@
+<!doctype html><meta charset='utf-8'><title>humanize-20261203-202751-4384</title><style>
+:root{--bg:#0f1115;--fg:#e6e6e6;--mut:#9aa0aa;--acc:#7aa2f7;--good:#9ece6a;--bad:#f7768e;--warn:#e0af68}
+*{box-sizing:border-box}body{background:var(--bg);color:var(--fg);font:15px/1.6 -apple-system,Segoe UI,Roboto,sans-serif;max-width:64rem;margin:0 auto;padding:2rem}
+h1,h2,h3{line-height:1.25}h1{border-bottom:2px solid var(--acc);padding-bottom:.4rem}
+h2{margin-top:2rem;color:var(--acc)}table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:14px}
+th,td{border:1px solid #262b36;padding:.4rem .6rem;text-align:left}th{background:#171a21}
+tr:nth-child(even){background:#13161c}code{background:#171a21;padding:.1rem .35rem;border-radius:3px}
+.good{color:var(--good)}.bad{color:var(--bad)}.warn{color:var(--warn)}.mut{color:var(--mut)}
+.bar{display:inline-block;height:9px;background:var(--acc);border-radius:5px;vertical-align:middle}
+blockquote{border-left:3px solid var(--warn);margin:1rem 0;padding:.5rem 1rem;background:#171a21;color:var(--mut)}
+</style><h1>Humanized evaluation: humanize-20261203-202751-4384</h1>
+<p>Format <strong>gen9ou</strong> | field <code>gen9ou-2026-11-1500-d8a8719f</code> (hold-out split) | 272 battles | source session <code>build-20261202-233304-e485</code></p>
+<h2>Who played</h2>
+<p>&bull; <strong>My seat, humanlike:</strong> <code>metamon:Abra</code> (samples its actions)</p>
+<p>&bull; <strong>My seat, ceiling:</strong> <code>metamon:Kakuna</code> (strongest available engine)</p>
+<p>&bull; <strong>Opponents:</strong> pool <code>ladder-1500@v1#98f27c49</code>; weights are <strong>modelled</strong> (config/pools/ladder-1500.yaml), not measured on the ladder</p>
+<table>
+<tr><th>weight</th><th>policy</th><th>member</th><th>documented strength</th></tr>
+<tr><td>20.0%</td><td><code>scripted</code></td><td>weak</td><td>poke-env heuristic + PokeLab gimmick patch; stands in for weak / new…</td></tr>
+<tr><td>25.0%</td><td><code>metamon:SmallRLGen9Beta</code></td><td>replay-trained</td><td>offline RL purely on human Gen 9 replays; Metamon&#x27;s docstring puts it…</td></tr>
+<tr><td>40.0%</td><td><code>metamon:Abra</code></td><td>mid-ladder</td><td>~50% GXE vs humans</td></tr>
+<tr><td>15.0%</td><td><code>metamon:Kakuna</code></td><td>strong</td><td>~71% GXE vs humans</td></tr>
+</table>
+<h2>Humanlike vs ceiling</h2>
+<table>
+<tr><th>team</th><th>humanlike</th><th>ceiling</th><th>gap (ceiling − humanlike, paired)</th><th>verdict</th></tr>
+<tr><td>#1 Iron Treads, Walking Wake, Hatterene, Iron Valiant (+Barraskewda, Pelipper)</td><td>67.9% [49.3%–82.1%], n=28</td><td>76.9% [57.9%–89.0%], n=26</td><td>+11.5 pts [-19.1, +42.2], 13 paired draws</td><td>unclear (CI too wide)</td></tr>
+<tr><td>#2 Kyurem, Ting-Lu, Hatterene, Iron Treads</td><td>53.8% [35.5%–71.2%], n=26</td><td>78.6% [60.5%–89.8%], n=28</td><td>+23.1 pts [-7.2, +53.3], 13 paired draws</td><td>unclear (CI too wide)</td></tr>
+<tr><td>#3 Gholdengo, Great Tusk, Samurott-Hisui, Zapdos</td><td>78.6% [60.5%–89.8%], n=28</td><td>88.5% [71.0%–96.0%], n=26</td><td>+7.7 pts [-22.5, +37.9], 13 paired draws</td><td>unclear (CI too wide)</td></tr>
+<tr><td>#4 Gholdengo, Great Tusk, Samurott-Hisui, Ting-Lu</td><td>42.9% [26.5%–60.9%], n=28</td><td>53.6% [35.8%–70.5%], n=28</td><td>+10.7 pts [-17.7, +39.2], 14 paired draws</td><td>unclear (CI too wide)</td></tr>
+<tr><td>#5 Raging Bolt, Corviknight, Iron Treads, Iron Valiant</td><td>71.4% [52.9%–84.7%], n=28</td><td>96.2% [81.1%–99.3%], n=26</td><td>+19.2 pts [-11.0, +49.5], 13 paired draws</td><td>unclear (CI too wide)</td></tr>
+<tr><td><strong>all finalists, pooled</strong></td><td></td><td></td><td>+14.4 pts [+2.2, +26.6], 66 paired draws</td><td></td></tr>
+</table>
+<h3>Humanlike win rate by opponent policy</h3>
+<table>
+<tr><th>team</th><th><code>scripted</code></th><th><code>metamon:SmallRLGen9Beta</code></th><th><code>metamon:Abra</code></th><th><code>metamon:Kakuna</code></th></tr>
+<tr><td>#1 Iron Treads, Walking Wake, Hatterene, Iron Valiant (+Barraskewda, Pelipper)</td><td>83.3% [43.6%–97.0%] n=6</td><td>66.7% [30.0%–90.3%] n=6</td><td>57.1% [32.6%–78.6%] n=14</td><td>100.0% [34.2%–100.0%] n=2</td></tr>
+<tr><td>#2 Kyurem, Ting-Lu, Hatterene, Iron Treads</td><td>100.0% [51.0%–100.0%] n=4</td><td>50.0% [18.8%–81.2%] n=6</td><td>70.0% [39.7%–89.2%] n=10</td><td>0.0% [0.0%–39.0%] n=6</td></tr>
+<tr><td>#3 Gholdengo, Great Tusk, Samurott-Hisui, Zapdos</td><td>100.0% [51.0%–100.0%] n=4</td><td>66.7% [30.0%–90.3%] n=6</td><td>81.2% [57.0%–93.4%] n=16</td><td>50.0% [9.5%–90.5%] n=2</td></tr>
+<tr><td>#4 Gholdengo, Great Tusk, Samurott-Hisui, Ting-Lu</td><td>100.0% [51.0%–100.0%] n=4</td><td>100.0% [34.2%–100.0%] n=2</td><td>35.7% [16.3%–61.2%] n=14</td><td>12.5% [2.2%–47.1%] n=8</td></tr>
+<tr><td>#5 Raging Bolt, Corviknight, Iron Treads, Iron Valiant</td><td>100.0% [80.6%–100.0%] n=16</td><td>75.0% [30.1%–95.4%] n=4</td><td>12.5% [2.2%–47.1%] n=8</td><td>–</td></tr>
+</table>
+<h2>How to read this</h2>
+<p>&bull; <strong>Humanlike</strong> is the number to expect when a mid-ladder player pilots the team; it is the one to choose teams by.</p>
+<p>&bull; <strong>Gap</strong> is how much a team gains from precise play. Both arms faced the <em>same</em> opponent teams and opponent policies (paired), so opponent luck cancels. A small gap means the team is <strong>forgiving</strong>.</p>
+<p>&bull; Verdicts need ≥10 paired draws: <em>forgiving</em> = whole gap CI below 5 pts; <em>needs precise play</em> = whole CI above 5 pts; otherwise <em>unclear</em>.</p>
+<p>&bull; All win rates are against these local bots and this modelled pool. They are not ladder predictions. Opponent teams are from the hold-out split, which the search that produced these teams never saw.</p>
+<p>&bull; Intervals: Wilson 95 % for win rates; Student-t 95 % on the paired per-draw differences for the gap.</p>

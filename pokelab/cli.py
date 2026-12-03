@@ -18,7 +18,8 @@ from . import db, meta, report, teams as teamlib
 COMMANDS = ["run", "analyze", "report", "teams", "export", "check-team", "metateams", "smoke", "calibrate",
             "leaderboard", "serve", "datasheet", "probe-caps", "probe-metamon",
             "formats", "caps", "build-field", "field", "candidates",
-            "train", "resume", "sessions", "status", "confirm", "ablate", "sprt-sim"]
+            "train", "resume", "sessions", "status", "confirm", "ablate", "sprt-sim",
+            "humanize", "pools"]
 
 
 def _server(cfg, need: bool = True):
@@ -59,6 +60,9 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--team", default=None, help="team file (default teams.mine)")
     ap.add_argument("--filler", default="replacement", choices=["replacement", "dead"])
     ap.add_argument("--constraints", default=None, help="constraint YAML (train --mode build)")
+    ap.add_argument("--pool", default=None, help="opponent pool (config/pools/<name>.yaml)")
+    ap.add_argument("--humanlike", default=None, help="my-seat policy for the humanlike arm")
+    ap.add_argument("--ceiling", default=None, help="my-seat policy for the ceiling arm")
     ap.add_argument("--remeasure", action="store_true",
                     help="on resume: start a new epoch and re-measure the incumbent")
     ap.add_argument("session", nargs="?", default=None, help="session id (resume/status/confirm)")
@@ -257,7 +261,29 @@ def main(argv: list[str]) -> int:
             print(f"  {k:<10} " + ", ".join(f"{n} {p*100:.0f}%" for n, p in c[k]))
         return 0
 
-    if cmd in ("train", "resume", "confirm", "ablate"):
+    if cmd == "pools":
+        from . import pools as pl
+        for name in pl.available():
+            try:
+                p = pl.load(name)
+            except pl.PoolError as e:
+                print(f"{name}: INVALID: {e}")
+                continue
+            print(f"{p.ident}  (weights {p.weights_basis})")
+            if p.description:
+                print("  " + p.description.replace("\n", "\n  "))
+            for m in p.members:
+                g = f"  ~{m.gxe*100:.0f}% GXE" if m.gxe else ""
+                print(f"  {m.weight*100:5.1f}%  {str(m.policy):<28} {m.name}{g}")
+                if m.note:
+                    print(f"          {m.note}")
+            print()
+        ev = cfg.get("evaluation") or {}
+        print(f"evaluation: pool={ev.get('pool')} humanlike={ev.get('humanlike')} "
+              f"ceiling={ev.get('ceiling')}")
+        return 0
+
+    if cmd in ("train", "resume", "confirm", "ablate", "humanize"):
         return _session_cmd(cfg, args)
 
     if cmd == "sessions":
@@ -349,6 +375,18 @@ def main(argv: list[str]) -> int:
             print(" ", f)
         return 0
 
+    if cmd == "report" and args.session:
+        from . import session as sm
+        sess = sm.Session.open(cfg, args.session, log=lambda m: None)
+        if sess.row["mode"] != "humanize":
+            print(sm.status_text(cfg, sess.id))
+            return 0
+        from .humanize import write_report
+        mdp, hp = write_report(cfg, sess)
+        print(mdp.read_text(encoding="utf-8"))
+        print(f"\nreport written: {mdp}\n                {hp}")
+        return 0
+
     if cmd == "report":
         from .telemetry import ingest_pending
         con = db.connect(cfg.path_of("storage.db"))
@@ -436,6 +474,28 @@ def _session_cmd(cfg, args) -> int:
                 sess.remeasure()
             res_kw = {"extra_budget_s": sm.parse_budget(args.budget),
                       "extra_battles": args.battles}
+        elif args.command == "humanize":
+            from . import humanize as hz
+            teams, parent, field_id = [], None, None
+            if args.session:
+                src = sm.Session.open(cfg, args.session, log=lambda m: None)
+                teams = hz.finalists(src)
+                parent, field_id = src.id, src.row["field_id"]
+                if src.row["format"] != cfg["battle_format"]:
+                    cfg.set("battle_format", src.row["format"])
+            for t in (args.team or "").split(","):
+                if t.strip():
+                    tp = Path(t.strip())
+                    teams.append((tp.stem, teamlib.load_team(tp).export))
+            if not teams:
+                print("usage: pokelab humanize <session-id> | --team a.txt,b.txt "
+                      "[--pool ladder-1500] [--humanlike POLICY] [--ceiling POLICY] --budget 2h")
+                return 2
+            sess = hz.start_humanize(cfg, teams, pool=args.pool, humanlike=args.humanlike,
+                                     ceiling=args.ceiling, parent=parent, field_id=field_id,
+                                     budget_s=sm.parse_budget(args.budget),
+                                     budget_battles=args.battles)
+            res_kw = {}
         elif args.command == "confirm":
             if not args.session:
                 print("usage: pokelab confirm <optimize-session-id> [--n per-opponent]")
@@ -460,6 +520,14 @@ def _session_cmd(cfg, args) -> int:
             print(f"\nresume with:  python pokelab.py resume {sess.id} --budget 1h")
         elif sess.row["mode"] == "optimize":
             print(f"\nconfirm on the hold-out set:  python pokelab.py confirm {sess.id}")
+            print(f"humanlike vs ceiling:        python pokelab.py humanize {sess.id} --budget 2h")
+        elif sess.row["mode"] in ("build", "novel"):
+            print(f"\nhumanlike vs ceiling for the finalists:  python pokelab.py humanize "
+                  f"{sess.id} --budget 2h")
+        elif sess.row["mode"] == "humanize":
+            from .humanize import write_report
+            mdp, _ = write_report(cfg, sess)
+            print(f"\nreport: {mdp}")
         return 0
     finally:
         if srv:

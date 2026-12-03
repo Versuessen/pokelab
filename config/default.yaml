@@ -48,3 +48,10 @@ ui:
   theme: dark
   sound_on_finish: true
   show_tips: true
+
+# Humanized evaluation (Phase 4). Pools live in config/pools/*.yaml.
+evaluation:
+  pool: ladder-1500            # opponent mix; `pokelab pools` shows members and weights
+  humanlike: metamon:Abra      # MY seat "at roughly my skill" (~50% GXE, samples actions)
+  ceiling: metamon:Kakuna      # MY seat at the strongest available engine (~71% GXE)
+  metamon_seat_mb: 1900        # RAM per Metamon seat process; caps parallel workers

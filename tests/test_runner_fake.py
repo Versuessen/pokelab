@@ -65,7 +65,14 @@ class FakeSeat(engines.Seat):
                 self.ok = False
                 FakeSeat.done_by_pair[self.pair].set()
                 return
-            won = i % 2
+            pol = getattr(self.spec, "policy", None)
+            wr = pol.get("wr") if pol is not None else None
+            if wr is None:
+                won = i % 2
+            else:   # policy-dependent strength, deterministic per battle
+                import random as _r
+                won = int(_r.Random(f"{self.spec.username}-{self.spec.opponent}-{i}").random()
+                          < float(wr))
             d = dict(tmpl, p1=self.spec.username, p2=self.spec.opponent,
                      winner=self.spec.username if won else self.spec.opponent,
                      seed=f"sodium,{uuid.uuid4().hex}", roomid=f"battle-gen9ou-{i+1}")

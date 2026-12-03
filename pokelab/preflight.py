@@ -118,7 +118,7 @@ def probe_foulplay_team_arg(fp_python: str, fp_root: Path, battle_format: str,
 
 
 # ---------------------------------------------------------------- the sweep
-def check_run(cfg, log=print, repair: bool = True) -> list[Problem]:
+def check_run(cfg, log=print, repair: bool = True, extra_policies=None) -> list[Problem]:
     """Everything that must be true before a batch can start."""
     from . import teams as teamlib
     from .engines import interpreter_can_import, venv_python
@@ -175,14 +175,20 @@ def check_run(cfg, log=print, repair: bool = True) -> list[Problem]:
                                 fatal=False))
 
     # -- engines ---------------------------------------------------------
-    from .engines import (IMPORT_PROBE, SEAT_CLASSES, foulplay_required_feature,
-                          metamon_gen_tier)
-    for seat in ("my_seat", "opp_seat"):
-        eng = cfg.get(f"engines.{seat}")
-        if eng not in SEAT_CLASSES:
-            problems.append(Problem(seat, f"unknown engine {eng!r}",
-                                    f"choose one of: {', '.join(SEAT_CLASSES)}"))
+    from .engines import (IMPORT_PROBE, EngineError, foulplay_required_feature,
+                          metamon_gen_tier, parse_policy)
+    seats = [(seat, cfg.get(f"engines.{seat}")) for seat in ("my_seat", "opp_seat")]
+    seats += [(f"pool {name}", pol) for name, pol in (extra_policies or [])]
+    seen = set()
+    for seat, text in seats:
+        try:
+            eng = parse_policy(text).engine
+        except EngineError as e:
+            problems.append(Problem(seat, str(e), "engine[:agent][@key=value,...]"))
             continue
+        if eng in seen:
+            continue
+        seen.add(eng)
         if eng not in IMPORT_PROBE:          # scripted / subproc: poke-env only
             continue
         root = cfg.path_of(f"engines.{eng}.root")

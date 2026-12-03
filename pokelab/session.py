@@ -66,6 +66,16 @@ DEFAULTS = {
 }
 
 
+def _mem_available_mb() -> float | None:
+    try:
+        for line in open("/proc/meminfo"):
+            if line.startswith("MemAvailable:"):
+                return int(line.split()[1]) / 1024
+    except OSError:
+        pass
+    return None
+
+
 def stable_seed(*parts: str) -> int:
     import hashlib
     return int(hashlib.sha256("|".join(parts).encode()).hexdigest()[:8], 16)
@@ -255,6 +265,34 @@ class Session:
             weights[tt.path.stem] = t.weight
         return teams, weights
 
+    def resolve_policy(self, text: str | None) -> str | None:
+        """Symbolic seats -> concrete policy strings, decided at plan time.
+
+        @humanlike / @ceiling   evaluation.humanlike / evaluation.ceiling
+        @pool                   a member of evaluation.pool, drawn by weight
+        @pool:NAME              a member of config/pools/NAME.yaml
+        anything else           returned unchanged (engine or policy string)
+        Draws use the session RNG and the result is stored on the job, so a
+        resumed session replays exactly the same opponents."""
+        if not text or not str(text).startswith("@"):
+            return text
+        from . import pools as pl
+        t = str(text)
+        if t in ("@humanlike", "@ceiling"):
+            es = pl.eval_seats(self.cfg)
+            return str(es.humanlike if t == "@humanlike" else es.ceiling)
+        if t == "@pool" or t.startswith("@pool:"):
+            name = t.split(":", 1)[1] if ":" in t else (self.cfg.get("evaluation.pool") or "")
+            if not name:
+                raise SessionError("@pool used but evaluation.pool is not set")
+            cache = self.__dict__.setdefault("_pool_cache", {})
+            if name not in cache:
+                cache[name] = pl.load(name)
+                used = self.state.setdefault("pools_used", {})
+                used[cache[name].name] = cache[name].as_dict()
+            return str(cache[name].draw(self.rng).policy)
+        raise SessionError(f"unknown symbolic seat {t!r} (@humanlike, @ceiling, @pool[:NAME])")
+
     def pick_opponent(self, weights: dict[str, float]) -> str:
         keys = sorted(weights)
         return self.rng.choices(keys, [weights[k] for k in keys])[0]
@@ -441,7 +479,9 @@ class Session:
         # self.con. Worker threads then only read caches (found in the Phase 3
         # build acceptance run: a worker reading self.con while the main thread
         # wrote raised sqlite3.InterfaceError).
+        workers = self._mem_workers(jobs, workers)
         batch = jobs[: workers * 2]
+        self._check_engines(batch)
         self._opp_cache()
         for j in batch:
             self.team(j["candidate_key"])
@@ -463,6 +503,49 @@ class Session:
                 with self.lock:
                     self.con.execute("UPDATE session_jobs SET status=?, error=? WHERE job_id=?",
                                      (st, msg, j["job_id"]))
+
+    def _check_engines(self, batch: list[dict]) -> None:
+        """Fail fast (once, clearly) if a job needs an engine that isn't installed."""
+        from .engines import engine_available
+        ok_cache = self.__dict__.setdefault("_engine_ok", {})
+        for j in batch:
+            for pol in (j.get("my_engine") or self.cfg.get("engines.my_seat"),
+                        j.get("opp_engine") or self.cfg.get("engines.opp_seat")):
+                base = str(pol).split("@")[0].split(":")[0]
+                if base not in ok_cache:
+                    ok_cache[base] = engine_available(base, self.cfg)
+                ok, why = ok_cache[base]
+                if not ok:
+                    raise SessionError(f"job {j['job_id']} needs {pol}, which is unavailable: "
+                                       f"{why}. Install it, or change the pool/seats, then "
+                                       f"`pokelab resume {self.id}`.")
+
+    def _mem_workers(self, jobs: list[dict], workers: int) -> int:
+        """Cap concurrency so the Metamon seats of parallel jobs fit in RAM.
+
+        Each Metamon seat is a separate process holding a model (~1.7 GB peak
+        for Abra/Kakuna on CPU, measured by `calibrate`). Two workers with
+        Metamon on both seats need ~7 GB; on an 8 GB machine that is an OOM
+        kill, not a slowdown."""
+        from .pools import metamon_seats
+        per_seat = float(self.cfg.get("evaluation.metamon_seat_mb") or 1900)
+        mm = 0
+        for j in jobs[: workers * 2]:
+            mm = max(mm, metamon_seats([j.get("my_engine") or self.cfg.get("engines.my_seat"),
+                                        j.get("opp_engine") or self.cfg.get("engines.opp_seat")]))
+        if not mm:
+            return workers
+        avail = _mem_available_mb()
+        if avail is None:
+            return workers
+        cap = max(1, int((avail - 700) // (mm * per_seat)))
+        if cap < workers:
+            if not getattr(self, "_mem_warned", False):
+                self.log(f"[session] {avail:.0f} MB free, {mm} Metamon seat(s) per battle "
+                         f"(~{per_seat:.0f} MB each): running {cap} worker(s) instead of {workers}")
+                self._mem_warned = True
+            return cap
+        return workers
 
     def _opp_cache(self) -> dict:
         if self._opps is None:
@@ -909,6 +992,8 @@ MODES = {"optimize": OptimizeMode, "confirm": ConfirmMode, "ablate": AblateMode}
 def _mode_class(name: str):
     if name in ("build", "novel"):
         from . import generate  # noqa: F401  (registers BuildMode / NovelMode)
+    if name == "humanize":
+        from . import humanize  # noqa: F401
     return MODES[name]
 
 
@@ -1009,7 +1094,8 @@ def status_text(cfg, session_id: str) -> str:
     r, st = s.row, s.state
     L = [f"session {s.id} [{r['mode']}] status={r['status']}",
          f"  format {r['format']} | field {r['field_id']} | usage {r['usage_key']} | "
-         f"seats {r['my_engine']} vs {r['opp_engine']} | epoch {r.get('epoch') or 0}",
+         + (f"seats {r['my_engine']} vs {r['opp_engine']} | " if r["mode"] != "humanize" else "")
+         + f"epoch {r.get('epoch') or 0}",
          f"  used {float(r.get('used_s') or 0)/60:.1f} min"
          + (f" of {float(r['budget_s'])/60:.0f}" if r.get("budget_s") else "")
          + f", {s.battles_played()} battles"
@@ -1056,6 +1142,9 @@ def status_text(cfg, session_id: str) -> str:
         L.append("  battles by purpose: " + ", ".join(f"{a['p']} {a['n']}" for a in alloc))
     elif r["mode"] in ("build", "novel"):
         L.extend(_generate_status(s))
+    elif r["mode"] == "humanize":
+        from .humanize import status_lines
+        L.extend(status_lines(s))
     else:
         L.append(f"  result: {json.dumps(st.get('result'), default=str)}")
     for d in s.drift():

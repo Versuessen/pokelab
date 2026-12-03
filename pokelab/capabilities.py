@@ -33,9 +33,18 @@ def _now() -> str:
 
 
 def lookup(con, engine: str, fmt: str) -> dict[str, dict]:
-    rows = con.execute("SELECT * FROM capabilities WHERE engine=? AND battle_format=?",
-                       (engine, fmt)).fetchall()
-    return {r["mechanic"]: dict(r) for r in rows}
+    """Capabilities for a policy string: the exact policy's probe wins, else the
+    engine's (e.g. metamon:Abra falls back to probes of metamon)."""
+    out: dict[str, dict] = {}
+    keys = [engine]
+    base = engine.split("@")[0].split(":")[0]
+    if base != engine:
+        keys.insert(0, base)            # base first, exact policy overrides
+    for key in keys:
+        rows = con.execute("SELECT * FROM capabilities WHERE engine=? AND battle_format=?",
+                           (key, fmt)).fetchall()
+        out.update({r["mechanic"]: dict(r) for r in rows})
+    return out
 
 
 def run_warnings(cfg, con, engines: list[str]) -> list[str]:
@@ -150,8 +159,9 @@ def probe(cfg, engine: str, fmt: str | None = None, battles: int = 6, log=print,
             pfmt, team_text = fmt, real
         status, uses, n, note = "unsupported", 0, 0, ""
         from .engines import metamon_agent_format
-        mm_map = metamon_agent_format(fmt) if engine == "metamon" else None
-        if engine == "metamon" and mm_map is None:
+        base = engine.split("@")[0].split(":")[0]
+        mm_map = metamon_agent_format(fmt) if base == "metamon" else None
+        if base == "metamon" and mm_map is None:
             note = "Metamon only plays gen1-9 OU/UU/NU/Ubers"
         elif team_text is None:
             status, note = "n/a", "no probe team available for this mechanic"
@@ -212,6 +222,8 @@ def probe(cfg, engine: str, fmt: str | None = None, battles: int = 6, log=print,
 
 def engine_detail(cfg, engine: str) -> str:
     """Short identity of an engine configuration, for provenance."""
+    if ":" in engine or "@" in engine:
+        return engine                       # a policy string is its own identity
     if engine == "metamon":
         mm = cfg.get("engines.metamon") or {}
         return f"metamon:{mm.get('agent', 'Kakuna')}@{mm.get('checkpoint') or 'default'}" \

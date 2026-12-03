@@ -1,0 +1,29 @@
+name: ladder-1500
+version: 1
+weights_basis: modelled     # a guess at who you meet around 1500, NOT measured on the ladder
+description: >
+  Opponents around 1500 Elo on the gen9ou ladder: mostly mid-ladder humanlike
+  play, some weak/new players, a few strong ones. Metamon members sample their
+  actions (temperature 1.0); none of them uses argmax.
+members:
+  - name: weak
+    policy: scripted
+    weight: 0.20
+    humanlike: false
+    note: poke-env heuristic + PokeLab gimmick patch; stands in for weak / new players
+  - name: replay-trained
+    policy: metamon:SmallRLGen9Beta
+    weight: 0.25
+    note: >
+      offline RL purely on human Gen 9 replays; Metamon's docstring puts it at
+      roughly LargeRL level, no published GXE
+  - name: mid-ladder
+    policy: metamon:Abra
+    weight: 0.40
+    gxe: 0.50
+    note: ~50% GXE in gen9ou vs humans with sample teams (Metamon docstring)
+  - name: strong
+    policy: metamon:Kakuna
+    weight: 0.15
+    gxe: 0.71
+    note: ~71% GXE in gen9ou vs humans, >700 games (Metamon docstring)

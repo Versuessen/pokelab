@@ -182,3 +182,79 @@ Now:
 - Plugging in means rather than drawing per-matchup noise keeps the CVaR term from penalising a team merely for having few battles.
 
 A regression test asserts P(28-battle 82 % challenger > 92-battle 64 % incumbent) > 0.85 under both the mean and the mean-CVaR objectives, and ≈ ½ for an equal-strength challenger. The SPRT acceptance test was never affected: it uses only discordant pairs on fresh battles.
+
+## D29. A seat is a policy string, stored with every battle (Phase 4)
+
+`engine[:agent][@key=value,…]`, e.g. `scripted`, `scripted:heuristic_stock`, `foulplay@search_time_ms=500`, `metamon:Abra`, `metamon:Kakuna@temperature=0.8`.
+- Keys override `engines.<engine>.<key>` for that seat only (`Seat.opt`).
+- The canonical string sorts its keys, and it is what `seat_map`, `session_jobs` and `battles.my_engine/opp_engine` store, so every battle records exactly who played it.
+- Unknown engines and malformed parameters fail at parse time.
+- Capabilities resolve per policy: an exact probe of `metamon:Abra` wins; otherwise the engine-level probe of `metamon` applies.
+
+## D30. Opponent pools are named, versioned, hashed, and their weights are labelled as modelled (Phase 4)
+
+`config/pools/<name>.yaml` lists members (policy, weight, documented strength, source note).
+- A pool's identity is `name@vVERSION#hash` (hash over the normalised members). Humanize sessions store the whole pool; tier draws (`@pool`) store it under `pools_used`. A result can always be traced to the exact mix.
+- Weights are renormalised. The file says `weights_basis: modelled`, and every report prints the weights next to the numbers that depend on them. They are a guess at a rating band, not a ladder measurement.
+
+Shipped pools:
+- `ladder-1500`: 20 % scripted, 25 % SmallRLGen9Beta, 40 % Abra, 15 % Kakuna.
+- `ladder-1800`: 15 % SmallRLGen9Beta, 30 % Abra, 40 % Kakuna, 15 % foul-play.
+- `stress-test`: Kakuna and foul-play, 50/50.
+
+Strength sources are the installed Metamon docstrings: Abra ≈ 50 % and Kakuna ≈ 71 % GXE in gen9ou against humans with sample teams. Kadabra3 (~64 % per the master prompt's notes, not in the installed docstring) plays fine here (6/6 vs scripted) but is left out until its strength is sourced.
+
+**Humanlike members must sample** (§4.3), and the loader refuses violations:
+- Metamon evaluates with sampling by default (amago `sample_actions_val=True`; verified in the installed source). Only its ensembles (`KakunaEnsemble`, `TaurosEnsemble`) force argmax (`ensemble.py` sets `sample_actions_val=False`), so they are rejected as humanlike members.
+- Also rejected: temperature < 0.3 and `team_preview_argmax`.
+- A member can be marked `humanlike: false` (the scripted bot, foul-play) and is then exempt.
+
+The imitation-learned models (SmallIL/MediumIL/LargeIL) are the paper's Gen 1–4 policies (`MinimalActionSpace`, poke-env backend). They are **not probed in gen9ou** and not used. The humanlike core is SmallRLGen9Beta (offline RL purely on human Gen 9 replays) plus Abra.
+
+## D31. Humanlike and ceiling seats (Phase 4)
+
+`evaluation.humanlike` (default `metamon:Abra`) pilots my seat "at roughly my skill". Its ~50 % GXE against humans makes it a median ladder player, matching the §10 default band (1500–1800, mid-ladder).
+
+`evaluation.ceiling` (default `metamon:Kakuna`) is the strongest model available locally. foul-play is an alternative ceiling (`--ceiling foulplay`), but it searches rather than imitates and has no published GXE.
+
+Both are configurable per run (`--humanlike`, `--ceiling`). The humanlike seat goes through the same must-sample check as pool members.
+
+## D32. Humanize = paired humanlike vs ceiling arms on the hold-out field (Phase 4)
+
+`pokelab humanize <session> | --team a.txt,b.txt [--pool …] --budget 3h`.
+- **Teams:** a build/novel session's finalists, or an optimize session's original and champion.
+- **Draws:** each draw is one opponent *team*, taken from the **hold-out** split by field weight (the search never saw these teams), and one opponent *policy*, from the pool by weight. It is played by both arms with the same k battles, and the two jobs share a `pair_group`.
+- **Gap:** ceiling − humanlike is a paired mean over draws, so opponent luck cancels.
+- **Allocation:** round-robin over teams, so every team has the same number of draws whenever the session stops.
+
+Statistics:
+- Wilson 95 % for each arm's win rate. Because draws are sampled proportionally to field × pool weight, the plain proportion is the weighted estimate.
+- Student-t 95 % for the gap. The per-draw SD is floored at 0.5: with two identical draws the sample SD is 0, and the first smoke run printed a gap of "+50 [+50, +50]" from 2 draws.
+- No CI and no verdict below 10 paired draws.
+- Verdict: *forgiving* if the whole gap CI is below 5 pts; *needs precise play* if it is entirely above 5 pts; otherwise *unclear*. The humanlike number is the one to choose teams by.
+
+`pokelab report <session>` writes Markdown and HTML with the pool table, both arms, the gap, the verdict, and humanlike win rate per opponent policy.
+
+## D33. Memory decides concurrency when Metamon is on both seats (Phase 4)
+
+Each Metamon seat is a process holding a model; peak RSS was measured with `calibrate`: Abra 1.7 GB, SmallRLGen9Beta 1.4 GB, Kadabra3 1.6 GB.
+
+Before each batch, the session caps workers at (MemAvailable − 700 MB) / (Metamon seats per battle × `evaluation.metamon_seat_mb`, default 1900). On the 8 GB sandbox, two Metamon seats per battle means 1 worker; two workers would have meant an OOM kill. On a 16 GB machine the same rule allows 2–3.
+
+Sessions also check every policy a batch needs (`engine_available`, cached per engine) and stop with a message naming the missing engine and the resume command. Humanize checks every pool member and both seats before creating the session.
+
+## D34. Metamon `pokeagent` backend: patched in our launcher, not upstream (Phase 4)
+
+`metamon/env/wrappers.py` (commit 0a00a75) selects `PokeAgentPlayer` for `battle_backend="pokeagent"` but never imports it. Every agent on that backend (Abra, Kadabra*, SmallRLGen9Beta, Minikazam) died with `NameError` before its first battle; Kakuna uses the `metamon` backend, which is why Phase 0 never hit this.
+
+`engine_shims/metamon_launch.py` injects the class into the module before evaluation and logs that it did. The upstream checkout stays untouched, so updating Metamon can't silently undo the fix, and once upstream fixes it the patch becomes a no-op. Measured afterwards against scripted, 6 battles each:
+
+| agent | won | battles/h | peak RSS |
+|---|---|---|---|
+| Abra | 6/6 | 236 | 1.7 GB |
+| SmallRLGen9Beta | 5/6 | 357 | 1.4 GB |
+| Kadabra3 | 6/6 | 312 | 1.6 GB |
+
+## D35. Search tiers can name the evaluation seats symbolically (Phase 4)
+
+In `optimize.session.tiers`, `my_engine` / `opp_engine` accept `@humanlike`, `@ceiling`, `@pool` (= `evaluation.pool`) and `@pool:NAME`. For example, t1 can stay scripted vs scripted (cheap), while t2 and final use `{my_engine: "@humanlike", opp_engine: "@pool"}`. This is the §6.6 "screen cheap, promote survivors to humanlike pools" chain. Symbols are resolved at plan time with the session RNG and stored on each job as concrete policy strings, so a resumed session replays the same draws.

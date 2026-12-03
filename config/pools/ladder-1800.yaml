@@ -1,0 +1,26 @@
+name: ladder-1800
+version: 1
+weights_basis: modelled
+description: >
+  Opponents around 1800: mostly strong humanlike play plus a search engine at
+  the top end. Metamon members sample (temperature 1.0).
+members:
+  - name: replay-trained
+    policy: metamon:SmallRLGen9Beta
+    weight: 0.15
+    note: offline RL on human Gen 9 replays; no published GXE
+  - name: mid-ladder
+    policy: metamon:Abra
+    weight: 0.30
+    gxe: 0.50
+    note: ~50% GXE gen9ou (Metamon docstring)
+  - name: strong
+    policy: metamon:Kakuna
+    weight: 0.40
+    gxe: 0.71
+    note: ~71% GXE gen9ou (Metamon docstring)
+  - name: search
+    policy: foulplay
+    weight: 0.15
+    humanlike: false
+    note: MCTS with set prediction (foul-play); top-end, not humanlike
