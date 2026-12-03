@@ -31,6 +31,12 @@ def main() -> None:
 
     args = sys.argv[1:]
 
+    # `plan --vs` is an offline lookup that must answer fast (< 2 s): skip the
+    # full CLI import tree and never touch a server.
+    if args[:1] == ["plan"] and "--vs" in args:
+        from pokelab.strategy.vs import main as vs_main
+        sys.exit(vs_main(args[1:]))
+
     if "--doctor" in args:
         from pokelab.doctor import run_doctor
         sys.exit(0 if run_doctor(verbose=True) else 1)

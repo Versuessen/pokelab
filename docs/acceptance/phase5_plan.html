@@ -1,0 +1,414 @@
+<!doctype html><meta charset='utf-8'><title>plan-8c409ed96139</title><style>
+:root{--bg:#0f1115;--fg:#e6e6e6;--mut:#9aa0aa;--acc:#7aa2f7;--good:#9ece6a;--bad:#f7768e;--warn:#e0af68}
+*{box-sizing:border-box}body{background:var(--bg);color:var(--fg);font:15px/1.6 -apple-system,Segoe UI,Roboto,sans-serif;max-width:64rem;margin:0 auto;padding:2rem}
+h1,h2,h3{line-height:1.25}h1{border-bottom:2px solid var(--acc);padding-bottom:.4rem}
+h2{margin-top:2rem;color:var(--acc)}table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:14px}
+th,td{border:1px solid #262b36;padding:.4rem .6rem;text-align:left}th{background:#171a21}
+tr:nth-child(even){background:#13161c}code{background:#171a21;padding:.1rem .35rem;border-radius:3px}
+.good{color:var(--good)}.bad{color:var(--bad)}.warn{color:var(--warn)}.mut{color:var(--mut)}
+.bar{display:inline-block;height:9px;background:var(--acc);border-radius:5px;vertical-align:middle}
+blockquote{border-left:3px solid var(--warn);margin:1rem 0;padding:.5rem 1rem;background:#171a21;color:var(--mut)}
+</style><h1>Game plan: Slowking-Galar, Cinderace, Great Tusk, Kingambit, Kyurem, Zapdos</h1>
+<p>Team <code>8c409ed96139</code> | gen9ou | built 2026-12-03 23:21 from <strong>2650 logged battles</strong> (all pilots (scripted 2486, metamon:Abra 94, metamon 30, subproc 28, metamon:Kadabra3 6, metamon:SmallRLGen9Beta 6); fewer than 400 battles with the humanlike pilot metamon:Abra) | overall 69% | usage gen9ou-1500@2026-11</p>
+<blockquote>Every number below comes from logged battles against local bots, with its n. Rules are associations, filtered for false discoveries; they describe how this team&#x27;s battles went, not guaranteed causes. This is a study aid for offline prep.</blockquote>
+<h2>Identity</h2>
+<p>&bull; <strong>Archetype:</strong> bulky offense</p>
+<p>&bull; <strong>Win conditions:</strong> Kingambit, Kyurem (largest share of KOs in wins)</p>
+<table>
+<tr><th>mon</th><th>item</th><th>Tera</th><th>roles</th><th>KOs / battle</th><th>share of KOs in wins</th></tr>
+<tr><td>Slowking-Galar</td><td>Colbur Berry</td><td>Water</td><td>pivot, speed_control, weather_move_snow</td><td>0.31</td><td>6%</td></tr>
+<tr><td>Cinderace</td><td>Heavy-Duty Boots</td><td>Flying</td><td>defensive, hazard_removal, pivot</td><td>0.68</td><td>13%</td></tr>
+<tr><td>Great Tusk</td><td>Leftovers</td><td>Ice</td><td>defensive, hazard_removal</td><td>0.95</td><td>18%</td></tr>
+<tr><td>Kingambit</td><td>Leftovers</td><td>Ghost</td><td>offensive, priority, setup</td><td>1.14</td><td>23%</td></tr>
+<tr><td>Kyurem</td><td>Choice Specs</td><td>Ice</td><td>offensive, wallbreaker</td><td>1.1</td><td>22%</td></tr>
+<tr><td>Zapdos</td><td>Heavy-Duty Boots</td><td>Grass</td><td>defensive, pivot, recovery, speed_control, wall</td><td>0.96</td><td>18%</td></tr>
+</table>
+<p><strong>Preserve:</strong> Zapdos (alive at turn 5: +11 pts [+5, +18] at equal material, n=2424+226, q=0.028); Kingambit (alive at turn 5: +10 pts [+3, +16] at equal material, n=2397+253, q=0.055); Kyurem (alive at turn 5: +7 pts [+2, +12] at equal material, n=2212+438, q=0.083)</p>
+<p><strong>Fine to trade early:</strong> Slowking-Galar (alive at turn 5: -17 pts [-22, -12] at equal material, n=2284+366, q=0.000); Cinderace (alive at turn 10: -8 pts [-12, -4] at equal material, n=1924+717, q=0.005)</p>
+<p><em>Battles where these were still alive went worse than battles with the same number of mons left where they had already gone: they do their job early (pivoting, absorbing a hit), so don&#x27;t over-preserve them.</em></p>
+<h2>Team preview</h2>
+<p>Lead = the lead with the highest win rate in that matchup, shrunk toward the matchup average (needs ≥ 3 leads with ≥ 10 battles each). Picking the best of six flatters it, so <strong>better?</strong> says whether that lead beats the other leads after false-discovery control (✓ = yes, with the difference; blank = not shown to be better, any lead is fine). Leads were random in 95% of these battles (the scripted pilot picks leads uniformly), so lead comparisons are close to a randomized experiment. In singles all six come, so the back line is everything else; <em>keep healthy</em> is the mon whose survival matters most there (equal-material rule).</p>
+<table>
+<tr><th>matchup</th><th>battles</th><th>team WR</th><th>lead</th><th>lead WR [95% CI] (n)</th><th>better?</th><th>keep healthy</th></tr>
+<tr><td>vs Great Tusk</td><td>852</td><td>63%</td><td>Slowking-Galar</td><td>69% [61–76%] (n=146)</td><td></td><td>Kingambit to turn 5 (+22 pts, q=0.04)</td></tr>
+<tr><td>vs Gholdengo</td><td>751</td><td>70%</td><td>Slowking-Galar</td><td>76% [68–83%] (n=125)</td><td></td><td>Kingambit to turn 5 (+20 pts, q=0.05)</td></tr>
+<tr><td>vs Kingambit</td><td>890</td><td>69%</td><td>Cinderace</td><td>73% [65–80%] (n=124)</td><td></td><td>Kyurem to turn 10 (+11 pts, q=0.04)</td></tr>
+<tr><td>vs Ogerpon-Wellspring</td><td>569</td><td>75%</td><td>Slowking-Galar</td><td>78% [68–85%] (n=85)</td><td></td><td>Zapdos to turn 5 (+20 pts, q=0.09)</td></tr>
+<tr><td>vs Zamazenta</td><td>775</td><td>70%</td><td>Kyurem</td><td>72% [65–79%] (n=145)</td><td></td><td>Kingambit to turn 10 (+16 pts, q=0.08)</td></tr>
+<tr><td>vs Dragonite</td><td>664</td><td>70%</td><td>Slowking-Galar</td><td>75% [67–82%] (n=117)</td><td></td><td>–</td></tr>
+<tr><td>vs Iron Valiant</td><td>599</td><td>68%</td><td>Kyurem</td><td>72% [63–80%] (n=112)</td><td></td><td>Great Tusk to turn 10 (+14 pts, q=0.04)</td></tr>
+<tr><td>vs Raging Bolt</td><td>416</td><td>64%</td><td>Great Tusk</td><td>75% [64–83%] (n=75)</td><td></td><td>Kingambit to turn 20 (+27 pts, q=0.10)</td></tr>
+<tr><td>vs Hatterene</td><td>499</td><td>73%</td><td>Slowking-Galar</td><td>84% [74–91%] (n=75)</td><td></td><td>Kingambit to turn 5 (+27 pts, q=0.01)</td></tr>
+<tr><td>vs Slowking-Galar</td><td>196</td><td>74%</td><td>Great Tusk</td><td>87% [71–95%] (n=31)</td><td></td><td>Kyurem to turn 15 (+17 pts, q=0.09)</td></tr>
+<tr><td>vs Cinderace</td><td>326</td><td>56%</td><td>Slowking-Galar</td><td>73% [59–83%] (n=48)</td><td></td><td>Kyurem to turn 5 (+32 pts, q=0.00)</td></tr>
+<tr><td>vs Landorus-Therian</td><td>417</td><td>64%</td><td>Slowking-Galar</td><td>72% [61–81%] (n=72)</td><td></td><td>Zapdos to turn 5 (+36 pts, q=0.01)</td></tr>
+<tr><td>vs Iron Treads</td><td>402</td><td>70%</td><td>Slowking-Galar</td><td>78% [67–87%] (n=65)</td><td></td><td>–</td></tr>
+<tr><td>vs Glimmora</td><td>358</td><td>67%</td><td>Great Tusk</td><td>78% [65–86%] (n=58)</td><td></td><td>–</td></tr>
+<tr><td>vs Corviknight</td><td>342</td><td>85%</td><td>Kyurem</td><td>91% [82–96%] (n=66)</td><td></td><td>Zapdos to turn 5 (+38 pts, q=0.07)</td></tr>
+<tr><td>vs Kyurem</td><td>272</td><td>57%</td><td>Great Tusk</td><td>74% [60–84%] (n=46)</td><td>✓ +21 pts (q=0.09)</td><td>Kingambit to turn 5 (+29 pts, q=0.08)</td></tr>
+<tr><td>vs Gliscor</td><td>444</td><td>78%</td><td>Zapdos</td><td>89% [78–94%] (n=61)</td><td></td><td>–</td></tr>
+<tr><td>vs Dragapult</td><td>252</td><td>75%</td><td>Zapdos</td><td>92% [79–97%] (n=38)</td><td>✓ +20 pts (q=0.08)</td><td>Kyurem to turn 10 (+19 pts, q=0.10)</td></tr>
+<tr><td>vs Samurott-Hisui</td><td>379</td><td>69%</td><td>Slowking-Galar</td><td>80% [67–88%] (n=54)</td><td></td><td>Zapdos to turn 5 (+28 pts, q=0.06)</td></tr>
+<tr><td>vs Alomomola</td><td>194</td><td>77%</td><td>Slowking-Galar</td><td>89% [75–96%] (n=36)</td><td></td><td>–</td></tr>
+<tr><td>vs Darkrai</td><td>395</td><td>64%</td><td>Cinderace</td><td>74% [62–83%] (n=61)</td><td></td><td>Kyurem to turn 5 (+21 pts, q=0.10)</td></tr>
+<tr><td>vs Ting-Lu</td><td>313</td><td>67%</td><td>Great Tusk</td><td>76% [62–85%] (n=49)</td><td></td><td>Kingambit to turn 20 (+34 pts, q=0.00)</td></tr>
+<tr><td>vs Iron Moth</td><td>60</td><td>50%</td><td>Kingambit</td><td>40% [17–69%] (n=10)</td><td></td><td>–</td></tr>
+<tr><td>vs Walking Wake</td><td>146</td><td>43%</td><td>Great Tusk</td><td>52% [34–69%] (n=27)</td><td></td><td>–</td></tr>
+<tr><td>vs Ceruledge</td><td>258</td><td>55%</td><td>Great Tusk</td><td>64% [50–77%] (n=45)</td><td></td><td>Kingambit to turn 10 (+30 pts, q=0.01)</td></tr>
+<tr><td>vs bulky offense</td><td>1125</td><td>75%</td><td>Slowking-Galar</td><td>81% [75–86%] (n=189)</td><td></td><td>Zapdos to turn 5 (+21 pts, q=0.02)</td></tr>
+<tr><td>vs hyper offense</td><td>503</td><td>60%</td><td>Zapdos</td><td>65% [54–75%] (n=74)</td><td></td><td>Kingambit to turn 10 (+16 pts, q=0.06)</td></tr>
+<tr><td>vs balance</td><td>455</td><td>77%</td><td>Slowking-Galar</td><td>81% [70–88%] (n=73)</td><td></td><td>–</td></tr>
+<tr><td>vs sun</td><td>164</td><td>54%</td><td>Slowking-Galar</td><td>68% [49–82%] (n=28)</td><td></td><td>Kingambit to turn 5 (+37 pts, q=0.09)</td></tr>
+<tr><td>vs rain</td><td>112</td><td>62%</td><td>Great Tusk</td><td>88% [66–97%] (n=17)</td><td></td><td>Kingambit to turn 10 (+49 pts, q=0.00)</td></tr>
+<tr><td>vs snow</td><td>76</td><td>67%</td><td>Slowking-Galar</td><td>92% [65–99%] (n=12)</td><td></td><td>–</td></tr>
+<tr><td>vs stall</td><td>46</td><td>70%</td><td>–</td><td>too few battles</td><td></td><td>–</td></tr>
+</table>
+<h2>Threat cheat sheet</h2>
+<p>Answers in priority order from damage calcs (@smogon/calc, the threat&#x27;s most common set) and speed; <em>logged</em> = how often that mon KO&#x27;d the threat / was KO&#x27;d by it in these battles.</p>
+<h3>Great Tusk</h3>
+<p>Likely: Heavy-Duty Boots, Protosynthesis, Tera Steel; Rapid Spin, Headlong Rush, Ice Spinner, Stealth Rock; speed 300</p>
+<table>
+<tr><th>answer</th><th>why</th><th>you hit</th><th>it hits you</th><th>speed</th><th>logged KO / KO&#x27;d</th></tr>
+<tr><td>Kyurem</td><td>outspeeds and OHKOs</td><td>Blizzard 242–285%</td><td>Headlong Rush 55–65%</td><td>317</td><td>133 / 35</td></tr>
+<tr><td>Zapdos</td><td>survives a hit and OHKOs</td><td>Hurricane 129–153%</td><td>Ice Spinner 37–44%</td><td>236</td><td>383 / 103</td></tr>
+<tr><td>Great Tusk</td><td>no good answer</td><td>Close Combat 41–48%</td><td>Headlong Rush 41–48%</td><td>300</td><td>74 / 65</td></tr>
+<tr><td>Kingambit</td><td>no good answer</td><td>Iron Head 32–37%</td><td>Headlong Rush 90–106%</td><td>165</td><td>40 / 91</td></tr>
+</table>
+<p>&lt;small&gt;252 SpA Choice Specs Kyurem Blizzard vs. 0 HP / 0 SpD Great Tusk: 896-1056 (241.5 - 284.6%) -- guaranteed OHKO&lt;/small&gt;</p>
+<p>&lt;small&gt;252 Atk Great Tusk Headlong Rush vs. 0 HP / 0 Def Kyurem: 216-255 (55.2 - 65.2%) -- guaranteed 2HKO&lt;/small&gt;</p>
+<h3>Gholdengo</h3>
+<p>Likely: Air Balloon, Good as Gold, Tera Fairy; Shadow Ball, Make It Rain, Recover, Nasty Plot; speed 293</p>
+<table>
+<tr><th>answer</th><th>why</th><th>you hit</th><th>it hits you</th><th>speed</th><th>logged KO / KO&#x27;d</th></tr>
+<tr><td>Cinderace</td><td>outspeeds and OHKOs</td><td>Pyro Ball 101–119%</td><td>Shadow Ball 47–56%</td><td>370</td><td>122 / 37</td></tr>
+<tr><td>Kingambit</td><td>takes &lt; 50% and 2HKOs</td><td>Sucker Punch 86–102%</td><td>Make It Rain 30–36%</td><td>165</td><td>435 / 23</td></tr>
+<tr><td>Zapdos</td><td>no good answer</td><td>Volt Switch 32–37%</td><td>Shadow Ball 38–45%</td><td>236</td><td>8 / 14</td></tr>
+<tr><td>Slowking-Galar</td><td>no good answer</td><td>Sludge Bomb 0–0%</td><td>Shadow Ball 48–57%</td><td>58</td><td>17 / 86</td></tr>
+</table>
+<p>&lt;small&gt;32 Atk Cinderace Pyro Ball vs. 0 HP / 0 Def Gholdengo: 318-374 (100.9 - 118.7%) -- guaranteed OHKO&lt;/small&gt;</p>
+<p>&lt;small&gt;252 SpA Gholdengo Shadow Ball vs. 224 HP / 0 SpD Cinderace: 169-199 (47.3 - 55.7%) -- 77.3% chance to 2HKO&lt;/small&gt;</p>
+<h3>Kingambit</h3>
+<p>Likely: Leftovers, Supreme Overlord, Tera Ghost; Sucker Punch, Swords Dance, Iron Head, Kowtow Cleave; speed 136</p>
+<table>
+<tr><th>answer</th><th>why</th><th>you hit</th><th>it hits you</th><th>speed</th><th>logged KO / KO&#x27;d</th></tr>
+<tr><td>Great Tusk</td><td>outspeeds and OHKOs</td><td>Close Combat 161–191%</td><td>Iron Head 31–36%</td><td>300</td><td>218 / 14</td></tr>
+<tr><td>Kingambit</td><td>outspeeds and OHKOs</td><td>Low Kick 105–124%</td><td>Kowtow Cleave 18–21%</td><td>165</td><td>153 / 99</td></tr>
+<tr><td>Cinderace</td><td>outspeeds, 2HKOs, survives</td><td>Pyro Ball 64–76%</td><td>Kowtow Cleave 56–66%</td><td>370</td><td>185 / 114</td></tr>
+<tr><td>Kyurem</td><td>outspeeds, 2HKOs, survives</td><td>Earth Power 83–98%</td><td>Iron Head 83–98%</td><td>317</td><td>189 / 227</td></tr>
+</table>
+<p>&lt;small&gt;200 Atk Great Tusk Close Combat vs. 252 HP / 0 Def Kingambit: 652-772 (161.3 - 191%) -- guaranteed OHKO&lt;/small&gt;</p>
+<p>&lt;small&gt;252+ Atk Kingambit Iron Head vs. 56 HP / 0 Def Great Tusk: 118-139 (30.6 - 36.1%) -- guaranteed 4HKO after Leftovers recovery&lt;/small&gt;</p>
+<h3>Roaring Moon</h3>
+<p>Likely: Booster Energy, Protosynthesis, Tera Flying; Knock Off, Dragon Dance, Earthquake, Acrobatics; speed 370</p>
+<table>
+<tr><th>answer</th><th>why</th><th>you hit</th><th>it hits you</th><th>speed</th><th>logged KO / KO&#x27;d</th></tr>
+<tr><td>Great Tusk</td><td>survives a hit and OHKOs</td><td>Close Combat 144–170%</td><td>Acrobatics 26–31%</td><td>300</td><td>0 / 0</td></tr>
+<tr><td>Kyurem</td><td>survives a hit and OHKOs</td><td>Blizzard 151–178%</td><td>Knock Off 47–55%</td><td>317</td><td>0 / 0</td></tr>
+<tr><td>Kingambit</td><td>survives a hit and OHKOs</td><td>Low Kick 112–132%</td><td>Earthquake 52–62%</td><td>165</td><td>0 / 0</td></tr>
+<tr><td>Zapdos</td><td>no good answer</td><td>Hurricane 41–48%</td><td>Knock Off 35–42%</td><td>236</td><td>0 / 0</td></tr>
+</table>
+<p>&lt;small&gt;200 Atk Great Tusk Close Combat vs. 0 HP / 0 Def Roaring Moon: 506-596 (144.1 - 169.8%) -- guaranteed OHKO&lt;/small&gt;</p>
+<p>&lt;small&gt;252 Atk Roaring Moon Acrobatics (55 BP) vs. 56 HP / 0 Def Great Tusk: 102-120 (26.4 - 31.1%) -- 7.8% chance to 4HKO after Leftovers recovery&lt;/small&gt;</p>
+<h3>Ogerpon-Wellspring</h3>
+<p>Likely: Wellspring Mask, Water Absorb, Tera Water; Ivy Cudgel, Swords Dance, Play Rough, Horn Leech; speed 350</p>
+<table>
+<tr><th>answer</th><th>why</th><th>you hit</th><th>it hits you</th><th>speed</th><th>logged KO / KO&#x27;d</th></tr>
+<tr><td>Kyurem</td><td>survives a hit and OHKOs</td><td>Freeze-Dry 237–279%</td><td>Play Rough 62–74%</td><td>317</td><td>77 / 29</td></tr>
+<tr><td>Zapdos</td><td>takes &lt; 50% and 2HKOs</td><td>Hurricane 100–118%</td><td>Ivy Cudgel 39–46%</td><td>236</td><td>150 / 28</td></tr>
+<tr><td>Slowking-Galar</td><td>trades: 2HKOs, survives one hit</td><td>Sludge Bomb 72–86%</td><td>Ivy Cudgel 52–62%</td><td>58</td><td>82 / 59</td></tr>
+<tr><td>Great Tusk</td><td>trades: 2HKOs, survives one hit</td><td>Close Combat 73–86%</td><td>Ivy Cudgel 76–90%</td><td>300</td><td>59 / 147</td></tr>
+</table>
+<p>&lt;small&gt;252 SpA Choice Specs Kyurem Freeze-Dry vs. 0 HP / 4 SpD Ogerpon-Wellspring: 712-840 (236.5 - 279%) -- guaranteed OHKO&lt;/small&gt;</p>
+<p>&lt;small&gt;252 Atk Wellspring Mask Ogerpon-Wellspring Play Rough vs. 0 HP / 0 Def Kyurem: 244-288 (62.4 - 73.6%) -- guaranteed 2HKO&lt;/small&gt;</p>
+<h3>Zamazenta</h3>
+<p>Likely: Leftovers, Dauntless Shield, Tera Steel; Crunch, Close Combat, Body Press, Heavy Slam; speed 412</p>
+<table>
+<tr><th>answer</th><th>why</th><th>you hit</th><th>it hits you</th><th>speed</th><th>logged KO / KO&#x27;d</th></tr>
+<tr><td>Zapdos</td><td>takes &lt; 50% and 2HKOs</td><td>Hurricane 78–93%</td><td>Close Combat 19–23%</td><td>236</td><td>231 / 65</td></tr>
+<tr><td>Great Tusk</td><td>takes &lt; 50% and 2HKOs</td><td>Close Combat 52–61%</td><td>Close Combat 38–45%</td><td>300</td><td>140 / 102</td></tr>
+<tr><td>Slowking-Galar</td><td>walls it (takes &lt; 34%) (but logs: KO&#x27;d by it 358x vs 89x)</td><td>Sludge Bomb 29–34%</td><td>Crunch 23–27%</td><td>58</td><td>89 / 358</td></tr>
+<tr><td>Cinderace</td><td>no good answer</td><td>Pyro Ball 42–49%</td><td>Close Combat 66–78%</td><td>370</td><td>106 / 146</td></tr>
+</table>
+<p>&lt;small&gt;8 SpA Zapdos Hurricane vs. 0 HP / 4 SpD Zamazenta: 254-302 (78.1 - 92.9%) -- guaranteed 2HKO after Leftovers recovery&lt;/small&gt;</p>
+<p>&lt;small&gt;252 Atk Zamazenta Close Combat vs. 248 HP / 252+ Def Zapdos: 74-87 (19.3 - 22.7%) -- possible 5HKO&lt;/small&gt;</p>
+<h3>Dragonite</h3>
+<p>Likely: Heavy-Duty Boots, Multiscale, Tera Normal; Dragon Dance, Extreme Speed, Earthquake, Roost; speed 259</p>
+<table>
+<tr><th>answer</th><th>why</th><th>you hit</th><th>it hits you</th><th>speed</th><th>logged KO / KO&#x27;d</th></tr>
+<tr><td>Kyurem</td><td>outspeeds and OHKOs</td><td>Blizzard 166–196%</td><td>Earthquake 34–40%</td><td>317</td><td>169 / 12</td></tr>
+<tr><td>Great Tusk</td><td>outspeeds, 2HKOs, survives</td><td>Ice Spinner 55–65%</td><td>Earthquake 25–30%</td><td>300</td><td>203 / 78</td></tr>
+<tr><td>Zapdos</td><td>walls it (takes &lt; 34%) (but logs: KO&#x27;d by it 148x vs 51x)</td><td>Hurricane 22–26%</td><td>Extreme Speed 21–24%</td><td>236</td><td>51 / 148</td></tr>
+<tr><td>Kingambit</td><td>no good answer</td><td>Iron Head 24–28%</td><td>Earthquake 56–66%</td><td>165</td><td>113 / 105</td></tr>
+</table>
+<p>&lt;small&gt;252 SpA Choice Specs Kyurem Blizzard vs. 0 HP / 4 SpD Multiscale Dragonite: 536-632 (165.9 - 195.6%) -- guaranteed OHKO&lt;/small&gt;</p>
+<p>&lt;small&gt;252+ Atk Dragonite Earthquake vs. 0 HP / 0 Def Kyurem: 134-158 (34.2 - 40.4%) -- guaranteed 3HKO&lt;/small&gt;</p>
+<h3>Iron Valiant</h3>
+<p>Likely: Booster Energy, Quark Drive, Tera Ghost; Moonblast, Shadow Ball, Calm Mind, Thunderbolt; speed 364</p>
+<table>
+<tr><th>answer</th><th>why</th><th>you hit</th><th>it hits you</th><th>speed</th><th>logged KO / KO&#x27;d</th></tr>
+<tr><td>Zapdos</td><td>survives a hit and OHKOs</td><td>Hurricane 150–177%</td><td>Moonblast 42–50%</td><td>236</td><td>67 / 56</td></tr>
+<tr><td>Slowking-Galar</td><td>survives a hit and OHKOs</td><td>Sludge Bomb 110–129%</td><td>Shadow Ball 30–36%</td><td>58</td><td>150 / 109</td></tr>
+<tr><td>Kingambit</td><td>survives a hit and OHKOs</td><td>Iron Head 112–133%</td><td>Moonblast 45–53%</td><td>165</td><td>63 / 32</td></tr>
+<tr><td>Kyurem</td><td>survives a hit and OHKOs</td><td>Blizzard 140–165%</td><td>Moonblast 82–97%</td><td>317</td><td>106 / 66</td></tr>
+</table>
+<p>&lt;small&gt;8 SpA Zapdos Hurricane vs. 0 HP / 4 SpD Iron Valiant: 434-512 (150.1 - 177.1%) -- guaranteed OHKO&lt;/small&gt;</p>
+<p>&lt;small&gt;252 SpA Iron Valiant Moonblast vs. 248 HP / 0 SpD Zapdos: 160-190 (41.7 - 49.6%) -- guaranteed 3HKO&lt;/small&gt;</p>
+<h3>Raging Bolt</h3>
+<p>Likely: Booster Energy, Protosynthesis, Tera Fairy; Thunderclap, Thunderbolt, Dragon Pulse, Calm Mind; speed 249</p>
+<table>
+<tr><th>answer</th><th>why</th><th>you hit</th><th>it hits you</th><th>speed</th><th>logged KO / KO&#x27;d</th></tr>
+<tr><td>Kyurem</td><td>outspeeds and OHKOs</td><td>Blizzard 152–180%</td><td>Dragon Pulse 88–104%</td><td>317</td><td>134 / 20</td></tr>
+<tr><td>Great Tusk</td><td>outspeeds and OHKOs</td><td>Headlong Rush 105–124%</td><td>Dragon Pulse 69–81%</td><td>300</td><td>90 / 63</td></tr>
+<tr><td>Slowking-Galar</td><td>no good answer</td><td>Sludge Bomb 30–35%</td><td>Thunderbolt 30–36%</td><td>58</td><td>23 / 54</td></tr>
+<tr><td>Kingambit</td><td>no good answer</td><td>Low Kick 41–48%</td><td>Thunderbolt 51–61%</td><td>165</td><td>52 / 78</td></tr>
+</table>
+<p>&lt;small&gt;252 SpA Choice Specs Kyurem Blizzard vs. 0 HP / 0 SpD Raging Bolt: 594-702 (151.9 - 179.5%) -- guaranteed OHKO&lt;/small&gt;</p>
+<p>&lt;small&gt;252+ SpA Raging Bolt Dragon Pulse vs. 0 HP / 4 SpD Kyurem: 344-408 (87.9 - 104.3%) -- 25% chance to OHKO&lt;/small&gt;</p>
+<h3>Hatterene</h3>
+<p>Likely: Leftovers, Magic Bounce, Tera Water; Draining Kiss, Nuzzle, Mystical Fire, Psychic Noise; speed 107</p>
+<table>
+<tr><th>answer</th><th>why</th><th>you hit</th><th>it hits you</th><th>speed</th><th>logged KO / KO&#x27;d</th></tr>
+<tr><td>Slowking-Galar</td><td>takes &lt; 50% and 2HKOs</td><td>Sludge Bomb 64–76%</td><td>Psychic Noise 19–23%</td><td>58</td><td>83 / 16</td></tr>
+<tr><td>Kyurem</td><td>outspeeds, 2HKOs, survives</td><td>Blizzard 82–97%</td><td>Draining Kiss 39–47%</td><td>317</td><td>116 / 43</td></tr>
+<tr><td>Kingambit</td><td>outspeeds, 2HKOs, survives</td><td>Iron Head 72–86%</td><td>Mystical Fire 43–51%</td><td>165</td><td>122 / 9</td></tr>
+<tr><td>Zapdos</td><td>no good answer</td><td>Hurricane 44–52%</td><td>Psychic Noise 30–36%</td><td>236</td><td>61 / 41</td></tr>
+</table>
+<p>&lt;small&gt;0 SpA Slowking-Galar Sludge Bomb vs. 252 HP / 0 SpD Hatterene: 204-242 (64.1 - 76.1%) -- guaranteed 2HKO after Leftovers recovery&lt;/small&gt;</p>
+<p>&lt;small&gt;0 SpA Hatterene Psychic Noise vs. 252 HP / 188+ SpD Slowking-Galar: 76-90 (19.2 - 22.8%) -- possible 5HKO&lt;/small&gt;</p>
+<h3>Slowking-Galar</h3>
+<p>Likely: Heavy-Duty Boots, Regenerator, Tera Water; Sludge Bomb, Chilly Reception, Future Sight, Thunder Wave; speed 86</p>
+<table>
+<tr><th>answer</th><th>why</th><th>you hit</th><th>it hits you</th><th>speed</th><th>logged KO / KO&#x27;d</th></tr>
+<tr><td>Great Tusk</td><td>outspeeds and OHKOs</td><td>Headlong Rush 116–137%</td><td>Sludge Bomb 23–27%</td><td>300</td><td>19 / 2</td></tr>
+<tr><td>Kingambit</td><td>outspeeds, 2HKOs, survives</td><td>Sucker Punch 78–93%</td><td>Sludge Bomb 0–0%</td><td>165</td><td>35 / 3</td></tr>
+<tr><td>Kyurem</td><td>outspeeds, 2HKOs, survives</td><td>Earth Power 51–60%</td><td>Sludge Bomb 29–35%</td><td>317</td><td>35 / 1</td></tr>
+<tr><td>Slowking-Galar</td><td>walls it (takes &lt; 34%)</td><td>Sludge Bomb 9–11%</td><td>Sludge Bomb 10–11%</td><td>58</td><td>8 / 4</td></tr>
+</table>
+<p>&lt;small&gt;200 Atk Great Tusk Headlong Rush vs. 252 HP / 4 Def Slowking-Galar: 458-540 (116.2 - 137%) -- guaranteed OHKO&lt;/small&gt;</p>
+<p>&lt;small&gt;0 SpA Slowking-Galar Sludge Bomb vs. 56 HP / 0 SpD Great Tusk: 87-103 (22.5 - 26.7%) -- possible 5HKO&lt;/small&gt;</p>
+<h3>Cinderace</h3>
+<p>Likely: Heavy-Duty Boots, Libero, Tera Fire; Pyro Ball, Court Change, U-turn, Will-O-Wisp; speed 370</p>
+<table>
+<tr><th>answer</th><th>why</th><th>you hit</th><th>it hits you</th><th>speed</th><th>logged KO / KO&#x27;d</th></tr>
+<tr><td>Great Tusk</td><td>survives a hit and OHKOs</td><td>Headlong Rush 160–189%</td><td>Pyro Ball 37–44%</td><td>300</td><td>107 / 35</td></tr>
+<tr><td>Kyurem</td><td>survives a hit and OHKOs</td><td>Earth Power 124–146%</td><td>Pyro Ball 51–60%</td><td>317</td><td>37 / 60</td></tr>
+<tr><td>Zapdos</td><td>takes &lt; 50% and 2HKOs</td><td>Hurricane 61–72%</td><td>Pyro Ball 38–45%</td><td>236</td><td>43 / 60</td></tr>
+<tr><td>Kingambit</td><td>trades: 2HKOs, survives one hit</td><td>Sucker Punch 55–65%</td><td>Pyro Ball 82–97%</td><td>165</td><td>38 / 31</td></tr>
+</table>
+<p>&lt;small&gt;200 Atk Great Tusk Headlong Rush vs. 0 HP / 0 Def Cinderace: 482-570 (160.1 - 189.3%) -- guaranteed OHKO&lt;/small&gt;</p>
+<p>&lt;small&gt;252 Atk Cinderace Pyro Ball vs. 56 HP / 0 Def Great Tusk: 144-169 (37.4 - 43.8%) -- 99.9% chance to 3HKO after Leftovers recovery&lt;/small&gt;</p>
+<h3>Landorus-Therian</h3>
+<p>Likely: Rocky Helmet, Intimidate, Tera Water; Stealth Rock, Taunt, Earth Power, Grass Knot; speed 309</p>
+<table>
+<tr><th>answer</th><th>why</th><th>you hit</th><th>it hits you</th><th>speed</th><th>logged KO / KO&#x27;d</th></tr>
+<tr><td>Kyurem</td><td>outspeeds and OHKOs</td><td>Blizzard 339–400%</td><td>Earth Power 28–33%</td><td>317</td><td>65 / 9</td></tr>
+<tr><td>Zapdos</td><td>walls it (takes &lt; 34%)</td><td>Hurricane 46–54%</td><td>Grass Knot 9–10%</td><td>236</td><td>75 / 25</td></tr>
+<tr><td>Great Tusk</td><td>trades: 2HKOs, survives one hit</td><td>Ice Spinner 96–114%</td><td>Grass Knot 77–91%</td><td>300</td><td>129 / 91</td></tr>
+<tr><td>Slowking-Galar</td><td>no good answer</td><td>Sludge Bomb 16–20%</td><td>Earth Power 37–43%</td><td>58</td><td>1 / 78</td></tr>
+</table>
+<p>&lt;small&gt;252 SpA Choice Specs Kyurem Blizzard vs. 252 HP / 0 SpD Landorus-Therian: 1296-1528 (339.2 - 400%) -- guaranteed OHKO&lt;/small&gt;</p>
+<p>&lt;small&gt;0 SpA Landorus-Therian Earth Power vs. 0 HP / 4 SpD Kyurem: 109-130 (27.8 - 33.2%) -- guaranteed 4HKO&lt;/small&gt;</p>
+<h3>Iron Treads</h3>
+<p>Likely: Booster Energy, Quark Drive, Tera Ghost; Rapid Spin, Earthquake, Stealth Rock, Ice Spinner; speed 342</p>
+<table>
+<tr><th>answer</th><th>why</th><th>you hit</th><th>it hits you</th><th>speed</th><th>logged KO / KO&#x27;d</th></tr>
+<tr><td>Kyurem</td><td>survives a hit and OHKOs</td><td>Earth Power 122–144%</td><td>Earthquake 41–49%</td><td>317</td><td>87 / 33</td></tr>
+<tr><td>Great Tusk</td><td>survives a hit and OHKOs</td><td>Close Combat 102–120%</td><td>Ice Spinner 32–38%</td><td>300</td><td>128 / 39</td></tr>
+<tr><td>Kingambit</td><td>trades: 2HKOs, survives one hit</td><td>Low Kick 79–93%</td><td>Earthquake 68–80%</td><td>165</td><td>51 / 46</td></tr>
+<tr><td>Zapdos</td><td>no good answer</td><td>Hurricane 30–36%</td><td>Ice Spinner 33–39%</td><td>236</td><td>57 / 81</td></tr>
+</table>
+<p>&lt;small&gt;252 SpA Choice Specs Kyurem Earth Power vs. 0 HP / 4 SpD Iron Treads: 392-462 (122.1 - 143.9%) -- guaranteed OHKO&lt;/small&gt;</p>
+<p>&lt;small&gt;252 Atk Iron Treads Earthquake vs. 0 HP / 0 Def Kyurem: 160-190 (40.9 - 48.5%) -- guaranteed 3HKO&lt;/small&gt;</p>
+<h3>Glimmora</h3>
+<p>Likely: Red Card, Toxic Debris, Tera Ghost; Earth Power, Stealth Rock, Power Gem, Spikes; speed 298</p>
+<table>
+<tr><th>answer</th><th>why</th><th>you hit</th><th>it hits you</th><th>speed</th><th>logged KO / KO&#x27;d</th></tr>
+<tr><td>Great Tusk</td><td>outspeeds and OHKOs</td><td>Headlong Rush 271–321%</td><td>Earth Power 43–50%</td><td>300</td><td>40 / 8</td></tr>
+<tr><td>Kyurem</td><td>outspeeds and OHKOs</td><td>Earth Power 228–268%</td><td>Power Gem 74–86%</td><td>317</td><td>87 / 5</td></tr>
+<tr><td>Kingambit</td><td>survives a hit and OHKOs</td><td>Iron Head 106–125%</td><td>Earth Power 60–71%</td><td>165</td><td>122 / 56</td></tr>
+<tr><td>Slowking-Galar</td><td>no good answer</td><td>Sludge Bomb 10–12%</td><td>Earth Power 36–42%</td><td>58</td><td>16 / 64</td></tr>
+</table>
+<p>&lt;small&gt;200 Atk Great Tusk Headlong Rush vs. 0 HP / 0 Def Glimmora: 832-984 (271 - 320.5%) -- guaranteed OHKO&lt;/small&gt;</p>
+<p>&lt;small&gt;252 SpA Glimmora Earth Power vs. 56 HP / 0 SpD Great Tusk: 164-193 (42.5 - 50.1%) -- guaranteed 3HKO after Leftovers recovery&lt;/small&gt;</p>
+<h2>Decision rules mined from the logs</h2>
+<p>1253 rules tested as one family (each arm n &gt;= 15); 140 survive Benjamini-Hochberg at q = 0.1. Each rule shows both arms with n, the difference with its 95% CI, and the Benjamini–Hochberg q-value. Only survivors appear. &#x27;Alive&#x27; rules compare battles with the same number of mons left on each side at that turn (Mantel–Haenszel), so they measure which mon is missing, not who is ahead.</p>
+<h3>Leads</h3>
+<p>&bull; <strong>vs snow</strong> – leading Zapdos: 31% (n=16) vs other leads: 77% (n=60); <strong>-45.4 pts</strong> [-64.7, -18.2], q=0.037</p>
+<p>&bull; <strong>vs teams with Kyurem</strong> – leading Kingambit: 38% (n=48) vs other leads: 61% (n=224); <strong>-23.2 pts</strong> [-37.0, -7.6], q=0.059</p>
+<p>&bull; <strong>vs teams with Kyurem</strong> – leading Great Tusk: 74% (n=46) vs other leads: 53% (n=226); <strong>+20.8 pts</strong> [+5.3, +33.2], q=0.094</p>
+<p>&bull; <strong>vs teams with Dragapult</strong> – leading Zapdos: 92% (n=38) vs other leads: 72% (n=214); <strong>+19.7 pts</strong> [+5.6, +27.9], q=0.084</p>
+<p>&bull; <strong>vs teams with Hatterene</strong> – leading Kingambit: 61% (n=85) vs other leads: 75% (n=414); <strong>-13.9 pts</strong> [-25.3, -3.3], q=0.098</p>
+<p>&bull; <strong>all battles</strong> – leading Slowking-Galar: 75% (n=435) vs other leads: 68% (n=2215); <strong>+6.4 pts</strong> [+1.7, +10.7], q=0.091</p>
+<h3>Terastallization</h3>
+<p>&bull; <strong>vs teams with Cinderace</strong> – Tera on Zapdos: 32% (n=37) vs Tera on another mon: 59% (n=289); <strong>-26.7 pts</strong> [-40.7, -9.6], q=0.046</p>
+<p>&bull; <strong>vs teams with Raging Bolt</strong> – Tera on Kingambit: 42% (n=40) vs Tera on another mon: 66% (n=375); <strong>-23.9 pts</strong> [-38.6, -7.8], q=0.068</p>
+<p>&bull; <strong>vs teams with Iron Valiant</strong> – Tera on Great Tusk: 55% (n=130) vs Tera on another mon: 72% (n=380); <strong>-16.7 pts</strong> [-26.3, -7.2], q=0.022</p>
+<p>&bull; <strong>vs teams with Dragapult</strong> – Tera on Kyurem: 63% (n=68) vs Tera on another mon: 80% (n=183); <strong>-16.5 pts</strong> [-29.5, -4.3], q=0.091</p>
+<p>&bull; <strong>vs teams with Gliscor</strong> – Tera by turn 5: 76% (n=367) vs later or no Tera: 90% (n=77); <strong>-13.9 pts</strong> [-20.7, -4.2], q=0.078</p>
+<p>&bull; <strong>all battles</strong> – no Tera at all: 59% (n=140) vs Tera used: 70% (n=2510); <strong>-11.4 pts</strong> [-19.9, -3.4], q=0.077</p>
+<h3>Who to preserve (compared at equal material)</h3>
+<p>&bull; <strong>vs rain</strong> – Kingambit alive at turn 10: 79% (n=75) vs Kingambit already down: 30% (n=37); <strong>+49.3 pts</strong> (at equal material) [+30.8, +67.9], q=0.001</p>
+<p>&bull; <strong>vs teams with Corviknight</strong> – Zapdos alive at turn 5: 87% (n=327) vs Zapdos already down: 40% (n=15); <strong>+38.1 pts</strong> (at equal material) [+10.0, +66.2], q=0.068</p>
+<p>&bull; <strong>vs sun</strong> – Slowking-Galar alive at turn 5: 52% (n=141) vs Slowking-Galar already down: 65% (n=23); <strong>-36.8 pts</strong> (at equal material) [-57.8, -15.7], q=0.068</p>
+<p>&bull; <strong>vs sun</strong> – Kingambit alive at turn 5: 59% (n=146) vs Kingambit already down: 17% (n=18); <strong>+36.5 pts</strong> (at equal material) [+19.6, +53.4], q=0.086</p>
+<p>&bull; <strong>vs teams with Landorus-Therian</strong> – Zapdos alive at turn 5: 68% (n=380) vs Zapdos already down: 19% (n=37); <strong>+35.5 pts</strong> (at equal material) [+20.2, +50.8], q=0.007</p>
+<p>&bull; <strong>vs teams with Ting-Lu</strong> – Kingambit alive at turn 20: 83% (n=53) vs Kingambit already down: 47% (n=92); <strong>+34.2 pts</strong> (at equal material) [+21.8, +46.6], q=0.003</p>
+<p>&bull; <strong>vs rain</strong> – Slowking-Galar alive at turn 15: 52% (n=31) vs Slowking-Galar already down: 66% (n=64); <strong>-32.1 pts</strong> (at equal material) [-50.6, -13.5], q=0.068</p>
+<p>&bull; <strong>vs teams with Cinderace</strong> – Kyurem alive at turn 5: 61% (n=259) vs Kyurem already down: 36% (n=67); <strong>+31.9 pts</strong> (at equal material) [+19.6, +44.2], q=0.002</p>
+<p>&bull; … 96 more in the full list (plan JSON / HTML appendix)</p>
+<h3>Who must not fall first</h3>
+<p>&bull; <strong>vs teams with Kyurem</strong> – Kingambit first to faint: 24% (n=29) vs another mon first: 60% (n=243); <strong>-36.4 pts</strong> [-49.7, -17.3], q=0.010</p>
+<p>&bull; <strong>vs sun</strong> – Kingambit first to faint: 24% (n=17) vs another mon first: 57% (n=145); <strong>-33.7 pts</strong> [-49.7, -8.6], q=0.096</p>
+<p>&bull; <strong>vs sun</strong> – Cinderace first to faint: 30% (n=27) vs another mon first: 59% (n=135); <strong>-28.9 pts</strong> [-44.8, -8.2], q=0.096</p>
+<p>&bull; <strong>vs teams with Kyurem</strong> – Zapdos first to faint: 34% (n=47) vs another mon first: 61% (n=225); <strong>-27.3 pts</strong> [-40.7, -11.6], q=0.027</p>
+<p>&bull; <strong>vs teams with Glimmora</strong> – Zapdos first to faint: 47% (n=45) vs another mon first: 70% (n=313); <strong>-23.3 pts</strong> [-37.9, -8.1], q=0.056</p>
+<p>&bull; <strong>vs teams with Cinderace</strong> – Slowking-Galar first to faint: 75% (n=53) vs another mon first: 52% (n=272); <strong>+23.3 pts</strong> [+9.0, +34.5], q=0.042</p>
+<p>&bull; <strong>vs teams with Landorus-Therian</strong> – Zapdos first to faint: 45% (n=53) vs another mon first: 66% (n=361); <strong>-20.6 pts</strong> [-34.1, -6.5], q=0.073</p>
+<p>&bull; <strong>vs balance</strong> – Zapdos first to faint: 59% (n=51) vs another mon first: 79% (n=401); <strong>-20.0 pts</strong> [-34.1, -6.8], q=0.047</p>
+<p>&bull; … 16 more in the full list (plan JSON / HTML appendix)</p>
+<h2>How to read this</h2>
+<p>&bull; <strong>n</strong> is battles. Intervals are 95%: Wilson for single win rates, Newcombe for raw differences, Mantel–Haenszel (Sato variance) for equal-material differences (equal material = same number of mons left on each side).</p>
+<p>&bull; <strong>q</strong> is the false-discovery-adjusted p-value over every rule tested for this team (1253 tests). Rules with q &gt; 0.1 are hidden.</p>
+<p>&bull; Data: all pilots (scripted 2486, metamon:Abra 94, metamon 30, subproc 28, metamon:Kadabra3 6, metamon:SmallRLGen9Beta 6); fewer than 400 battles with the humanlike pilot metamon:Abra. Opponent policies: scripted 2491, metamon:Abra 34, subproc 28, foulplay 27, metamon 26, metamon:SmallRLGen9Beta 26, metamon:Kakuna 18.</p>
+<p>&bull; <code>pokelab plan --vs &quot;six species&quot;</code> answers for one opponent team from this plan.</p><details><summary>All surviving rules (140)</summary><table><tr><th>family</th><th>scope</th><th>rule</th><th>A</th><th>B</th><th>diff [95% CI]</th><th>q</th></tr>
+<tr><td>alive</td><td>all battles</td><td>Slowking-Galar alive at turn 5 vs Slowking-Galar already down (at equal material)</td><td>69% n=2284</td><td>72% n=366</td><td>-17.2 [-22.3, -12.0]</td><td>0.000</td></tr>
+<tr><td>alive</td><td>all battles</td><td>Slowking-Galar alive at turn 10 vs Slowking-Galar already down (at equal material)</td><td>70% n=1779</td><td>67% n=862</td><td>-9.7 [-13.2, -6.1]</td><td>0.000</td></tr>
+<tr><td>alive</td><td>vs bulky offense</td><td>Slowking-Galar alive at turn 10 vs Slowking-Galar already down (at equal material)</td><td>74% n=782</td><td>77% n=338</td><td>-14.3 [-19.6, -9.0]</td><td>0.000</td></tr>
+<tr><td>alive</td><td>vs bulky offense</td><td>Slowking-Galar alive at turn 5 vs Slowking-Galar already down (at equal material)</td><td>74% n=981</td><td>81% n=144</td><td>-21.6 [-29.1, -14.0]</td><td>0.001</td></tr>
+<tr><td>alive</td><td>all battles</td><td>Slowking-Galar alive at turn 15 vs Slowking-Galar already down (at equal material)</td><td>72% n=1038</td><td>67% n=1232</td><td>-7.9 [-11.2, -4.5]</td><td>0.001</td></tr>
+<tr><td>alive</td><td>vs rain</td><td>Kingambit alive at turn 10 vs Kingambit already down (at equal material)</td><td>79% n=75</td><td>30% n=37</td><td>+49.3 [+30.8, +67.9]</td><td>0.001</td></tr>
+<tr><td>alive</td><td>vs teams with Ogerpon-Wellspring</td><td>Slowking-Galar alive at turn 10 vs Slowking-Galar already down (at equal material)</td><td>73% n=357</td><td>77% n=211</td><td>-18.6 [-26.5, -10.7]</td><td>0.002</td></tr>
+<tr><td>alive</td><td>vs teams with Cinderace</td><td>Kyurem alive at turn 5 vs Kyurem already down (at equal material)</td><td>61% n=259</td><td>36% n=67</td><td>+31.9 [+19.6, +44.2]</td><td>0.002</td></tr>
+<tr><td>alive</td><td>vs teams with Kingambit</td><td>Slowking-Galar alive at turn 15 vs Slowking-Galar already down (at equal material)</td><td>68% n=419</td><td>68% n=342</td><td>-13.1 [-18.7, -7.4]</td><td>0.003</td></tr>
+<tr><td>alive</td><td>vs teams with Ting-Lu</td><td>Kingambit alive at turn 10 vs Kingambit already down (at equal material)</td><td>77% n=206</td><td>50% n=107</td><td>+24.8 [+13.7, +35.8]</td><td>0.003</td></tr>
+<tr><td>alive</td><td>vs teams with Gholdengo</td><td>Kingambit alive at turn 10 vs Kingambit already down (at equal material)</td><td>78% n=533</td><td>49% n=214</td><td>+16.4 [+8.5, +24.3]</td><td>0.003</td></tr>
+<tr><td>alive</td><td>vs teams with Hatterene</td><td>Slowking-Galar alive at turn 5 vs Slowking-Galar already down (at equal material)</td><td>71% n=443</td><td>88% n=56</td><td>-30.1 [-40.6, -19.6]</td><td>0.003</td></tr>
+<tr><td>alive</td><td>vs teams with Cinderace</td><td>Kyurem alive at turn 10 vs Kyurem already down (at equal material)</td><td>71% n=175</td><td>38% n=151</td><td>+22.7 [+12.2, +33.3]</td><td>0.003</td></tr>
+<tr><td>alive</td><td>vs teams with Ting-Lu</td><td>Kingambit alive at turn 20 vs Kingambit already down (at equal material)</td><td>83% n=53</td><td>47% n=92</td><td>+34.2 [+21.8, +46.6]</td><td>0.003</td></tr>
+<tr><td>alive</td><td>vs teams with Hatterene</td><td>Kingambit alive at turn 10 vs Kingambit already down (at equal material)</td><td>82% n=340</td><td>52% n=156</td><td>+18.6 [+9.5, +27.6]</td><td>0.003</td></tr>
+<tr><td>alive</td><td>all battles</td><td>Kingambit alive at turn 10 vs Kingambit already down (at equal material)</td><td>75% n=1952</td><td>55% n=689</td><td>+8.2 [+4.2, +12.3]</td><td>0.004</td></tr>
+<tr><td>alive</td><td>vs teams with Raging Bolt</td><td>Kingambit alive at turn 10 vs Kingambit already down (at equal material)</td><td>72% n=305</td><td>42% n=111</td><td>+21.9 [+11.2, +32.7]</td><td>0.004</td></tr>
+<tr><td>alive</td><td>all battles</td><td>Cinderace alive at turn 10 vs Cinderace already down (at equal material)</td><td>71% n=1924</td><td>66% n=717</td><td>-7.9 [-11.6, -4.1]</td><td>0.005</td></tr>
+<tr><td>alive</td><td>vs teams with Ogerpon-Wellspring</td><td>Kingambit alive at turn 15 vs Kingambit already down (at equal material)</td><td>81% n=309</td><td>58% n=175</td><td>+16.9 [+8.6, +25.2]</td><td>0.006</td></tr>
+<tr><td>alive</td><td>vs teams with Raging Bolt</td><td>Slowking-Galar alive at turn 10 vs Slowking-Galar already down (at equal material)</td><td>61% n=276</td><td>71% n=140</td><td>-19.3 [-28.2, -10.3]</td><td>0.007</td></tr>
+<tr><td>alive</td><td>vs teams with Hatterene</td><td>Kingambit alive at turn 5 vs Kingambit already down (at equal material)</td><td>76% n=446</td><td>47% n=53</td><td>+27.1 [+13.2, +41.0]</td><td>0.007</td></tr>
+<tr><td>alive</td><td>vs teams with Ceruledge</td><td>Kingambit alive at turn 10 vs Kingambit already down (at equal material)</td><td>63% n=198</td><td>29% n=58</td><td>+30.3 [+16.4, +44.2]</td><td>0.007</td></tr>
+<tr><td>alive</td><td>vs teams with Landorus-Therian</td><td>Zapdos alive at turn 5 vs Zapdos already down (at equal material)</td><td>68% n=380</td><td>19% n=37</td><td>+35.5 [+20.2, +50.8]</td><td>0.007</td></tr>
+<tr><td>alive</td><td>vs teams with Great Tusk</td><td>Slowking-Galar alive at turn 5 vs Slowking-Galar already down (at equal material)</td><td>63% n=726</td><td>67% n=126</td><td>-19.1 [-28.2, -10.0]</td><td>0.008</td></tr>
+<tr><td>alive</td><td>vs teams with Raging Bolt</td><td>Slowking-Galar alive at turn 15 vs Slowking-Galar already down (at equal material)</td><td>57% n=129</td><td>67% n=214</td><td>-18.8 [-28.2, -9.3]</td><td>0.008</td></tr>
+<tr><td>alive</td><td>vs teams with Cinderace</td><td>Slowking-Galar alive at turn 5 vs Slowking-Galar already down (at equal material)</td><td>54% n=278</td><td>71% n=48</td><td>-31.8 [-46.0, -17.7]</td><td>0.009</td></tr>
+<tr><td>alive</td><td>vs teams with Landorus-Therian</td><td>Slowking-Galar alive at turn 15 vs Slowking-Galar already down (at equal material)</td><td>62% n=163</td><td>60% n=172</td><td>-19.6 [-28.6, -10.7]</td><td>0.010</td></tr>
+<tr><td>alive</td><td>vs teams with Kingambit</td><td>Slowking-Galar alive at turn 20 vs Slowking-Galar already down (at equal material)</td><td>65% n=132</td><td>73% n=170</td><td>-17.7 [-27.0, -8.5]</td><td>0.014</td></tr>
+<tr><td>alive</td><td>vs bulky offense</td><td>Slowking-Galar alive at turn 20 vs Slowking-Galar already down (at equal material)</td><td>70% n=159</td><td>77% n=202</td><td>-16.2 [-25.1, -7.3]</td><td>0.014</td></tr>
+<tr><td>alive</td><td>vs teams with Hatterene</td><td>Kyurem alive at turn 5 vs Kyurem already down (at equal material)</td><td>77% n=427</td><td>50% n=72</td><td>+22.4 [+10.0, +34.8]</td><td>0.014</td></tr>
+<tr><td>alive</td><td>vs teams with Iron Treads</td><td>Slowking-Galar alive at turn 5 vs Slowking-Galar already down (at equal material)</td><td>68% n=329</td><td>77% n=73</td><td>-25.2 [-37.1, -13.3]</td><td>0.019</td></tr>
+<tr><td>alive</td><td>vs bulky offense</td><td>Slowking-Galar alive at turn 15 vs Slowking-Galar already down (at equal material)</td><td>74% n=483</td><td>73% n=484</td><td>-8.8 [-13.6, -4.0]</td><td>0.019</td></tr>
+<tr><td>alive</td><td>vs teams with Gholdengo</td><td>Slowking-Galar alive at turn 10 vs Slowking-Galar already down (at equal material)</td><td>69% n=465</td><td>71% n=282</td><td>-11.8 [-18.1, -5.4]</td><td>0.020</td></tr>
+<tr><td>alive</td><td>vs teams with Ogerpon-Wellspring</td><td>Slowking-Galar alive at turn 5 vs Slowking-Galar already down (at equal material)</td><td>73% n=483</td><td>80% n=86</td><td>-20.7 [-30.6, -10.7]</td><td>0.022</td></tr>
+<tr><td>alive</td><td>vs teams with Ogerpon-Wellspring</td><td>Slowking-Galar alive at turn 15 vs Slowking-Galar already down (at equal material)</td><td>70% n=184</td><td>74% n=300</td><td>-13.9 [-21.8, -6.0]</td><td>0.023</td></tr>
+<tr><td>alive</td><td>vs bulky offense</td><td>Zapdos alive at turn 5 vs Zapdos already down (at equal material)</td><td>77% n=1055</td><td>47% n=70</td><td>+20.9 [+8.6, +33.2]</td><td>0.023</td></tr>
+<tr><td>alive</td><td>vs teams with Dragapult</td><td>Slowking-Galar alive at turn 10 vs Slowking-Galar already down (at equal material)</td><td>73% n=181</td><td>82% n=71</td><td>-23.1 [-33.7, -12.6]</td><td>0.023</td></tr>
+<tr><td>alive</td><td>vs teams with Hatterene</td><td>Slowking-Galar alive at turn 10 vs Slowking-Galar already down (at equal material)</td><td>72% n=372</td><td>75% n=124</td><td>-15.9 [-23.8, -7.9]</td><td>0.023</td></tr>
+<tr><td>alive</td><td>vs teams with Ting-Lu</td><td>Cinderace alive at turn 10 vs Cinderace already down (at equal material)</td><td>67% n=256</td><td>70% n=57</td><td>-25.3 [-36.5, -14.0]</td><td>0.026</td></tr>
+<tr><td>alive</td><td>vs teams with Hatterene</td><td>Cinderace alive at turn 10 vs Cinderace already down (at equal material)</td><td>72% n=355</td><td>74% n=141</td><td>-14.4 [-22.1, -6.8]</td><td>0.027</td></tr>
+<tr><td>alive</td><td>all battles</td><td>Zapdos alive at turn 5 vs Zapdos already down (at equal material)</td><td>71% n=2424</td><td>48% n=226</td><td>+11.5 [+4.6, +18.3]</td><td>0.028</td></tr>
+<tr><td>alive</td><td>all battles</td><td>Slowking-Galar alive at turn 20 vs Slowking-Galar already down (at equal material)</td><td>74% n=351</td><td>68% n=523</td><td>-9.7 [-15.4, -3.9]</td><td>0.028</td></tr>
+<tr><td>alive</td><td>vs teams with Great Tusk</td><td>Kingambit alive at turn 10 vs Kingambit already down (at equal material)</td><td>69% n=710</td><td>36% n=139</td><td>+14.8 [+5.9, +23.6]</td><td>0.028</td></tr>
+<tr><td>alive</td><td>vs teams with Landorus-Therian</td><td>Great Tusk alive at turn 15 vs Great Tusk already down (at equal material)</td><td>82% n=90</td><td>53% n=245</td><td>+19.6 [+8.7, +30.5]</td><td>0.028</td></tr>
+<tr><td>alive</td><td>vs teams with Kyurem</td><td>Kyurem alive at turn 15 vs Kyurem already down (at equal material)</td><td>80% n=92</td><td>43% n=130</td><td>+21.9 [+9.3, +34.5]</td><td>0.029</td></tr>
+<tr><td>alive</td><td>vs teams with Great Tusk</td><td>Kingambit alive at turn 5 vs Kingambit already down (at equal material)</td><td>66% n=792</td><td>35% n=60</td><td>+22.4 [+9.2, +35.5]</td><td>0.036</td></tr>
+<tr><td>alive</td><td>vs teams with Dragonite</td><td>Cinderace alive at turn 10 vs Cinderace already down (at equal material)</td><td>70% n=488</td><td>70% n=172</td><td>-13.4 [-21.0, -5.8]</td><td>0.037</td></tr>
+<tr><td>alive</td><td>vs teams with Raging Bolt</td><td>Slowking-Galar alive at turn 5 vs Slowking-Galar already down (at equal material)</td><td>62% n=363</td><td>77% n=53</td><td>-26.2 [-39.5, -12.8]</td><td>0.037</td></tr>
+<tr><td>alive</td><td>vs teams with Raging Bolt</td><td>Kingambit alive at turn 15 vs Kingambit already down (at equal material)</td><td>76% n=191</td><td>47% n=152</td><td>+17.8 [+7.0, +28.6]</td><td>0.037</td></tr>
+<tr><td>alive</td><td>vs teams with Ting-Lu</td><td>Slowking-Galar alive at turn 10 vs Slowking-Galar already down (at equal material)</td><td>66% n=208</td><td>70% n=105</td><td>-19.0 [-29.7, -8.4]</td><td>0.037</td></tr>
+<tr><td>alive</td><td>vs teams with Ceruledge</td><td>Kingambit alive at turn 15 vs Kingambit already down (at equal material)</td><td>66% n=132</td><td>30% n=70</td><td>+26.3 [+11.1, +41.5]</td><td>0.039</td></tr>
+<tr><td>alive</td><td>vs teams with Iron Valiant</td><td>Great Tusk alive at turn 10 vs Great Tusk already down (at equal material)</td><td>79% n=351</td><td>52% n=246</td><td>+13.6 [+5.2, +22.0]</td><td>0.039</td></tr>
+<tr><td>alive</td><td>vs teams with Landorus-Therian</td><td>Slowking-Galar alive at turn 5 vs Slowking-Galar already down (at equal material)</td><td>62% n=356</td><td>72% n=61</td><td>-23.9 [-36.8, -11.1]</td><td>0.039</td></tr>
+<tr><td>alive</td><td>vs teams with Great Tusk</td><td>Kyurem alive at turn 5 vs Kyurem already down (at equal material)</td><td>66% n=700</td><td>53% n=152</td><td>+14.5 [+5.7, +23.3]</td><td>0.039</td></tr>
+<tr><td>alive</td><td>vs teams with Kingambit</td><td>Kyurem alive at turn 10 vs Kyurem already down (at equal material)</td><td>76% n=561</td><td>57% n=326</td><td>+10.7 [+4.0, +17.4]</td><td>0.039</td></tr>
+<tr><td>alive</td><td>vs teams with Ting-Lu</td><td>Kingambit alive at turn 15 vs Kingambit already down (at equal material)</td><td>78% n=137</td><td>55% n=143</td><td>+19.1 [+7.9, +30.3]</td><td>0.039</td></tr>
+<tr><td>alive</td><td>vs bulky offense</td><td>Cinderace alive at turn 10 vs Cinderace already down (at equal material)</td><td>75% n=832</td><td>72% n=288</td><td>-9.7 [-15.4, -4.1]</td><td>0.042</td></tr>
+<tr><td>alive</td><td>vs teams with Ting-Lu</td><td>Slowking-Galar alive at turn 15 vs Slowking-Galar already down (at equal material)</td><td>64% n=114</td><td>67% n=166</td><td>-17.3 [-27.7, -6.8]</td><td>0.050</td></tr>
+<tr><td>alive</td><td>vs teams with Gholdengo</td><td>Kingambit alive at turn 5 vs Kingambit already down (at equal material)</td><td>73% n=685</td><td>39% n=66</td><td>+20.5 [+7.4, +33.6]</td><td>0.050</td></tr>
+<tr><td>alive</td><td>vs hyper offense</td><td>Kingambit alive at turn 15 vs Kingambit already down (at equal material)</td><td>68% n=260</td><td>48% n=170</td><td>+14.5 [+5.2, +23.8]</td><td>0.051</td></tr>
+<tr><td>alive</td><td>all battles</td><td>Kingambit alive at turn 5 vs Kingambit already down (at equal material)</td><td>71% n=2397</td><td>52% n=253</td><td>+9.7 [+3.2, +16.2]</td><td>0.055</td></tr>
+<tr><td>alive</td><td>vs teams with Iron Treads</td><td>Slowking-Galar alive at turn 15 vs Slowking-Galar already down (at equal material)</td><td>68% n=90</td><td>71% n=247</td><td>-15.2 [-25.4, -5.0]</td><td>0.055</td></tr>
+<tr><td>alive</td><td>vs bulky offense</td><td>Zapdos alive at turn 10 vs Zapdos already down (at equal material)</td><td>78% n=900</td><td>60% n=220</td><td>+9.7 [+3.0, +16.3]</td><td>0.059</td></tr>
+<tr><td>alive</td><td>vs teams with Samurott-Hisui</td><td>Zapdos alive at turn 5 vs Zapdos already down (at equal material)</td><td>73% n=344</td><td>34% n=35</td><td>+28.3 [+10.8, +45.8]</td><td>0.060</td></tr>
+<tr><td>alive</td><td>vs hyper offense</td><td>Slowking-Galar alive at turn 15 vs Slowking-Galar already down (at equal material)</td><td>57% n=155</td><td>62% n=275</td><td>-13.9 [-22.7, -5.1]</td><td>0.060</td></tr>
+<tr><td>alive</td><td>vs teams with Gholdengo</td><td>Slowking-Galar alive at turn 5 vs Slowking-Galar already down (at equal material)</td><td>70% n=632</td><td>71% n=119</td><td>-15.0 [-24.1, -6.0]</td><td>0.062</td></tr>
+<tr><td>alive</td><td>vs hyper offense</td><td>Kingambit alive at turn 10 vs Kingambit already down (at equal material)</td><td>66% n=397</td><td>39% n=106</td><td>+16.5 [+5.7, +27.3]</td><td>0.065</td></tr>
+<tr><td>alive</td><td>all battles</td><td>Kyurem alive at turn 10 vs Kyurem already down (at equal material)</td><td>75% n=1593</td><td>61% n=1048</td><td>+5.2 [+1.6, +8.8]</td><td>0.068</td></tr>
+<tr><td>alive</td><td>vs teams with Great Tusk</td><td>Cinderace alive at turn 10 vs Cinderace already down (at equal material)</td><td>64% n=584</td><td>62% n=265</td><td>-9.9 [-16.5, -3.3]</td><td>0.068</td></tr>
+<tr><td>alive</td><td>vs teams with Corviknight</td><td>Zapdos alive at turn 5 vs Zapdos already down (at equal material)</td><td>87% n=327</td><td>40% n=15</td><td>+38.1 [+10.0, +66.2]</td><td>0.068</td></tr>
+<tr><td>alive</td><td>vs sun</td><td>Slowking-Galar alive at turn 5 vs Slowking-Galar already down (at equal material)</td><td>52% n=141</td><td>65% n=23</td><td>-36.8 [-57.8, -15.7]</td><td>0.068</td></tr>
+<tr><td>alive</td><td>vs rain</td><td>Slowking-Galar alive at turn 15 vs Slowking-Galar already down (at equal material)</td><td>52% n=31</td><td>66% n=64</td><td>-32.1 [-50.6, -13.5]</td><td>0.068</td></tr>
+<tr><td>alive</td><td>vs teams with Gliscor</td><td>Slowking-Galar alive at turn 10 vs Slowking-Galar already down (at equal material)</td><td>77% n=310</td><td>80% n=134</td><td>-13.2 [-21.2, -5.1]</td><td>0.070</td></tr>
+<tr><td>alive</td><td>vs teams with Ting-Lu</td><td>Slowking-Galar alive at turn 20 vs Slowking-Galar already down (at equal material)</td><td>61% n=41</td><td>60% n=104</td><td>-25.2 [-39.4, -11.1]</td><td>0.072</td></tr>
+<tr><td>alive</td><td>vs balance</td><td>Cinderace alive at turn 20 vs Cinderace already down (at equal material)</td><td>79% n=92</td><td>77% n=128</td><td>-15.3 [-25.8, -4.9]</td><td>0.075</td></tr>
+<tr><td>alive</td><td>vs rain</td><td>Kingambit alive at turn 5 vs Kingambit already down (at equal material)</td><td>67% n=94</td><td>39% n=18</td><td>+37.4 [+16.0, +58.7]</td><td>0.077</td></tr>
+<tr><td>alive</td><td>vs teams with Ogerpon-Wellspring</td><td>Kingambit alive at turn 10 vs Kingambit already down (at equal material)</td><td>78% n=451</td><td>59% n=117</td><td>+13.8 [+3.9, +23.6]</td><td>0.080</td></tr>
+<tr><td>alive</td><td>vs teams with Ogerpon-Wellspring</td><td>Kyurem alive at turn 10 vs Kyurem already down (at equal material)</td><td>80% n=374</td><td>64% n=194</td><td>+11.5 [+3.3, +19.6]</td><td>0.081</td></tr>
+<tr><td>alive</td><td>vs teams with Zamazenta</td><td>Kingambit alive at turn 10 vs Kingambit already down (at equal material)</td><td>74% n=696</td><td>40% n=78</td><td>+16.0 [+4.5, +27.5]</td><td>0.081</td></tr>
+<tr><td>alive</td><td>vs teams with Hatterene</td><td>Cinderace alive at turn 5 vs Cinderace already down (at equal material)</td><td>72% n=431</td><td>78% n=68</td><td>-18.0 [-28.5, -7.5]</td><td>0.081</td></tr>
+<tr><td>alive</td><td>vs teams with Hatterene</td><td>Cinderace alive at turn 15 vs Cinderace already down (at equal material)</td><td>76% n=214</td><td>68% n=198</td><td>-11.8 [-19.3, -4.2]</td><td>0.081</td></tr>
+<tr><td>alive</td><td>vs teams with Hatterene</td><td>Zapdos alive at turn 10 vs Zapdos already down (at equal material)</td><td>80% n=339</td><td>57% n=157</td><td>+11.7 [+3.1, +20.4]</td><td>0.081</td></tr>
+<tr><td>alive</td><td>vs teams with Kyurem</td><td>Kingambit alive at turn 5 vs Kingambit already down (at equal material)</td><td>61% n=242</td><td>23% n=30</td><td>+29.5 [+12.2, +46.7]</td><td>0.081</td></tr>
+<tr><td>alive</td><td>vs teams with Iron Valiant</td><td>Great Tusk alive at turn 15 vs Great Tusk already down (at equal material)</td><td>84% n=227</td><td>56% n=293</td><td>+11.4 [+3.5, +19.3]</td><td>0.082</td></tr>
+<tr><td>alive</td><td>vs teams with Hatterene</td><td>Slowking-Galar alive at turn 15 vs Slowking-Galar already down (at equal material)</td><td>74% n=227</td><td>70% n=185</td><td>-11.7 [-19.4, -4.1]</td><td>0.082</td></tr>
+<tr><td>alive</td><td>all battles</td><td>Kyurem alive at turn 5 vs Kyurem already down (at equal material)</td><td>71% n=2212</td><td>61% n=438</td><td>+7.1 [+2.0, +12.3]</td><td>0.083</td></tr>
+<tr><td>alive</td><td>vs sun</td><td>Kingambit alive at turn 5 vs Kingambit already down (at equal material)</td><td>59% n=146</td><td>17% n=18</td><td>+36.5 [+19.6, +53.4]</td><td>0.086</td></tr>
+<tr><td>alive</td><td>vs teams with Gliscor</td><td>Slowking-Galar alive at turn 20 vs Slowking-Galar already down (at equal material)</td><td>69% n=88</td><td>79% n=77</td><td>-18.3 [-30.4, -6.2]</td><td>0.089</td></tr>
+<tr><td>alive</td><td>vs teams with Hatterene</td><td>Kingambit alive at turn 15 vs Kingambit already down (at equal material)</td><td>86% n=178</td><td>62% n=234</td><td>+11.7 [+3.6, +19.7]</td><td>0.090</td></tr>
+<tr><td>alive</td><td>vs teams with Slowking-Galar</td><td>Kyurem alive at turn 15 vs Kyurem already down (at equal material)</td><td>91% n=85</td><td>61% n=98</td><td>+16.9 [+6.3, +27.5]</td><td>0.091</td></tr>
+<tr><td>alive</td><td>vs teams with Samurott-Hisui</td><td>Slowking-Galar alive at turn 5 vs Slowking-Galar already down (at equal material)</td><td>68% n=323</td><td>75% n=56</td><td>-20.5 [-33.4, -7.7]</td><td>0.091</td></tr>
+<tr><td>alive</td><td>vs teams with Ogerpon-Wellspring</td><td>Zapdos alive at turn 5 vs Zapdos already down (at equal material)</td><td>77% n=521</td><td>48% n=48</td><td>+20.3 [+5.2, +35.5]</td><td>0.092</td></tr>
+<tr><td>alive</td><td>all battles</td><td>Kingambit alive at turn 15 vs Kingambit already down (at equal material)</td><td>77% n=1304</td><td>59% n=966</td><td>+4.8 [+1.2, +8.4]</td><td>0.095</td></tr>
+<tr><td>alive</td><td>vs teams with Iron Treads</td><td>Slowking-Galar alive at turn 10 vs Slowking-Galar already down (at equal material)</td><td>69% n=196</td><td>71% n=204</td><td>-12.9 [-22.1, -3.6]</td><td>0.095</td></tr>
+<tr><td>alive</td><td>vs teams with Glimmora</td><td>Slowking-Galar alive at turn 5 vs Slowking-Galar already down (at equal material)</td><td>66% n=318</td><td>75% n=40</td><td>-23.2 [-37.9, -8.5]</td><td>0.095</td></tr>
+<tr><td>alive</td><td>vs teams with Kyurem</td><td>Zapdos alive at turn 5 vs Zapdos already down (at equal material)</td><td>62% n=233</td><td>23% n=39</td><td>+25.2 [+8.4, +42.0]</td><td>0.095</td></tr>
+<tr><td>alive</td><td>vs teams with Kyurem</td><td>Zapdos alive at turn 10 vs Zapdos already down (at equal material)</td><td>71% n=141</td><td>41% n=131</td><td>+16.5 [+4.4, +28.5]</td><td>0.096</td></tr>
+<tr><td>alive</td><td>vs sun</td><td>Kingambit alive at turn 10 vs Kingambit already down (at equal material)</td><td>60% n=139</td><td>17% n=24</td><td>+29.0 [+10.7, +47.3]</td><td>0.096</td></tr>
+<tr><td>alive</td><td>vs teams with Raging Bolt</td><td>Kingambit alive at turn 5 vs Kingambit already down (at equal material)</td><td>66% n=382</td><td>41% n=34</td><td>+23.3 [+6.3, +40.4]</td><td>0.097</td></tr>
+<tr><td>alive</td><td>vs teams with Raging Bolt</td><td>Kingambit alive at turn 20 vs Kingambit already down (at equal material)</td><td>80% n=50</td><td>45% n=66</td><td>+27.0 [+7.9, +46.0]</td><td>0.097</td></tr>
+<tr><td>alive</td><td>vs teams with Dragapult</td><td>Kyurem alive at turn 10 vs Kyurem already down (at equal material)</td><td>82% n=175</td><td>60% n=77</td><td>+18.5 [+5.1, +32.0]</td><td>0.097</td></tr>
+<tr><td>alive</td><td>vs teams with Darkrai</td><td>Kyurem alive at turn 5 vs Kyurem already down (at equal material)</td><td>68% n=334</td><td>44% n=61</td><td>+21.3 [+6.7, +35.9]</td><td>0.097</td></tr>
+<tr><td>alive</td><td>vs teams with Samurott-Hisui</td><td>Slowking-Galar alive at turn 10 vs Slowking-Galar already down (at equal material)</td><td>71% n=265</td><td>66% n=111</td><td>-14.1 [-23.6, -4.7]</td><td>0.098</td></tr>
+<tr><td>alive</td><td>vs teams with Darkrai</td><td>Kyurem alive at turn 15 vs Kyurem already down (at equal material)</td><td>81% n=106</td><td>53% n=235</td><td>+14.2 [+4.5, +23.9]</td><td>0.098</td></tr>
+<tr><td>first</td><td>all battles</td><td>Slowking-Galar first to faint vs another mon first</td><td>78% n=535</td><td>67% n=2100</td><td>+10.8 [+6.5, +14.7]</td><td>0.000</td></tr>
+<tr><td>first</td><td>vs bulky offense</td><td>Slowking-Galar first to faint vs another mon first</td><td>85% n=239</td><td>72% n=879</td><td>+12.6 [+6.7, +17.7]</td><td>0.004</td></tr>
+<tr><td>first</td><td>all battles</td><td>Zapdos first to faint vs another mon first</td><td>59% n=313</td><td>70% n=2322</td><td>-11.1 [-16.9, -5.5]</td><td>0.006</td></tr>
+<tr><td>first</td><td>vs teams with Kyurem</td><td>Kingambit first to faint vs another mon first</td><td>24% n=29</td><td>60% n=243</td><td>-36.4 [-49.7, -17.3]</td><td>0.010</td></tr>
+<tr><td>first</td><td>vs teams with Ogerpon-Wellspring</td><td>Zapdos first to faint vs another mon first</td><td>57% n=82</td><td>77% n=484</td><td>-20.0 [-31.3, -9.1]</td><td>0.012</td></tr>
+<tr><td>first</td><td>vs teams with Ogerpon-Wellspring</td><td>Slowking-Galar first to faint vs another mon first</td><td>86% n=134</td><td>71% n=432</td><td>+15.0 [+7.0, +21.6]</td><td>0.014</td></tr>
+<tr><td>first</td><td>vs teams with Kyurem</td><td>Zapdos first to faint vs another mon first</td><td>34% n=47</td><td>61% n=225</td><td>-27.3 [-40.7, -11.6]</td><td>0.027</td></tr>
+<tr><td>first</td><td>vs teams with Iron Valiant</td><td>Great Tusk first to faint vs another mon first</td><td>56% n=134</td><td>71% n=465</td><td>-15.2 [-24.5, -6.0]</td><td>0.028</td></tr>
+<tr><td>first</td><td>vs teams with Great Tusk</td><td>Kingambit first to faint vs another mon first</td><td>46% n=72</td><td>65% n=778</td><td>-19.1 [-30.6, -7.1]</td><td>0.039</td></tr>
+<tr><td>first</td><td>vs teams with Cinderace</td><td>Slowking-Galar first to faint vs another mon first</td><td>75% n=53</td><td>52% n=272</td><td>+23.3 [+9.0, +34.5]</td><td>0.042</td></tr>
+<tr><td>first</td><td>vs balance</td><td>Zapdos first to faint vs another mon first</td><td>59% n=51</td><td>79% n=401</td><td>-20.0 [-34.1, -6.8]</td><td>0.047</td></tr>
+<tr><td>first</td><td>vs teams with Iron Treads</td><td>Slowking-Galar first to faint vs another mon first</td><td>82% n=103</td><td>66% n=298</td><td>+15.8 [+5.8, +24.2]</td><td>0.047</td></tr>
+<tr><td>first</td><td>vs teams with Glimmora</td><td>Zapdos first to faint vs another mon first</td><td>47% n=45</td><td>70% n=313</td><td>-23.3 [-37.9, -8.1]</td><td>0.056</td></tr>
+<tr><td>first</td><td>vs teams with Gholdengo</td><td>Slowking-Galar first to faint vs another mon first</td><td>80% n=148</td><td>67% n=600</td><td>+12.4 [+4.3, +19.3]</td><td>0.057</td></tr>
+<tr><td>first</td><td>vs teams with Zamazenta</td><td>Kingambit first to faint vs another mon first</td><td>53% n=55</td><td>72% n=720</td><td>-18.8 [-32.1, -5.8]</td><td>0.072</td></tr>
+<tr><td>first</td><td>vs teams with Zamazenta</td><td>Slowking-Galar first to faint vs another mon first</td><td>77% n=225</td><td>67% n=550</td><td>+10.1 [+3.0, +16.5]</td><td>0.073</td></tr>
+<tr><td>first</td><td>vs teams with Landorus-Therian</td><td>Zapdos first to faint vs another mon first</td><td>45% n=53</td><td>66% n=361</td><td>-20.6 [-34.1, -6.5]</td><td>0.073</td></tr>
+<tr><td>first</td><td>vs teams with Raging Bolt</td><td>Kingambit first to faint vs another mon first</td><td>47% n=55</td><td>66% n=358</td><td>-19.2 [-32.6, -5.3]</td><td>0.081</td></tr>
+<tr><td>first</td><td>vs teams with Cinderace</td><td>Kyurem first to faint vs another mon first</td><td>42% n=72</td><td>60% n=253</td><td>-18.4 [-30.6, -5.4]</td><td>0.081</td></tr>
+<tr><td>first</td><td>vs teams with Raging Bolt</td><td>Slowking-Galar first to faint vs another mon first</td><td>76% n=85</td><td>61% n=328</td><td>+15.8 [+4.5, +25.2]</td><td>0.084</td></tr>
+<tr><td>first</td><td>vs bulky offense</td><td>Zapdos first to faint vs another mon first</td><td>65% n=127</td><td>76% n=991</td><td>-11.3 [-20.3, -3.1]</td><td>0.092</td></tr>
+<tr><td>first</td><td>vs teams with Samurott-Hisui</td><td>Zapdos first to faint vs another mon first</td><td>53% n=51</td><td>72% n=323</td><td>-18.6 [-32.8, -4.6]</td><td>0.094</td></tr>
+<tr><td>first</td><td>vs sun</td><td>Cinderace first to faint vs another mon first</td><td>30% n=27</td><td>59% n=135</td><td>-28.9 [-44.8, -8.2]</td><td>0.096</td></tr>
+<tr><td>first</td><td>vs sun</td><td>Kingambit first to faint vs another mon first</td><td>24% n=17</td><td>57% n=145</td><td>-33.7 [-49.7, -8.6]</td><td>0.096</td></tr>
+<tr><td>lead</td><td>vs snow</td><td>leading Zapdos vs other leads</td><td>31% n=16</td><td>77% n=60</td><td>-45.4 [-64.7, -18.2]</td><td>0.037</td></tr>
+<tr><td>lead</td><td>vs teams with Kyurem</td><td>leading Kingambit vs other leads</td><td>38% n=48</td><td>61% n=224</td><td>-23.2 [-37.0, -7.6]</td><td>0.059</td></tr>
+<tr><td>lead</td><td>vs teams with Dragapult</td><td>leading Zapdos vs other leads</td><td>92% n=38</td><td>72% n=214</td><td>+19.7 [+5.6, +27.9]</td><td>0.084</td></tr>
+<tr><td>lead</td><td>all battles</td><td>leading Slowking-Galar vs other leads</td><td>75% n=435</td><td>68% n=2215</td><td>+6.4 [+1.7, +10.7]</td><td>0.091</td></tr>
+<tr><td>lead</td><td>vs teams with Kyurem</td><td>leading Great Tusk vs other leads</td><td>74% n=46</td><td>53% n=226</td><td>+20.8 [+5.3, +33.2]</td><td>0.094</td></tr>
+<tr><td>lead</td><td>vs teams with Hatterene</td><td>leading Kingambit vs other leads</td><td>61% n=85</td><td>75% n=414</td><td>-13.9 [-25.3, -3.3]</td><td>0.098</td></tr>
+<tr><td>tera</td><td>vs teams with Iron Valiant</td><td>Tera on Great Tusk vs Tera on another mon</td><td>55% n=130</td><td>72% n=380</td><td>-16.7 [-26.3, -7.2]</td><td>0.022</td></tr>
+<tr><td>tera</td><td>vs teams with Cinderace</td><td>Tera on Zapdos vs Tera on another mon</td><td>32% n=37</td><td>59% n=289</td><td>-26.7 [-40.7, -9.6]</td><td>0.046</td></tr>
+<tr><td>tera</td><td>vs teams with Raging Bolt</td><td>Tera on Kingambit vs Tera on another mon</td><td>42% n=40</td><td>66% n=375</td><td>-23.9 [-38.6, -7.8]</td><td>0.068</td></tr>
+<tr><td>tera</td><td>all battles</td><td>no Tera at all vs Tera used</td><td>59% n=140</td><td>70% n=2510</td><td>-11.4 [-19.9, -3.4]</td><td>0.077</td></tr>
+<tr><td>tera</td><td>vs teams with Gliscor</td><td>Tera by turn 5 vs later or no Tera</td><td>76% n=367</td><td>90% n=77</td><td>-13.9 [-20.7, -4.2]</td><td>0.078</td></tr>
+<tr><td>tera</td><td>vs teams with Dragapult</td><td>Tera on Kyurem vs Tera on another mon</td><td>63% n=68</td><td>80% n=183</td><td>-16.5 [-29.5, -4.3]</td><td>0.091</td></tr>
+</table></details>

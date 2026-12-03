@@ -121,6 +121,7 @@ def fake_session_env(cfg, tmp_path, server_logs, team_files, monkeypatch):
     NO_SERVER_LOGS["on"] = False
     START_ORDER.clear()
     CRASH_AFTER.clear()
+    FakeSeat.battle_counter = 0
     cfg.set("server.logs_root", str(tmp_path / "ps" / "logs"))   # fake logs; real Showdown
     cfg.set("engines.my_seat", "fake")
     cfg.set("engines.opp_seat", "fake")

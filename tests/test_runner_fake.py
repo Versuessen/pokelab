@@ -30,6 +30,7 @@ class FakeSeat(engines.Seat):
 
     engine = "fake"
     done_by_pair: dict[str, threading.Event] = {}
+    battle_counter = 0
 
     def __init__(self, cfg, spec, log_dir, log=print):
         super().__init__(cfg, spec, log_dir, log)
@@ -69,10 +70,11 @@ class FakeSeat(engines.Seat):
             wr = pol.get("wr") if pol is not None else None
             if wr is None:
                 won = i % 2
-            else:   # policy-dependent strength, deterministic per battle
+            else:   # policy-dependent strength; seeded from a per-test counter (usernames
+                # are random UUIDs, which made outcomes, and tests, vary run to run)
                 import random as _r
-                won = int(_r.Random(f"{self.spec.username}-{self.spec.opponent}-{i}").random()
-                          < float(wr))
+                FakeSeat.battle_counter += 1
+                won = int(_r.Random(f"{pol}-{FakeSeat.battle_counter}").random() < float(wr))
             d = dict(tmpl, p1=self.spec.username, p2=self.spec.opponent,
                      winner=self.spec.username if won else self.spec.opponent,
                      seed=f"sodium,{uuid.uuid4().hex}", roomid=f"battle-gen9ou-{i+1}")

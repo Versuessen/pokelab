@@ -43,6 +43,10 @@ class Calc:
     def matrix(self, team: list[dict], threats: list[dict], champions: bool = False) -> dict:
         return self.call(op="matrix", team=team, threats=threats, champions=champions)
 
+    def duel(self, team: list[dict], threats: list[dict], champions: bool = False) -> dict:
+        """Best move each way per (team mon, threat) with range and calc description."""
+        return self.call(op="duel", team=team, threats=threats, champions=champions)
+
     def stats(self, sets: list[dict], champions: bool = False) -> list[dict | None]:
         return self.call(op="stats", sets=sets, champions=champions)["stats"]
 

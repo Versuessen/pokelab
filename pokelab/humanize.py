@@ -363,3 +363,53 @@ def write_report(cfg, s: Session) -> tuple:
     mdp.write_text(md, encoding="utf-8")
     hp.write_text(_html(md, s.id), encoding="utf-8")
     return mdp, hp
+
+
+class CollectMode(Mode):
+    """Play one team with one pilot against a pool, across the WHOLE field, to
+    gather battles for the strategy engine (game plan / rule mining). Not an
+    evaluation: no team is selected from these battles."""
+
+    def __init__(self, s: Session):
+        super().__init__(s)
+        from .pools import from_dict
+        st = s.state
+        self.pool = from_dict(st["pool"]) if st.get("pool") else None
+        a, wa = s.opponents(False)
+        b, wb = s.opponents(True)
+        self.w = {**wa, **wb}
+
+    def summary(self) -> dict:
+        return {"team": self.s.state.get("team"), "pilot": self.s.state.get("pilot")}
+
+    def plan(self, workers: int) -> list[dict] | None:
+        st = self.s.state
+        jobs = []
+        for _ in range(max(2, workers * 2)):
+            pol = (str(self.s.rng.choices(self.pool.members,
+                                          [m.weight for m in self.pool.members])[0].policy)
+                   if self.pool else self.s.cfg.get("engines.opp_seat"))
+            jobs.append({"purpose": "collect", "cand": st["team"],
+                         "opp": self.s.pick_opponent(self.w), "k": 2,
+                         "my_engine": st["pilot"], "opp_engine": pol})
+        return jobs
+
+
+def start_collect(cfg, export: str, pilot: str | None = None, pool: str | None = None,
+                  budget_s=None, budget_battles=None, log=print) -> Session:
+    from .pools import eval_seats
+    seats = eval_seats(cfg, pool, pilot)
+    sess = Session.create(cfg, "collect", budget_s=budget_s, budget_battles=budget_battles,
+                          log=log, state={"phase": "playing", "pilot": str(seats.humanlike),
+                                          "pool": seats.pool.as_dict() if seats.pool else None})
+    sess.state["team"] = sess.add_candidate(export, parent=None, change="plan data")
+    sess.save()
+    return sess
+
+
+def _register_collect():
+    from . import session
+    session.MODES["collect"] = CollectMode
+
+
+_register_collect()

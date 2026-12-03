@@ -258,3 +258,77 @@ Sessions also check every policy a batch needs (`engine_available`, cached per e
 ## D35. Search tiers can name the evaluation seats symbolically (Phase 4)
 
 In `optimize.session.tiers`, `my_engine` / `opp_engine` accept `@humanlike`, `@ceiling`, `@pool` (= `evaluation.pool`) and `@pool:NAME`. For example, t1 can stay scripted vs scripted (cheap), while t2 and final use `{my_engine: "@humanlike", opp_engine: "@pool"}`. This is the §6.6 "screen cheap, promote survivors to humanlike pools" chain. Symbols are resolved at plan time with the session RNG and stored on each job as concrete policy strings, so a resumed session replays the same draws.
+
+## D36. The game plan is built from logged battles, and says which pilots played them (Phase 5)
+
+`pokelab plan [--team F] [--pilot auto|humanlike|all|POLICY] [--q 0.10]` parses each battle of the team once from the server logs into `strategy_features`: leads, faint turns per mon, Tera (mon, turn, type), opponent six, opponent archetype (from the field the opponent came from), pilot and opponent policy.
+
+`auto` uses only humanlike-pilot battles once there are ≥ 400 of them, and otherwise all pilots. The plan's first line names the pilot mix either way. `pokelab plan collect --budget 2h` plays the team with the humanlike pilot against the pool across the whole field, to build that dataset.
+
+The lead assignment is reported: the scripted pilot picks leads uniformly at random (measured: ~1/6 each over 2,486 battles). Lead comparisons from those battles are therefore close to a randomized experiment, while chosen leads (Metamon) are observational.
+
+## D37. Rules: one family, Benjamini–Hochberg, and "alive" compared at equal material (Phase 5)
+
+Families:
+- lead (led with X);
+- Tera (on X, by turn 5, none at all);
+- first-to-faint (X fell first);
+- alive (X alive at turns 5, 10, 15, 20).
+
+Each is tested in scopes: all battles, vs teams containing each of the top-25 threats, and vs each archetype. A scope that equals all battles is skipped. Each arm needs ≥ 15 battles.
+
+Statistics:
+- Two-sided Fisher exact p, and a Newcombe 95 % CI on the difference. Both are verified: Fisher against exact rational arithmetic, Newcombe against the textbook example.
+- **All rules tested for a team form one family**, and Benjamini–Hochberg at q = 0.10 decides what survives. Only survivors appear, each with both arms' n, the CI and q.
+
+**Alive rules are stratified by (my mons down, their mons down) at that turn.** They use the Mantel–Haenszel risk difference (Sato variance) and the Cochran–Mantel–Haenszel test, so "X alive" is compared with "a different mon down, same score". Simulation with confounded strata: the estimate is unbiased (0.101 for a true 0.10), the CI covers 96 % of the time, and the null false-positive rate is 4.75 %.
+
+The first version stratified by the *difference* (mine − theirs). The null-data test caught it: on synthetic battles with no real effects it produced ~35 'alive' discoveries per dataset, because "X down" always means fewer of my mons left and 5-v-4 is not 2-v-1. With both counts held fixed, 10 null datasets give at most 1–2 stray discoveries in total, within q.
+
+On the sample team (2,604 battles, 1,251 tests, 137 survivors) this gives:
+- **preserve** Zapdos, Kingambit and Kyurem (+7 to +11 pts at equal material);
+- **fine to trade early** Slowking-Galar (−17 pts if still alive at turn 5) and Cinderace (−8 pts). Battles where they were still in at equal material went worse, so they do their job early.
+
+## D38. Team preview: the best lead is flagged only if it beats the others after FDR (Phase 5)
+
+For each of the top-25 threats and each archetype, the table shows:
+- the lead with the highest win rate, shrunk toward the matchup average (+10 pseudo-battles);
+- that lead's Wilson CI and n;
+- a ✓ only if the corresponding lead rule survives FDR;
+- *keep healthy* (that scope's strongest equal-material alive rule).
+
+A recommendation needs ≥ 3 leads with ≥ 10 battles each, because best-of-six flatters the winner. In 6v6 singles all six are brought, so the "back line" is the rest of the team, ordered by who to keep healthy.
+
+## D39. Cheat sheet: calcs rank the answers, the logs are shown next to them (Phase 5)
+
+`@smogon/calc` gained a `duel` op: for each (my mon, threat) pair, the best move each way with its min/max % and the calculator's own description string, using the threat's most common set.
+
+Answers are scored: outspeeds and OHKOs > survives a hit and OHKOs > 2HKO combinations > walls it.
+- **Delayed moves (Future Sight, Doom Desire) don't count.** With them, Slowking-Galar scored as a good Zamazenta answer while the logs said it was KO'd by Zamazenta 357 times and KO'd it 89 times.
+- When the logs contradict a calc answer by more than 2:1 (≥ 20 battles), the answer is demoted and marked "but logs: …".
+- Scarf speed is shown whenever Choice Scarf is ≥ 15 % of a threat's items.
+
+The one-page cheat sheet (A4 print CSS, verified 1 page with headless Chrome) carries leads, the top-2 answers per threat and the two strongest rules per family.
+
+## D40. `plan --vs` is a file lookup that cannot touch a battle (Phase 5)
+
+The router sends `plan --vs` straight to `strategy/vs.py`, which imports only the standard library (it keeps its own copy of the export normaliser, pinned by a test, to avoid `teams.py`'s `urllib` import). It reads `data/plans/<team>.json`.
+
+That file is precomputed by `plan`: compact battle records, likely-set digests for the top 150 species, and calc answers for the top 80 threats. The lookup reports:
+- leads in battles vs similar teams (each battle weighted by species overlap with the six; ≥ 3 shared if that leaves ≥ 40 battles; effective n);
+- likely sets with probabilities;
+- answers with calcs and logged KO counts;
+- the speed order, including Scarf;
+- the FDR-surviving rules for those threats.
+
+Measured: 0.05–0.07 s wall-clock including interpreter start. A test asserts < 2 s and that no socket, HTTP, urllib, websockets or poke-env module is loaded.
+
+## D41. Replay review: finished games only; engine disagreement from Metamon's own replay parser (Phase 5)
+
+`pokelab review <replay URL | .json | server log | .html> [--player NAME] [--no-engine]`.
+- **What it accepts:** URLs only from `replay.pokemonshowdown.com`, and only logs that contain `|win|` or `|tie|`. Live battle links and unfinished logs are refused with a message. Your side comes from `--player` or from team overlap with the plan.
+- **Plan check:** lead vs the plan's best lead for that opponent six (a small deviation if the intervals overlap), Tera choices that hit a negative rule, mons lost before the turn the plan says to keep them, and a first faint with a negative rule.
+- **Engine pass:** `engine_shims/metamon_review.py` runs in Metamon's venv, separate process. Metamon's replay parser reconstructs your first-person view (team predictor for hidden sets), exactly as for its training data. The ceiling agent (Kakuna) then reads the whole trajectory once. For each decision it reports the probability of your move, its own top move, and the critic's advantage A(s, your move) via amago's `get_values`. The five turns with the most negative advantage are listed.
+- **Alignment check:** Kakuna picks Abra's move in 54 % of decisions (median probability 0.56), far above chance. A misaligned action mapping would sit near 10 %.
+- **Reproducibility:** the team predictor samples hidden sets, so seeds plus `PYTHONHASHSEED=0` make reviews reproducible (two runs gave identical output).
+- **Turn labels:** Metamon numbers a decision by the state before it, so displayed turns are +1, and replacements are labelled as such.

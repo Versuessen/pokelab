@@ -992,7 +992,7 @@ MODES = {"optimize": OptimizeMode, "confirm": ConfirmMode, "ablate": AblateMode}
 def _mode_class(name: str):
     if name in ("build", "novel"):
         from . import generate  # noqa: F401  (registers BuildMode / NovelMode)
-    if name == "humanize":
+    if name in ("humanize", "collect"):
         from . import humanize  # noqa: F401
     return MODES[name]
 
@@ -1094,7 +1094,8 @@ def status_text(cfg, session_id: str) -> str:
     r, st = s.row, s.state
     L = [f"session {s.id} [{r['mode']}] status={r['status']}",
          f"  format {r['format']} | field {r['field_id']} | usage {r['usage_key']} | "
-         + (f"seats {r['my_engine']} vs {r['opp_engine']} | " if r["mode"] != "humanize" else "")
+         + (f"seats {r['my_engine']} vs {r['opp_engine']} | "
+            if r["mode"] not in ("humanize", "collect") else "")
          + f"epoch {r.get('epoch') or 0}",
          f"  used {float(r.get('used_s') or 0)/60:.1f} min"
          + (f" of {float(r['budget_s'])/60:.0f}" if r.get("budget_s") else "")
@@ -1145,6 +1146,11 @@ def status_text(cfg, session_id: str) -> str:
     elif r["mode"] == "humanize":
         from .humanize import status_lines
         L.extend(status_lines(s))
+    elif r["mode"] == "collect":
+        pool = st.get("pool") or {}
+        L.append(f"  collecting game-plan data for team {st.get('team')}: my seat "
+                 f"{st.get('pilot')} vs pool {pool.get('ident', r['opp_engine'])}, whole field")
+        L.append("  build the plan afterwards:  python pokelab.py plan")
     else:
         L.append(f"  result: {json.dumps(st.get('result'), default=str)}")
     for d in s.drift():

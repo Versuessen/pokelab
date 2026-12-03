@@ -1,5 +1,48 @@
 # Changelog
 
+## v2 Phase 5: strategy engine (2026-12-03)
+
+Design notes: `docs/DECISIONS.md` D36–D41.
+
+### Added
+- **`pokelab plan`**: a game plan (Markdown + HTML with an appendix of every surviving rule) and a **one-page printable cheat sheet**, built from the team's logged battles plus usage stats and damage calcs. It contains:
+  - **Identity:** archetype, roles, win conditions (share of KOs in wins), *preserve* and *fine to trade early*.
+  - **Team-preview table** for the top 25 threats and each archetype: best lead (shrunk win rate, Wilson CI, n), ✓ when it beats the other leads after FDR, and *keep healthy*.
+  - **Threat cheat sheet:** answers ranked by calcs and speed, with @smogon/calc description lines, Scarf speeds, and logged KO / KO'd counts.
+  - **Decision rules** (lead, Tera target and timing, alive at turn T, first to faint), mined per scope: all battles, vs each top threat, vs each archetype.
+    - Fisher exact p with a Newcombe CI; "alive" rules use Mantel–Haenszel at equal material (same mons left on each side).
+    - Benjamini–Hochberg runs over the whole family, and only survivors are shown, each with n, CI and q.
+- **`pokelab plan --vs "six species"`**: an offline lookup from the prebuilt plan (likely sets, answers, speed order, leads vs similar teams, relevant rules). Standard library only, and it loads no network module.
+- **`pokelab plan collect --budget 2h`**: plays the team with the humanlike pilot against the pool across the whole field, to give the plan humanlike data. `--pilot` chooses which battles a plan learns from.
+- **`pokelab review <replay URL | file>`** for *finished* games only:
+  - where the game left the plan: lead, Tera, mons lost too early, first faint;
+  - the five turns where Metamon's strongest agent disagreed most (its probability of your move, its own choice, and the critic's advantage). This uses Metamon's own replay parser in its venv, and runs are reproducible.
+- `@smogon/calc` `duel` op (best move each way, with the calc's description string).
+- `scripts/plan_acceptance.py`; 20 new tests (110 in total). Fake-seat outcomes are now seeded per test, which fixes a flaky Phase 4 test (~7 % failure rate). The tests cover:
+  - Fisher against exact arithmetic, Newcombe against the textbook example, and BH against known values;
+  - Mantel–Haenszel bias, coverage and calibration;
+  - feature extraction from fixture logs;
+  - a planted effect being found, and FDR on null data;
+  - every rule carrying n, CI and q;
+  - parsing pastes, nicknames, typos and formes;
+  - lookup contents, and `plan --vs` under 2 s with no network modules loaded;
+  - review refusing live and unfinished games, and its divergence checks.
+
+### Fixed during the phase
+- **"Alive" rules were stratified by the material *difference*.** The null-data test found ~35 false discoveries per synthetic dataset, because 5-v-4 is not 2-v-1 and "X down" always means fewer mons left. Strata are now (my mons down, their mons down). On null data that leaves 1–2 stray discoveries over 10 datasets.
+- **Delayed moves were scored as immediate hits.** Slowking-Galar was rated a Zamazenta answer via Future Sight, while the logs show 357 losses to 89 wins in that matchup. Delayed moves are excluded from answer scoring, and answers the logs contradict by more than 2:1 are demoted and marked.
+- **The preview could recommend a lead below the matchup average** when only one lead had data. It now needs ≥ 3 leads with data, and flags significance.
+- **Review turn numbers were off by one** (Metamon numbers by the state before the decision). Reviews were also not reproducible, because the team predictor samples hidden sets; they are now seeded and run with `PYTHONHASHSEED=0`.
+
+### Measured
+- **Sample team** (`teams/mine`: Slowking-Galar, Cinderace, Great Tusk, Kingambit, Kyurem, Zapdos): 2,650 logged battles (2,486 scripted pilot, ~160 Metamon pilots, 86 of them from `plan collect` with Abra). 1,253 rules tested, 140 survive at q = 0.10; the plan builds in 6–8 s.
+  - **Preserve** Zapdos (+11 pts [+5, +18]), Kingambit (+10) and Kyurem (+7) at equal material.
+  - **Trade early** Slowking-Galar (−17 pts [−22, −12]) and Cinderace (−8).
+  - Leading Slowking-Galar is +7 pts overall (randomized leads).
+- **Acceptance: PASS.** Every stored and rendered rule has n, CI and q (140 / 28 lines / 5 preserve items). All 32 preview rows have n and a CI. `plan --vs` takes at most 0.045 s wall-clock (limit 2 s).
+- **Review** of a 75-turn Abra-piloted game: 40 s including model load. Kakuna agreed with 32 % of the decisions; the worst turn was switching Great Tusk out instead of Ice Spinner into Cresselia (advantage −277).
+- The cheat sheet prints on one A4 page (headless Chrome PDF: 1 page).
+
 ## v2 Phase 4: humanized evaluation (2026-12-03)
 
 Design notes: `docs/DECISIONS.md` D29–D35.

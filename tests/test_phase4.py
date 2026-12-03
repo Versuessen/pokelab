@@ -169,7 +169,8 @@ def test_humanize_forgiving_when_arms_equal(fake_session_env, tmp_path):
                           budget_battles=320, log=lambda m: None)
     s.run()
     r = hz.team_result(s, s.state["teams"][0]["key"])
-    assert abs(r["gap"]["mean"]) < 0.1
+    assert abs(r["gap"]["mean"]) < 0.17          # ~3 SD of the gap for 40 draws of 4 battles
+    assert r["gap"]["lo"] < 0 < r["gap"]["hi"] or abs(r["gap"]["mean"]) < 0.05
     assert r["verdict"] in ("forgiving", "unclear (CI too wide)")
 
 

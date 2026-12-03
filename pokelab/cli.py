@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import time
 from pathlib import Path
 
@@ -19,7 +20,7 @@ COMMANDS = ["run", "analyze", "report", "teams", "export", "check-team", "metate
             "leaderboard", "serve", "datasheet", "probe-caps", "probe-metamon",
             "formats", "caps", "build-field", "field", "candidates",
             "train", "resume", "sessions", "status", "confirm", "ablate", "sprt-sim",
-            "humanize", "pools"]
+            "humanize", "pools", "plan", "review"]
 
 
 def _server(cfg, need: bool = True):
@@ -61,6 +62,12 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--filler", default="replacement", choices=["replacement", "dead"])
     ap.add_argument("--constraints", default=None, help="constraint YAML (train --mode build)")
     ap.add_argument("--pool", default=None, help="opponent pool (config/pools/<name>.yaml)")
+    ap.add_argument("--pilot", default=None,
+                    help="plan: which battles to learn from (auto|humanlike|all|<policy>)")
+    ap.add_argument("--q", default=None, help="plan: false discovery rate (default 0.10)")
+    ap.add_argument("--player", default=None, help="review: your name in the replay")
+    ap.add_argument("--no-engine", action="store_true",
+                    help="review: skip the engine-disagreement pass")
     ap.add_argument("--humanlike", default=None, help="my-seat policy for the humanlike arm")
     ap.add_argument("--ceiling", default=None, help="my-seat policy for the ceiling arm")
     ap.add_argument("--remeasure", action="store_true",
@@ -259,6 +266,65 @@ def main(argv: list[str]) -> int:
         print(f"{args.species} in {u.key}: usage {c['usage']*100:.1f}%")
         for k in ("items", "abilities", "moves", "tera_types", "spreads", "teammates"):
             print(f"  {k:<10} " + ", ".join(f"{n} {p*100:.0f}%" for n, p in c[k]))
+        return 0
+
+    if cmd == "plan":
+        team_p = Path(args.team) if args.team else cfg.path_of("teams.mine")
+        export = teamlib.load_team(team_p).export
+        if args.session == "collect":
+            from . import session as sm
+            from .humanize import start_collect
+            srv = _server(cfg)
+            try:
+                sess = start_collect(cfg, export, pilot=args.humanlike, pool=args.pool,
+                                     budget_s=sm.parse_budget(args.budget),
+                                     budget_battles=args.battles)
+                print(f"collecting battles for {team_p.name} with {sess.state['pilot']} "
+                      f"(session {sess.id}); Ctrl-C stops after the current jobs")
+                sess.run()
+                print(f"{sess.battles_played()} battles played. Build the plan:  "
+                      f"python pokelab.py plan" + (f" --team {args.team}" if args.team else ""))
+            finally:
+                if srv:
+                    srv.stop()
+            return 0
+        from .strategy.build import build
+        from .strategy import render
+        plan = build(cfg, export, pilot=args.pilot or "auto", q=float(args.q or 0.10))
+        mdp, hp, cp = render.write(cfg, plan)
+        print(f"game plan:   {mdp}\n             {hp}\ncheat sheet: {cp}\n"
+              f"matchup lookup:  python pokelab.py plan --vs \"six species\""
+              + (f" --team {args.team}" if args.team else ""))
+        return 0
+
+    if cmd == "review":
+        if not args.session:
+            print("usage: pokelab review <replay URL | file> [--player NAME] [--team FILE] "
+                  "[--no-engine]")
+            return 2
+        from .strategy import review as rv
+        from .strategy.vs import load, plan_path_for_export
+        team_p = Path(args.team) if args.team else cfg.path_of("teams.mine")
+        pp = plan_path_for_export(team_p.read_text(encoding="utf-8"))
+        if not pp.exists():
+            print(f"no game plan for {team_p.name} yet: run `pokelab plan` first")
+            return 2
+        plan = load(pp)
+        try:
+            res = rv.review(cfg, args.session, plan, player=args.player,
+                            engine=not args.no_engine)
+        except rv.ReviewError as e:
+            print(f"review refused: {e}")
+            return 2
+        md = rv.markdown(res, plan)
+        from .report import _html
+        outdir = cfg.path_of("storage.reports")
+        outdir.mkdir(parents=True, exist_ok=True)
+        stem = "review-" + re.sub(r"[^A-Za-z0-9_-]+", "_", res["replay"])[:60]
+        (outdir / f"{stem}.md").write_text(md, encoding="utf-8")
+        (outdir / f"{stem}.html").write_text(_html(md, stem), encoding="utf-8")
+        print(md)
+        print(f"\nreview written: {outdir / (stem + '.md')}")
         return 0
 
     if cmd == "pools":

@@ -50,6 +50,48 @@ function best(att, def, moves, errors) {
   }
   return [hi, lo];
 }
+// Delayed moves hit two turns later: a calc that treats them as an immediate hit
+// would call Slowking "2HKOs Zamazenta" with Future Sight. Excluded from duels.
+const DELAYED = new Set(['futuresight', 'doomdesire']);
+function bestDesc(att, def, moves) {
+  let out = null;
+  for (const mv of moves || []) {
+    if (DELAYED.has(String(mv).toLowerCase().replace(/[^a-z0-9]/g, ''))) continue;
+    try {
+      const m = new C.Move(gen, mv);
+      if (m.category === 'Status') continue;
+      const r = C.calculate(gen, att, def, m);
+      const range = r.range();
+      const hp = def.maxHP();
+      const mx = 100 * (Array.isArray(range) ? range[1] : range) / hp;
+      const mn = 100 * (Array.isArray(range) ? range[0] : range) / hp;
+      if (!out || mx > out.max) {
+        let desc = '';
+        try { desc = r.desc(); } catch (e) { desc = ''; }
+        out = {move: mv, min: mn, max: mx, desc};
+      }
+    } catch (e) { /* unknown move: skipped */ }
+  }
+  return out;
+}
+// "duel": per (team mon, threat) pair, the best move each way with its range and
+// @smogon/calc's own description string. Used by the strategy cheat sheet.
+function duel(req) {
+  const champions = !!req.champions, level = req.level || (champions ? 50 : 100);
+  const team = req.team.map(s => { try { return [s, mon(s, champions, level)]; } catch (e) { return [s, null]; } });
+  const threats = req.threats.map(s => { try { return [s, mon(s, champions, level)]; } catch (e) { return [s, null]; } });
+  const pairs = [];
+  for (const [ts, tp] of team) {
+    const row = [];
+    for (const [hs, hp] of threats) {
+      if (!tp || !hp) { row.push(null); continue; }
+      row.push({mine: bestDesc(tp, hp, ts.moves), theirs: bestDesc(hp, tp, hs.moves)});
+    }
+    pairs.push(row);
+  }
+  return {pairs, spe_team: team.map(([, p]) => p ? speed(p) : 0),
+    spe_threats: threats.map(([, p]) => p ? speed(p) : 0)};
+}
 function matrix(req) {
   const champions = !!req.champions, level = req.level || (champions ? 50 : 100);
   const errors = new Set();
@@ -79,7 +121,8 @@ rl.on('line', line => {
   let out;
   try {
     const req = JSON.parse(line);
-    out = req.op === 'matrix' ? matrix(req) : req.op === 'stats' ? stats(req) : {error: 'unknown op'};
+    out = req.op === 'matrix' ? matrix(req) : req.op === 'stats' ? stats(req)
+      : req.op === 'duel' ? duel(req) : {error: 'unknown op'};
   } catch (e) { out = {error: String(e && e.stack || e).slice(0, 400)}; }
   process.stdout.write(JSON.stringify(out) + '\n');
 });

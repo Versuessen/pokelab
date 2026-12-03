@@ -89,6 +89,26 @@ Seats can be any policy string: `scripted`, `foulplay`, `metamon:Abra`,
 With Metamon on both seats, each battle needs about 3.5 GB of RAM, and PokeLab runs
 only as many parallel workers as fit in free memory.
 
+## Game plan
+
+`pokelab plan` turns your team's logged battles into a study document:
+
+- **Identity:** archetype, win conditions, who to preserve and who is fine to trade early
+- **Team preview table:** the best lead against each common threat and archetype, with n and
+  a CI. A ✓ means it beats the other leads after false-discovery control.
+- **Threat cheat sheet:** your answers in order, with @smogon/calc numbers, speed tiers and
+  how often each answer actually KO'd the threat in your battles
+- **Decision rules:** mined from the logs (leads, Tera timing and target, who to keep alive,
+  who must not fall first). Only rules that survive Benjamini–Hochberg correction are shown,
+  each with both sides' n, a 95 % CI and q. "Keep X alive" rules compare games with the same
+  number of mons left, so they mean "X specifically matters", not just "you were winning".
+
+`plan --vs "six species"` answers in well under a second: lead, their likely sets,
+your answers and the relevant rules. `review <replay>` checks a **finished** game of
+yours against the plan and lists the turns where the strongest local engine disagreed
+most. Both are offline study tools: live battles are refused, and nothing ever connects
+to a game in progress.
+
 ## Constraints (team generation)
 
 ```yaml
@@ -154,6 +174,10 @@ python pokelab.py confirm <session>                   # champion vs original on 
 python pokelab.py humanize <session> --budget 3h      # humanlike vs ceiling pilot, per finalist
 python pokelab.py report <humanize-session>           # Markdown + HTML report
 python pokelab.py pools                               # opponent pools, members and weights
+python pokelab.py plan                                # game plan + one-page cheat sheet for your team
+python pokelab.py plan --vs "Great Tusk, Gholdengo, Kingambit, Dragapult, Iron Valiant, Zamazenta"
+python pokelab.py plan collect --budget 2h            # more battles with the humanlike pilot for the plan
+python pokelab.py review https://replay.pokemonshowdown.com/gen9ou-1234567890
 python pokelab.py ablate --n 10                       # causal value of each slot
 python pokelab.py sprt-sim                            # what your acceptance test costs
 python pokelab.py --doctor
