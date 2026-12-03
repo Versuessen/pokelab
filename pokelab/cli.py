@@ -15,7 +15,7 @@ from pathlib import Path
 from . import config as cfgmod
 from . import db, meta, report, teams as teamlib
 
-COMMANDS = ["run", "analyze", "report", "teams", "metateams", "smoke", "calibrate",
+COMMANDS = ["run", "analyze", "report", "teams", "export", "check-team", "metateams", "smoke", "calibrate",
             "leaderboard", "serve", "datasheet", "probe-caps", "probe-metamon",
             "formats", "caps", "build-field", "field", "candidates",
             "train", "resume", "sessions", "status", "confirm", "ablate", "sprt-sim"]
@@ -50,12 +50,15 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--cutoff", type=int, default=None, help="usage rating cutoff (default 1500)")
     ap.add_argument("--id", default="latest", help="field id (field)")
     ap.add_argument("--species", default=None, help="species (candidates)")
-    ap.add_argument("--mode", default="optimize", help="train mode: optimize (build/novel: Phase 3)")
+    ap.add_argument("--mode", default="optimize", help="train mode: optimize | build | novel")
+    ap.add_argument("--key", default=None, help="candidate key (export)")
+    ap.add_argument("--out", default=None, help="output file (export)")
     ap.add_argument("--budget", default=None, help="time budget, e.g. 2h, 90m (train/resume)")
     ap.add_argument("--battles", type=int, default=None, help="battle budget (train/resume)")
     ap.add_argument("--name", default="", help="session name")
     ap.add_argument("--team", default=None, help="team file (default teams.mine)")
     ap.add_argument("--filler", default="replacement", choices=["replacement", "dead"])
+    ap.add_argument("--constraints", default=None, help="constraint YAML (train --mode build)")
     ap.add_argument("--remeasure", action="store_true",
                     help="on resume: start a new epoch and re-measure the incumbent")
     ap.add_argument("session", nargs="?", default=None, help="session id (resume/status/confirm)")
@@ -99,6 +102,48 @@ def main(argv: list[str]) -> int:
             print(f"{label:<{w}}  {status:<8} {'' if status=='VALID' else msg[:80]}")
         print(f"\n{len(rows)} teams, {bad} invalid")
         return 1 if bad else 0
+
+    if cmd == "export":
+        from . import session as sm
+        if not args.session or not args.key:
+            print("usage: pokelab.py export <session-id> --key <candidate> [--out team.txt]")
+            return 2
+        sess = sm.Session.open(cfg, args.session, log=lambda m: None)
+        text = sess.candidate_export(args.key)
+        if args.out:
+            Path(args.out).write_text(text.rstrip() + "\n", encoding="utf-8")
+            print(f"wrote {args.out}")
+        else:
+            print(text)
+        return 0
+
+    if cmd == "check-team":
+        # Legality + constraint check of one team file, with reasons.
+        from .constraints import Constraints
+        from .roles import DexCache, mon_roles
+        from .sdtools import ShowdownTools
+        team_p = Path(args.team) if args.team else cfg.path_of("teams.mine")
+        c = Constraints.load(args.constraints) if args.constraints else Constraints.from_dict({})
+        fmt = c.format or cfg["battle_format"]
+        u = None
+        try:
+            from . import usage as usage_mod
+            u = usage_mod.load(fmt, int(args.cutoff or 1500), log=lambda m: None)
+        except Exception as e:  # noqa: BLE001
+            print(f"(no usage stats: {e}; usage-based constraints skipped)")
+        with ShowdownTools(cfg) as sd:
+            sets = sd.import_text(team_p.read_text(encoding="utf-8"))
+            probs = sd.validate(fmt, sets)
+            dex = DexCache(sd, fmt)
+            print(f"{team_p} in {fmt}:")
+            print("  legal" if not probs else "  ILLEGAL:\n    " + "\n    ".join(probs))
+            for x in sets:
+                print(f"  {x['species']:<22} {', '.join(sorted(mon_roles(x, dex))) or '-'}")
+            v = c.check(sets, dex, u)
+            if args.constraints:
+                print("  constraints OK" if not v else "  constraint violations:\n    "
+                      + "\n    ".join(v))
+        return 1 if (probs or v) else 0
 
     if cmd == "metateams":
         fmt = cfg["battle_format"]
@@ -217,14 +262,26 @@ def main(argv: list[str]) -> int:
 
     if cmd == "sessions":
         con = db.connect(cfg.path_of("storage.db"))
-        rows = con.execute("SELECT session_id, mode, status, format, used_s, budget_s, "
+        rows = con.execute("SELECT session_id, mode, status, format, used_s, budget_s, updated_at, "
                            "(SELECT COUNT(*) FROM battles b WHERE b.run_id=s.session_id) n "
                            "FROM sessions s ORDER BY created_at DESC LIMIT 30").fetchall()
+        from datetime import datetime, timezone
+        now = datetime.now(timezone.utc)
         for r in rows:
-            print(f"{r['session_id']:<40} {r['mode']:<9} {r['status']:<8} {r['format']:<16} "
+            st = r["status"]
+            try:
+                age = (now - datetime.fromisoformat(r["updated_at"])).total_seconds()
+            except (TypeError, ValueError):
+                age = 0
+            if st == "running" and age > 900:
+                st = "stale"          # process gone (killed/crashed): `resume` continues it
+            print(f"{r['session_id']:<40} {r['mode']:<9} {st:<8} {r['format']:<16} "
                   f"{(r['used_s'] or 0)/60:6.1f} min  {r['n']:>6} battles")
         if not rows:
             print("no sessions yet: pokelab train --mode optimize --budget 1h")
+        elif any(r["status"] == "running" for r in rows):
+            print("\n'stale' = no update for 15+ min (process killed or crashed); "
+                  "continue with: pokelab resume <id>")
         return 0
 
     if cmd == "status":
@@ -325,9 +382,35 @@ def _session_cmd(cfg, args) -> int:
     sess = None
     try:
         if args.command == "train":
+            if args.mode in ("build", "novel"):
+                import yaml
+                cons = {}
+                if args.constraints:
+                    from .constraints import Constraints
+                    Constraints.load(args.constraints)          # validate early
+                    cons = yaml.safe_load(Path(args.constraints).read_text()) or {}
+                    if cons.get("format") and cons["format"] != cfg["battle_format"]:
+                        cfg.set("battle_format", cons["format"])
+                elif args.mode == "build":
+                    print("--mode build needs --constraints <file.yaml> "
+                          "(see config/constraints/rain_example.yaml)")
+                    return 2
+                if not cfg.get("teams.field"):
+                    cfg.set("teams.field", "latest")
+                sess = sm.Session.create(cfg, args.mode, name=args.name,
+                                         budget_s=sm.parse_budget(args.budget),
+                                         budget_battles=args.battles,
+                                         state={"phase": "init", "constraints": cons})
+                from . import field as fieldmod
+                sess.state["archetype_shares"] = fieldmod.load(cfg, sess.row["field_id"]).shares
+                sess.save()
+                res = sess.run()
+                print(sm.status_text(cfg, sess.id))
+                if res["status"] == "paused":
+                    print(f"\nresume with:  python pokelab.py resume {sess.id} --budget 1h")
+                return 0
             if args.mode != "optimize":
-                print(f"mode {args.mode!r} arrives in Phase 3 (generators); "
-                      "Phase 2 ships --mode optimize")
+                print(f"unknown mode {args.mode!r}: optimize | build | novel")
                 return 2
             team_p = Path(args.team) if args.team else cfg.path_of("teams.mine")
             team = teamlib.load_team(team_p, "mine")

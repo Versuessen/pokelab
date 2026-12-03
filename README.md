@@ -39,14 +39,15 @@ Docs: [`docs/INSTALL.md`](docs/INSTALL.md) (installer) ·
 - **Runs** N battles per matchup, sharded, resumable, cancellable
 - **Parses** every battle's protocol log: damage per mon, KO order, what killed what, switch-ins, hazard and status uptime, tera usage
 - **Reports** win rates with confidence intervals, per-Pokémon contribution, losing matchups and their causes, ranked KEEP / CHANGE / TEST-NEXT
-- **Optimizes** spreads, items, tera and movesets by coordinate descent with statistical racing
+- **Optimizes** your team: spreads, items, Tera, moves and (at most 2) species swaps, worst-performing slot first, each change accepted only by a paired SPRT on fresh battles
+- **Generates** teams under your constraints (`--mode build`) or explores off-meta ones (`--mode novel`): several distinct legal teams, each with a CI from fresh battles
 - **Tracks** every team version tried on a leaderboard
 
 ## Engines
 
 | Engine | Character |
 |---|---|
-| `scripted` | poke-env heuristic, in-process. Always available, not humanlike. **Never uses Tera** (0 of 63 seat-battles in testing). |
+| `scripted` | poke-env heuristic plus PokeLab's gimmick patch, in-process. Always available, not humanlike. Uses Tera, Mega, Z-moves and Dynamax (measured 6/6, 4/4, 4/4, 4/4 in `probe-caps`). |
 | `subproc` | The same heuristic in its own process: uses more CPU cores. |
 | `metamon` | Policies trained on human ladder replays plus self-play (UT Austin). The humanlike seat. Own Python 3.11 venv; CPU works. |
 | `foulplay` | MCTS search. Tactically strong, slow, plays like a computer. Needs a poke-engine build matching the format. |
@@ -65,6 +66,25 @@ Only `scripted` is required. The app detects what's installed and greys out the 
 - **Battle RNG can't be pre-seeded** through the websocket server. Seeds are recorded per battle (auditable after the fact). Showdown's stdin simulator does accept a seed; using it for paired comparisons is planned.
 - **Contribution scores are associational.** Only paired ablation is causal.
 - **You optimize against a bot, not the ladder.** Keep hold-out teams; if a gain doesn't replicate there, it isn't real.
+
+## Constraints (team generation)
+
+```yaml
+format: gen9ou
+must_include: [Pelipper, Barraskewda]
+banned: [Kingambit]
+archetype: rain
+roles: {hazard_setter: ">=1", hazard_removal: ">=1", speed_control: ">=1", pivot: ">=2"}
+max_low_usage: {threshold: 0.05, count: 2}    # at most 2 mons under 5% usage
+tera: {allowed: any}                          # any | none | [Water, Steel]
+lock: {Pelipper: {item: Damp Rock}}           # never touched by the search
+```
+
+Generation is a quality-diversity search. Damage calcs and usage cohesion pre-filter
+the candidates for free, cheap battles rank them, and promising ones get more battles.
+The reported win rates come only from a final round of fresh battles. `status` also shows how well
+the cheap stages agreed with the expensive ones (Spearman ρ with a CI), so you can
+see whether to trust them.
 
 ## Layout
 
@@ -104,6 +124,10 @@ python pokelab.py candidates --species "Great Tusk"
 python pokelab.py train --mode optimize --budget 2h   # resumable; Ctrl-C pauses
 python pokelab.py resume <session> --budget 1h
 python pokelab.py status <session>
+python pokelab.py train --mode build --constraints config/constraints/rain_example.yaml --budget 1h
+python pokelab.py train --mode novel --budget 2h      # off-meta search, reports ladder-expectedness
+python pokelab.py export <session> --key <team> --out team.txt
+python pokelab.py check-team --team team.txt --constraints config/constraints/rain_example.yaml
 python pokelab.py confirm <session>                   # champion vs original on the hold-out set
 python pokelab.py ablate --n 10                       # causal value of each slot
 python pokelab.py sprt-sim                            # what your acceptance test costs

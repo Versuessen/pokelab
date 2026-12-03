@@ -94,7 +94,8 @@ class Synthesizer:
 
     # ------------------------------------------------------------ species
     def species_team(self, size: int = 6, must: tuple[str, ...] = (),
-                     exclude: set[str] | None = None) -> list[str]:
+                     exclude: set[str] | None = None, allowed=None) -> list[str]:
+        """`allowed(species) -> bool` lets constraints ban species up front."""
         team = list(must)
         exclude = set(exclude or ())
         while len(team) < size:
@@ -102,6 +103,8 @@ class Synthesizer:
             weights = {}
             for b in self.pool:
                 if b in team or b in exclude or self.base_species.get(b, b) in bases:
+                    continue
+                if allowed is not None and not allowed(b):
                     continue
                 pu = self.u.usage(b)
                 if not team:
@@ -175,11 +178,48 @@ class Synthesizer:
             return "special"
         return None
 
+    def modal_set(self, sp: str) -> dict:
+        """The species' most common item/ability/spread/Tera + top 4 coherent moves."""
+        u = self.u
+        top = lambda key: max(u.dist(sp, key).items(), key=lambda kv: kv[1])[0] \
+            if u.dist(sp, key) else ""
+        nature, evs = parse_spread(top("Spreads") or "Serious:0/0/0/0/0/0")
+        lean = self._leaning(nature, evs)
+        mv = sorted(u.dist(sp, "Moves").items(), key=lambda kv: -kv[1])
+        moves = []
+        for m, _ in mv:
+            cat = (self.move_info.get(m) or {}).get("category")
+            if lean and cat == ("Special" if lean == "physical" else "Physical") and len(mv) > 6:
+                continue
+            if self.move_names.get(m):
+                moves.append(self.move_names[m])
+            if len(moves) == 4:
+                break
+        s = {"name": "", "species": sp, "item": self.item_names.get(top("Items")) or "",
+             "ability": self.ability_names.get(top("Abilities")) or "", "moves": moves,
+             "nature": nature, "evs": evs, "gender": "",
+             "ivs": {"hp": 31, "atk": 31, "def": 31, "spa": 31, "spd": 31, "spe": 31}}
+        t = top("Tera Types")
+        if t and self.type_names.get(t):
+            s["teraType"] = self.type_names[t]
+        return s
+
+    def cohesion(self, species: list[str]) -> float:
+        """Mean log-lift of all pairs: >0 = cores the ladder actually uses."""
+        a, vals = self.smoothing, []
+        for i, x in enumerate(species):
+            for y in species[i + 1:]:
+                for p, q in ((x, y), (y, x)):
+                    pu = max(self.u.usage(q), 1e-4)
+                    cond = (self.u.teammate(p, q) + a * pu) / (1 + a) if p in self.u.data else pu
+                    vals.append(math.log(max(cond, 1e-6) / pu))
+        return sum(vals) / len(vals) if vals else 0.0
+
     # ------------------------------------------------------------ teams
-    def team(self, must: tuple[str, ...] = ()) -> list[dict] | None:
+    def team(self, must: tuple[str, ...] = (), allowed=None) -> list[dict] | None:
         """One validated team, or None (discarded; counted in the report)."""
         self.report.attempted += 1
-        species = self.species_team(must=must)
+        species = self.species_team(must=must, allowed=allowed)
         sets = []
         for sp in species:
             taken = {to_id(x["item"]) for x in sets} if self.item_clause else None
@@ -198,7 +238,8 @@ class Synthesizer:
                 else:
                     others = tuple(s["species"] for j, s in enumerate(sets) if j != i)
                     new_sp = self.species_team(size=len(others) + 1, must=others,
-                                               exclude={sets[i]["species"]})[-1]
+                                               exclude={sets[i]["species"]},
+                                               allowed=allowed)[-1]
                     sets[i] = self.mon_set(new_sp, taken)
             problems = self.sd.validate(self.fmt, sets)
             if not problems:

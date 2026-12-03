@@ -1,0 +1,10 @@
+# The master prompt's example: rain balance around Pelipper + Barraskewda.
+# Run:  python pokelab.py train --mode build --constraints config/constraints/rain_example.yaml --budget 1h
+format: gen9ou
+must_include: [Pelipper, Barraskewda]
+banned: [Kingambit]
+archetype: rain
+roles: {hazard_setter: ">=1", hazard_removal: ">=1", speed_control: ">=1", pivot: ">=2"}
+max_low_usage: {threshold: 0.05, count: 2}
+tera: {allowed: any}
+lock: {Pelipper: {item: Damp Rock}}   # fields the optimizer may not touch

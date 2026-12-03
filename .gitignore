@@ -11,3 +11,4 @@ config/current.yaml
 teams/mine/*/
 teams/meta/*/
 data/staged_teams/
+pokelab/js/node_modules/

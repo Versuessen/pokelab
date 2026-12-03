@@ -1,0 +1,8 @@
+{
+  "name": "pokelab-js",
+  "private": true,
+  "description": "Node helpers for PokeLab (damage calcs). Showdown itself lives in external/pokemon-showdown.",
+  "dependencies": {
+    "@smogon/calc": "0.12.0"
+  }
+}

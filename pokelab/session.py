@@ -48,17 +48,27 @@ DEFAULTS = {
     "init_battles_per_opp": 2,
     "job_size": 2,
     "screen_battles_per_slot": 160,
+    "screen_battles_per_neighbour": 16,   # slot budget = max(per_slot, this x neighbours)
+    "challenge_min_prob": 0.5,     # out of screening budget: challenge only if P(> inc) >= this
     "screen_min_per_cand": 6,
     "screen_stop_prob": 0.8,
     "prune_prob": 0.15,
     "guard_prob": 0.5,
     "max_neighbours": 10,
+    "max_species_swaps": 2,        # §10 default: recommend at most 2 species changes
+    "swap_candidates": 3,          # species-swap neighbours per slot
+    "blame_order": True,           # visit most-blamed slots first
     "candidate_threshold": 0.05,
     "max_job_failures": 3,
     "sprt": {"delta0": 0.0, "delta1": 0.05, "alpha": 0.05, "beta": 0.2, "max_pairs": 1500},
     "confirm_per_opp": 20,
     "ablate_per_opp": 4,
 }
+
+
+def stable_seed(*parts: str) -> int:
+    import hashlib
+    return int(hashlib.sha256("|".join(parts).encode()).hexdigest()[:8], 16)
 
 
 def _now() -> str:
@@ -107,7 +117,7 @@ class Session:
         self.id = session_id
         self.log = log
         self.con = db.connect(cfg.path_of("storage.db"))
-        self.lock = threading.Lock()
+        self.lock = threading.RLock()
         self.stop_flag = threading.Event()
         row = self.con.execute("SELECT * FROM sessions WHERE session_id=?",
                                (session_id,)).fetchone()
@@ -194,10 +204,11 @@ class Session:
                 for j in new_jobs or []:
                     self.con.execute(
                         "INSERT INTO session_jobs (job_id, session_id, step, epoch, purpose, "
-                        "candidate_key, matchup_id, target, pair_group, status, created_at) "
-                        "VALUES (?,?,?,?,?,?,?,?,?, 'pending', ?)",
+                        "candidate_key, matchup_id, target, pair_group, status, created_at, "
+                        "my_engine, opp_engine) VALUES (?,?,?,?,?,?,?,?,?, 'pending', ?,?,?)",
                         (uuid.uuid4().hex[:12], self.id, step, self.row.get("epoch") or 0,
-                         j["purpose"], j["cand"], j["opp"], j["k"], j.get("group"), _now()))
+                         j["purpose"], j["cand"], j["opp"], j["k"], j.get("group"), _now(),
+                         j.get("my_engine"), j.get("opp_engine")))
                 self.con.execute("COMMIT")
             except BaseException:
                 self.con.execute("ROLLBACK")
@@ -216,8 +227,9 @@ class Session:
         return key
 
     def candidate_export(self, key: str) -> str:
-        r = self.con.execute("SELECT export FROM session_candidates WHERE session_id=? AND key=?",
-                             (self.id, key)).fetchone()
+        with self.lock:
+            r = self.con.execute("SELECT export FROM session_candidates WHERE session_id=? "
+                                 "AND key=?", (self.id, key)).fetchone()
         if r is None:
             raise SessionError(f"unknown candidate {key}")
         return r["export"]
@@ -299,8 +311,10 @@ class Session:
                     opp_team_id = ""
                     got += record_server_battle(
                         self.con, b, run_id=self.id, matchup_id=j["matchup_id"],
-                        my_username=sm["username"], my_engine=self.row["my_engine"],
-                        opp_engine=self.row["opp_engine"], my_team_id=j["candidate_key"],
+                        my_username=sm["username"],
+                        my_engine=j["my_engine"] or self.row["my_engine"],
+                        opp_engine=j["opp_engine"] or self.row["opp_engine"],
+                        my_team_id=j["candidate_key"],
                         opp_team_id=opp_team_id, shard=0, job_id=j["job_id"])
             self.con.execute("UPDATE session_jobs SET status='pending' WHERE job_id=?",
                              (j["job_id"],))
@@ -358,7 +372,7 @@ class Session:
         self.recover_orphans()
         self.runner = BatchRunner(self.cfg, log=self.log, jobs_only=True)
         self.runner.stop_flag = self.stop_flag
-        mode = MODES[self.row["mode"]](self)
+        mode = _mode_class(self.row["mode"])(self)
         workers = max(1, int(self.cfg.get("batch.workers") or 1))
         self.save(status="running")
         mark = time.time()
@@ -418,11 +432,21 @@ class Session:
             mine = self.team(j["candidate_key"])
             opp = opp_teams[j["matchup_id"]]
             n, err = self.runner.play_job(mine, opp, remaining, run_id=self.id,
-                                          matchup=j["matchup_id"], job_id=j["job_id"])
+                                          matchup=j["matchup_id"], job_id=j["job_id"],
+                                          my_engine=j.get("my_engine"),
+                                          opp_engine=j.get("opp_engine"))
             return j, n, err
 
+        # Materialise team files and opponent teams HERE, on the thread that owns
+        # self.con. Worker threads then only read caches (found in the Phase 3
+        # build acceptance run: a worker reading self.con while the main thread
+        # wrote raised sqlite3.InterfaceError).
+        batch = jobs[: workers * 2]
+        self._opp_cache()
+        for j in batch:
+            self.team(j["candidate_key"])
         with ThreadPoolExecutor(max_workers=workers) as pool:
-            futs = [pool.submit(one, j) for j in jobs[: workers * 2]]
+            futs = [pool.submit(one, j) for j in batch]
             for fut in as_completed(futs):
                 j, n, err = fut.result()
                 done = self.con.execute("SELECT COUNT(*) FROM battles WHERE job_id=?",
@@ -525,6 +549,7 @@ class OptimizeMode(Mode):
             if ph == "measuring":
                 st["phase"] = "slot_start"
                 self._log_incumbent("incumbent measured")
+                self._order_slots()
                 continue
             if ph == "slot_start":
                 if not self._start_slot():
@@ -544,20 +569,76 @@ class OptimizeMode(Mode):
                 self.s.save(champion_key=st["incumbent"])
                 return None
 
+    def _slot(self) -> int:
+        """Team slot being worked on (st['slot'] is the visit position)."""
+        st = self.s.state
+        order = st.get("order") or list(range(6))
+        return order[st["slot"]] if st["slot"] < len(order) else st["slot"]
+
+    def _order_slots(self) -> None:
+        st, s = self.s.state, self.s
+        if not self.p.get("blame_order", True):
+            st["order"] = list(range(6))
+            return
+        from .blame import describe_blame, slot_blame, slot_order
+        from .generate import export_species
+        species = export_species(s.candidate_export(st["incumbent"]))
+        b = slot_blame(s.con, s.id, st["incumbent"], species)
+        st["order"] = slot_order(b)
+        s.event("blame", {"sweep": st.get("sweep", 0), "blame": b, "order": st["order"]})
+        if b and b[0]["n"]:
+            s.log(f"[optimize] slot order by blame: {describe_blame(b)}")
+
+    def _syn(self):
+        if getattr(self, "_synth", None) is None:
+            from .synth import Synthesizer
+            u = self._usage()
+            # Seeded from the session id, NOT the session RNG: lazily-built
+            # helpers must not consume RNG draws, or a resumed session would
+            # diverge from an uninterrupted one.
+            self._synth = Synthesizer(u, self.sd, self.s.row["format"],
+                                      seed=stable_seed(self.s.id, "synth")) if u else False
+        return self._synth or None
+
+    def _swap_neighbours(self, sets, slot) -> list[tuple[list[dict], str]]:
+        st, s = self.s.state, self.s
+        if st.get("swaps_accepted", 0) >= int(self.p["max_species_swaps"]):
+            return []
+        syn = self._syn()
+        if syn is None:
+            return []
+        from .constraints import Constraints
+        c = Constraints.from_dict(st.get("constraints") or {})
+        cur = sets[slot]["species"]
+        if not c.species_allowed(cur, None) or cur in c.must_include or c.locked_fields(cur):
+            return []
+        from .blame import swap_candidates, threats
+        tw = threats(s.con, s.id, st["incumbent"])
+        allowed = lambda sp: c.species_allowed(sp, syn.base_species.get(sp))
+        out = []
+        for sp, score, why in swap_candidates(syn, sets, slot, tw, allowed=allowed,
+                                              n=int(self.p["swap_candidates"])):
+            new = [dict(x) for x in sets]
+            new[slot] = syn.modal_set(sp)
+            out.append((new, f"swap {cur} -> {sp} ({why})"))
+        return out
+
     def _start_slot(self) -> bool:
         st, s = self.s.state, self.s
         inc = st["incumbent"]
         sets = self.sd.import_text(s.candidate_export(inc))
-        slot = st["slot"]
-        if slot >= len(sets):
+        if st["slot"] >= len(sets):
             return False
+        slot = self._slot()
         from .neighbours import neighbours
         raw = neighbours(sets, slot, usage=self._usage(), sd=self.sd, fmt=s.row["format"],
                          space=self._space(), max_n=int(self.p["max_neighbours"]),
                          threshold=float(self.p["candidate_threshold"]))
+        swaps = self._swap_neighbours(sets, slot)
         keys, illegal = [], 0
-        for new_sets, why in raw:
-            if len(keys) >= int(self.p["max_neighbours"]):
+        cap = int(self.p["max_neighbours"]) + len(swaps)
+        for new_sets, why in swaps + raw:
+            if len(keys) >= cap:
                 break
             if self.sd.validate(s.row["format"], new_sets):
                 illegal += 1
@@ -566,9 +647,11 @@ class OptimizeMode(Mode):
             if k != inc and k not in keys:
                 keys.append(k)
         s.event("slot", {"sweep": st["sweep"], "slot": slot, "species": sets[slot]["species"],
-                         "neighbours": len(keys), "illegal_dropped": illegal})
+                         "neighbours": len(keys), "species_swaps": len(swaps),
+                         "illegal_dropped": illegal})
         s.log(f"[optimize] sweep {st['sweep']+1} slot {slot+1} ({sets[slot]['species']}): "
-              f"{len(keys)} legal neighbours ({illegal} illegal dropped)")
+              f"{len(keys)} legal neighbours incl. {len(swaps)} species swap(s) "
+              f"({illegal} illegal dropped)")
         if not keys:
             return False
         st.update(phase="screen", neighbours=keys, screen_used=0)
@@ -586,11 +669,15 @@ class OptimizeMode(Mode):
             best = max(pb, key=pb.get)
             inc_recs = s.records(st["incumbent"])
             pg = prob_greater(recs[best], inc_recs, self.w, s.rng, draws=400, **kw)
-            budget_out = st["screen_used"] >= int(self.p["screen_battles_per_slot"])
-            if pg < float(self.p["prune_prob"]) and (budget_out or pb[best] >= 0.5):
-                s.event("pruned", {"slot": st["slot"], "best": best, "p_best": pb[best],
+            budget_out = st["screen_used"] >= max(
+                int(self.p["screen_battles_per_slot"]),
+                int(self.p.get("screen_battles_per_neighbour", 0)) * len(neigh))
+            floor = float(self.p.get("challenge_min_prob", 0.0)) if budget_out else 0.0
+            if (pg < float(self.p["prune_prob"]) and (budget_out or pb[best] >= 0.5)) or \
+                    pg < floor:
+                s.event("pruned", {"slot": self._slot(), "best": best, "p_best": pb[best],
                                    "p_beats_incumbent": pg})
-                s.log(f"[optimize] slot {st['slot']+1}: no neighbour looks better "
+                s.log(f"[optimize] slot {self._slot()+1}: no neighbour looks better "
                       f"(P(best > incumbent) = {pg:.2f}); next slot")
                 self._advance()
                 return None
@@ -598,9 +685,9 @@ class OptimizeMode(Mode):
                 inc_est = weighted_estimate(inc_recs, self.w)
                 st.update(phase="challenge", challenger=best,
                           base=inc_est[0] if inc_est else 0.5, challenge_started=st["step"])
-                s.event("challenge", {"slot": st["slot"], "cand": best, "p_best": pb[best],
+                s.event("challenge", {"slot": self._slot(), "cand": best, "p_best": pb[best],
                                       "p_beats_incumbent": pg})
-                s.log(f"[optimize] slot {st['slot']+1}: challenging with "
+                s.log(f"[optimize] slot {self._slot()+1}: challenging with "
                       f"{self._change(best)} (P(best)={pb[best]:.2f}, "
                       f"P(> incumbent)={pg:.2f})")
                 return None
@@ -654,7 +741,7 @@ class OptimizeMode(Mode):
                                  "group": g})
             return jobs
         cand, inc = st["challenger"], st["incumbent"]
-        info = {"slot": st["slot"], "cand": cand, "change": self._change(cand),
+        info = {"slot": self._slot(), "cand": cand, "change": self._change(cand),
                 "pairs": pairs, "cand_only_wins": ca, "inc_only_wins": cb,
                 "llr": round(test.llr(ca, cb), 3), "bounds": [round(test.lower, 3),
                                                               round(test.upper, 3)],
@@ -681,6 +768,8 @@ class OptimizeMode(Mode):
         if accepted:
             st["incumbent"] = cand
             st["improved"] = True
+            if info["change"].startswith("swap "):
+                st["swaps_accepted"] = st.get("swaps_accepted", 0) + 1
             s.save(champion_key=cand)
         self._advance()
         return None
@@ -694,6 +783,7 @@ class OptimizeMode(Mode):
             if st.get("improved") and st["sweep"] + 1 < int(self.p["sweeps"]):
                 st.update(sweep=st["sweep"] + 1, slot=0, improved=False)
                 self.s.log(f"[optimize] sweep {st['sweep']} improved the team; sweeping again")
+                self._order_slots()
             else:
                 st["phase"] = "done"
 
@@ -816,6 +906,12 @@ class AblateMode(PairedMode):
 MODES = {"optimize": OptimizeMode, "confirm": ConfirmMode, "ablate": AblateMode}
 
 
+def _mode_class(name: str):
+    if name in ("build", "novel"):
+        from . import generate  # noqa: F401  (registers BuildMode / NovelMode)
+    return MODES[name]
+
+
 # ====================================================================== helpers
 def neutral_filler(cfg, sd, sets: list[dict], fmt: str, kind: str = "replacement"
                    ) -> tuple[dict, str]:
@@ -923,8 +1019,12 @@ def status_text(cfg, session_id: str) -> str:
         inc = st.get("incumbent")
         est = weighted_estimate(s.records(inc), mode.w) if inc else None
         orig = weighted_estimate(s.records(r["original_key"]), mode.w)
-        L.append(f"  phase {st.get('phase')} sweep {st.get('sweep', 0)+1} slot "
-                 f"{st.get('slot', 0)+1}")
+        order = st.get("order") or list(range(6))
+        pos = st.get("slot", 0)
+        L.append(f"  phase {st.get('phase')} sweep {st.get('sweep', 0)+1} visit "
+                 f"{min(pos, 5)+1}/6 (team slot {order[min(pos, 5)]+1}; most-blamed first) | "
+                 f"species swaps accepted {st.get('swaps_accepted', 0)}/"
+                 f"{mode.p.get('max_species_swaps', 2)}")
         if est:
             L.append(f"  best so far {inc}: field-weighted {est[0]*100:.1f}% "
                      f"[{est[1]*100:.1f}-{est[2]*100:.1f}] n={est[3]} (search split; "
@@ -954,8 +1054,55 @@ def status_text(cfg, session_id: str) -> str:
             "SELECT j.purpose p, COUNT(b.battle_id) n FROM session_jobs j LEFT JOIN battles b "
             "ON b.job_id=j.job_id WHERE j.session_id=? GROUP BY j.purpose", (s.id,)).fetchall()
         L.append("  battles by purpose: " + ", ".join(f"{a['p']} {a['n']}" for a in alloc))
+    elif r["mode"] in ("build", "novel"):
+        L.extend(_generate_status(s))
     else:
         L.append(f"  result: {json.dumps(st.get('result'), default=str)}")
     for d in s.drift():
         L.append(f"  [drift] {d}")
     return "\n".join(L)
+
+
+def _generate_status(s: "Session") -> list[str]:
+    from .generate import _mode_for
+    mode = _mode_for(s)
+    st = s.state
+    L = [f"  phase {st.get('phase')} | generation {st.get('gen', 0)} | "
+         f"{len(st.get('meta', {}))} team(s) evaluated | archive {len(st.get('archive', {}))} niche(s)"]
+    cons = st.get("constraints") or {}
+    if cons:
+        from .constraints import Constraints
+        L.append(f"  constraints: {Constraints.from_dict(cons).describe()}")
+    rho = st.get("rho") or {}
+    if rho:
+        parts = []
+        if "prefilter_t1" in rho:
+            parts.append(f"prefilter vs t1 rho={rho['prefilter_t1']} "
+                         f"90% CI {rho.get('prefilter_t1_ci')} (n={rho['n_prefilter_t1']})")
+        if "t1_t2" in rho:
+            parts.append(f"t1 vs t2 rho={rho['t1_t2']} 90% CI {rho.get('t1_t2_ci')} "
+                         f"(n={rho['n_t1_t2']})")
+        L.append("  fidelity: " + "; ".join(parts))
+    fr = st.get("final_result")
+    if fr:
+        L.append("  final teams (CIs from fresh battles only, not the ones that selected them):")
+        for i, t in enumerate(fr, 1):
+            e = t["estimate"]
+            sp = ", ".join(mode._species(t["key"]))
+            ci = (f"{e[0]*100:.1f}% [{e[1]*100:.1f}-{e[2]*100:.1f}] n={e[3]}" if e else "no data")
+            L.append(f"   {i}. {t['key']}  {ci}  niche {'/'.join(t['niche'])}")
+            L.append(f"      {sp}")
+            if s.row["mode"] == "novel":
+                L.append(f"      ladder-expectedness {t['expected']:.3f} (geo-mean usage)")
+        L.append(f"  export a team:  python pokelab.py export {s.id} --key <key> --out team.txt")
+    else:
+        arch = st.get("archive") or {}
+        if arch:
+            L.append("  archive (cheap-tier objective, selection-biased):")
+            for niche, k in sorted(arch.items(), key=lambda kv: -mode.fitness(kv[1]))[:8]:
+                L.append(f"    {niche:28s} {k}  {mode.fitness(k)*100:.1f}")
+    alloc = s.con.execute(
+        "SELECT j.purpose p, COUNT(b.battle_id) n FROM session_jobs j LEFT JOIN battles b "
+        "ON b.job_id=j.job_id WHERE j.session_id=? GROUP BY j.purpose", (s.id,)).fetchall()
+    L.append("  battles by tier: " + ", ".join(f"{a['p']} {a['n']}" for a in alloc))
+    return L

@@ -37,6 +37,8 @@ ADDED_COLUMNS = [
     ("battles", "job_id", "TEXT"),
     ("seat_map", "job_id", "TEXT"),
     ("seat_map", "peer", "TEXT"),
+    ("session_jobs", "my_engine", "TEXT"),
+    ("session_jobs", "opp_engine", "TEXT"),
 ]
 
 _lock = threading.Lock()

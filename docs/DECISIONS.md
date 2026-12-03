@@ -102,3 +102,83 @@ A session (`optimize`, `confirm`, `ablate`) stores its mode state as JSON plus t
 ## D21. One sqlite connection per thread (Phase 2)
 
 A connection shared by the session's main thread and its job threads raised "database is locked" mid-transaction. The runner's progress reads were also unlocked on a shared connection, and that is the likely cause of the intermittent `int() ... NoneType` shard failure seen in Phase 1. Job threads now open their own connection, and shared-connection reads happen under the runner's lock.
+
+## D22. Constraints are a small YAML DSL, checked in plain words (Phase 3)
+
+`config/constraints/*.yaml` holds the following keys, all optional:
+- `format`
+- `must_include`
+- `banned` (a base species bans its formes)
+- `banned_items` and `banned_moves`
+- `archetype` (one or a list)
+- `roles` with `">=1"`-style counts over the role tagger's tags
+- `max_low_usage {threshold, count}`
+- `tera {allowed}`
+- `lock {Species: {field: value}}`
+
+A lock implies inclusion, and generators, mutations and the optimizer never touch a locked field. `Constraints.check()` returns human-readable violations such as "role hazard_setter: have 0, need >=1", never a bare boolean. `pokelab check-team --team F --constraints C` prints legality, per-mon roles and violations. Unknown role names fail at load time, not silently at the end of a 2-hour run. Generated teams are *repaired* toward the constraints: greedy mutations are accepted when they reduce the number of violations. Drawing until a team happens to fit wastes most draws on narrow constraints. The rain example needed 11 draws for 6 legal, satisfying teams.
+
+## D23. The pre-filter is a filter, and its trustworthiness is measured (Phase 3)
+
+Before a generated team costs a battle, `prefilter.py` scores it:
+- `@smogon/calc` damage matrices against the 20 most-used species (each with its modal set), in a persistent Node process. Champions Stat Points are converted to EVs (first SP = 4 EVs, then 8), at level 50.
+- **answers**: the usage share of threats that some team member outspeeds and OHKOs, walls and 2HKOs, or trades 3HKOs with.
+- **threatened**: the share of threats that outspeed and OHKO four or more members.
+- **cohesion**: the mean log-lift of usage teammate conditionals.
+- **role coverage**.
+- total = 0.55·answers + 0.25·σ(2·cohesion) + 0.20·roles − 0.25·threatened.
+
+Offspring below the population's 40th percentile on this score are discarded unplayed. The pre-filter never *evaluates* a team: rankings and CIs come from battles only. The Spearman correlation between pre-filter score and cheap-tier results is computed every generation with a 90 % bootstrap CI and shown in `status`. Without `@smogon/calc` (an old install that never ran `npm install` in `pokelab/js`), the pre-filter falls back to cohesion + roles and logs a warning. The generators keep working.
+
+## D24. Mutations are usage-plausible and legality-checked (Phase 3)
+
+`mutate.py` operators, weighted 3 : 4 : 1 : 2:
+- **species swap**: the replacement is drawn from teammate conditionals of the other five.
+- **set component**: item, Tera, spread or one move, drawn from the species' usage distribution.
+- **speed retune**: the smallest Speed EV investment that outspeeds a benchmark taken from the top-30 modal sets, excluding the mon's own species. Skipped in Champions, where Stat Points work differently.
+- **crossover**: the most cohesive core of a donor team replaces the two least-fitting non-required mons.
+
+Every result goes through Showdown's validator and then constraint repair; illegal results are dropped and counted. Measured: 39 of 40 raw mutations of a synthesized team were legal before repair.
+
+## D25. Generation = MAP-Elites with multi-fidelity tiers and a held-back final (Phase 3)
+
+`train --mode build` (constraints) and `--mode novel` (exploration) are resumable sessions like optimize.
+- **Niches**: archetype × speed profile (fast / mixed / slow by count of base-100+ or Scarf mons) × hazard stance (stack / removal / rocks / none). The archive keeps the best team per niche, so the output is several *different* good teams, not six variants of one.
+- **Tier t1**: each new team plays a few battles against opponents drawn by field weight.
+- **Tier t2**: the top 25 % by t1, plus one random lower-ranked team per generation as an *audit promotion*, get more battles. Without the audit, the t1-vs-t2 correlation would be computed only on teams t1 already liked (range restriction), and would look worse than it is.
+- **Final tier**: when 70 % of the budget is used, the best distinct elites (at least 2 different species from each other) get fresh battles. The reported win rates and CIs come only from those battles, so the selection that picked a team cannot inflate its numbers.
+
+Each tier can use a different engine pair (`optimize.session.tiers.t1.my_engine` …), e.g. scripted for t1 and Metamon for t2/final. `session_jobs` stores per-job engines, so this survives a resume.
+
+**Fidelity is measured, not assumed.** Spearman ρ(t1, t2) on independent battles of the same teams comes with a bootstrap CI. If ρ falls below `trust_min_rho` = 0.3, promotion doubles: the cheap tier is trusted less and more of the budget goes to t2. Erring toward t2 is the cautious direction.
+
+`novel` uses a hotter synthesizer (temperature 1.4, species down to 0.3 % usage) and favours parents from archetypes the ladder plays rarely. For each team it reports **ladder-expectedness**, the geometric mean of its species' usage: low means opponents will rarely have prepared for it.
+
+## D26. Optimize: blame decides the order, species swaps are capped (Phase 3)
+
+After the incumbent is measured, and again at each new sweep, slots are visited most-blamed first. Blame comes from the session's own per-mon telemetry:
+
+blame = 0.5·(how early it falls in losses) + (damage taken − dealt)/200 − 0.3·KOs per battle + 0.2·(share of battles it never came in)
+
+Faint *order* is used because nearly every mon faints in a loss, so the plain faint rate barely discriminates. Every slot is still visited, so wrong blame costs time, never correctness. Validation: weakening the sample team's Kyurem (Choice Specs → Lagging Tail) moved its blame from −0.22 to +0.35, from 5th to 2nd in visit order.
+
+Species swaps join the slot's neighbours. Candidates are scored by the change in cohesion with the other five plus 2 × how well they check the opposing species that KO'd us in lost battles (Smogon Checks & Counters, conservative p − 4d). At most `max_species_swaps` = 2 swaps are accepted per session (§10 default). Locked and required species are never swapped.
+
+The screening budget now scales with the number of neighbours (max(160, 16 per neighbour)). When it runs out, a challenge starts only if P(best > incumbent) ≥ 0.5. Previously a neighbour at P = 0.41 could start a full SPRT that it was more likely to lose than win.
+
+## D27. Lazily built helpers must not draw from the session RNG (Phase 3)
+
+The split-vs-single equivalence test caught this bug. The optimizer built its Synthesizer lazily, seeded with `session.rng.randrange()`. A resumed session constructs a new Mode, builds the helper again and consumes one extra draw, so its later decisions diverged. Helpers are now seeded from `sha256(session_id)`. The session RNG is used only for decisions, and its state is checkpointed. A generator variant of the test interrupts a 50-battle build session at 24 battles (same total budget), resumes it, and asserts the identical job plan and the identical final teams.
+
+## D28. Posteriors pool across opponents; flat per-opponent priors were biased (Phase 3)
+
+The recovery acceptance run (D26) found this bug, which dates from Phase 2. Screening drew each candidate's objective from an independent Beta(1,1) per field opponent. With ~40 opponents and 10–30 screening battles per candidate, most matchups are unseen and sit at 50 %. The incumbent has ~2 battles per opponent from its initial measurement and sits near its true rate. Every lightly measured challenger was therefore pulled toward 50 %.
+
+In the run, the weakened team's Kyurem slot had a species swap at 23/28 wins and the restored Choice Specs at 7/10, against an incumbent at 59/92. Screening still reported P(best > incumbent) = 0.43. All six slots were pruned, nothing was challenged in 1,340 battles, and the recovery test FAILED. Generation's `fitness()` had the same flaw, which compressed cheap-tier scores toward 50 % and weakened rank correlations.
+
+Now:
+- A posterior draw samples the team's *overall* rate p ~ Beta(1 + W, 1 + L) from its pooled record.
+- Each matchup is plugged in at its conditional mean (m·p + wᵢ)/(m + nᵢ), with m = 8 pseudo-battles. An unseen matchup inherits the team's own level.
+- Plugging in means rather than drawing per-matchup noise keeps the CVaR term from penalising a team merely for having few battles.
+
+A regression test asserts P(28-battle 82 % challenger > 92-battle 64 % incumbent) > 0.85 under both the mean and the mean-CVaR objectives, and ≈ ½ for an equal-strength challenger. The SPRT acceptance test was never affected: it uses only discordant pairs on fresh battles.

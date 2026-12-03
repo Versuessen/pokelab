@@ -99,6 +99,16 @@ else
 fi
 popd >/dev/null
 
+step "Damage calculator (@smogon/calc, team generators)"
+pushd pokelab/js >/dev/null
+if [[ -d node_modules/@smogon/calc ]]; then
+  ok "@smogon/calc present"
+else
+  npm install --no-audit --no-fund && ok "@smogon/calc installed" \
+    || warn "@smogon/calc did not install; generators fall back to a cohesion-only pre-filter"
+fi
+popd >/dev/null
+
 step "Directories"
 mkdir -p teams/mine teams/meta data/replays data/worker_logs data/usage reports config
 ok "project directories ready"

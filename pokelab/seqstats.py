@@ -127,16 +127,46 @@ class Record:
     n: int = 0
 
 
-def sample_objective(per_opp: dict[str, Record], weights: dict[str, float],
-                     rng: random.Random, objective: str = "mean", lam: float = 0.5,
-                     cvar_alpha: float = 0.1, prior: tuple[float, float] = (1.0, 1.0)
-                     ) -> float:
-    """One posterior draw of the objective (Beta prior per opponent)."""
-    draws = {}
+POOL_STRENGTH = 8.0   # pseudo-battles of "this team's overall level" per matchup
+
+
+def pooled_rates(per_opp: dict[str, Record], weights: dict[str, float], p_pool: float,
+                 m: float = POOL_STRENGTH) -> dict[str, float]:
+    """Per-opponent win rates shrunk toward the team's own overall rate.
+
+    rate_o = (m * p_pool + wins_o) / (m + n_o). An opponent never played gets
+    p_pool, not 0.5: with ~40 field opponents and a few dozen battles, most
+    matchups are unseen, and a flat Beta(1,1) per opponent pulls every lightly
+    measured team toward 50 % (biasing screening against challengers)."""
+    out = {}
     for o in weights:
         r = per_opp.get(o) or Record()
-        draws[o] = rng.betavariate(prior[0] + r.wins, prior[1] + r.n - r.wins)
-    return objective_value(draws, weights, objective, lam, cvar_alpha)
+        out[o] = (m * p_pool + r.wins) / (m + r.n)
+    return out
+
+
+def pooled_mean(per_opp: dict[str, Record]) -> float:
+    w = sum(r.wins for r in per_opp.values())
+    n = sum(r.n for r in per_opp.values())
+    return (w + 1) / (n + 2)
+
+
+def sample_objective(per_opp: dict[str, Record], weights: dict[str, float],
+                     rng: random.Random, objective: str = "mean", lam: float = 0.5,
+                     cvar_alpha: float = 0.1, prior: tuple[float, float] = (1.0, 1.0),
+                     m: float = POOL_STRENGTH) -> float:
+    """One posterior draw of the objective under partial pooling.
+
+    Draws the team's overall rate from Beta(prior + pooled record), then plugs
+    in each matchup's conditional mean given that draw (pooled_rates). The
+    pooled draw carries the uncertainty; per-matchup structure comes from the
+    data. Plugging in means (not per-matchup draws) keeps the CVaR term from
+    penalising a team merely for having few battles."""
+    w = sum(r.wins for r in per_opp.values())
+    n = sum(r.n for r in per_opp.values())
+    p = rng.betavariate(prior[0] + w, prior[1] + n - w)
+    return objective_value(pooled_rates(per_opp, weights, p, m), weights, objective, lam,
+                           cvar_alpha)
 
 
 def objective_value(rates: dict[str, float], weights: dict[str, float],
@@ -254,3 +284,51 @@ def battles_for_halfwidth(current_half: float, current_n: int, target_half: floa
     if current_half <= 0 or current_n <= 0 or target_half <= 0:
         return 0
     return int(math.ceil(current_n * (current_half / target_half) ** 2))
+
+
+def _ranks(xs: list[float]) -> list[float]:
+    order = sorted(range(len(xs)), key=lambda i: xs[i])
+    ranks = [0.0] * len(xs)
+    i = 0
+    while i < len(order):
+        j = i
+        while j + 1 < len(order) and xs[order[j + 1]] == xs[order[i]]:
+            j += 1
+        for t in range(i, j + 1):
+            ranks[order[t]] = (i + j) / 2 + 1
+        i = j + 1
+    return ranks
+
+
+def spearman(xs: list[float], ys: list[float]) -> float:
+    """Spearman rank correlation (average ranks for ties)."""
+    if len(xs) != len(ys) or len(xs) < 2:
+        return float("nan")
+    rx, ry = _ranks(xs), _ranks(ys)
+    mx, my = sum(rx) / len(rx), sum(ry) / len(ry)
+    cov = sum((a - mx) * (b - my) for a, b in zip(rx, ry))
+    vx = sum((a - mx) ** 2 for a in rx)
+    vy = sum((b - my) ** 2 for b in ry)
+    return cov / math.sqrt(vx * vy) if vx and vy else 0.0
+
+
+def spearman_ci(xs: list[float], ys: list[float], n_boot: int = 2000,
+                level: float = 0.9, seed: int = 0) -> tuple[float, float, float]:
+    """Spearman rho with a percentile bootstrap interval (pairs resampled).
+
+    Uses its own RNG so calling it never perturbs a session's RNG stream."""
+    import random as _r
+    rho = spearman(xs, ys)
+    rng = _r.Random(seed)
+    n = len(xs)
+    boots = []
+    for _ in range(n_boot):
+        idx = [rng.randrange(n) for _ in range(n)]
+        b = spearman([xs[i] for i in idx], [ys[i] for i in idx])
+        if b == b:          # drop NaN (all-tied resamples)
+            boots.append(b)
+    if not boots:
+        return rho, float("nan"), float("nan")
+    boots.sort()
+    a = (1 - level) / 2
+    return rho, boots[int(a * len(boots))], boots[min(len(boots) - 1, int((1 - a) * len(boots)))]

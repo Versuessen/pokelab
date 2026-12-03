@@ -207,13 +207,17 @@ class BatchRunner:
         return self.watcher
 
     def play_job(self, mine, opp_team, k: int, run_id: str, matchup: str,
-                 job_id: str, shard: int = 0) -> tuple[int, BaseException | None]:
-        """Play k battles of `mine` vs `opp_team`; record them under run_id/job_id."""
+                 job_id: str, shard: int = 0, my_engine: str | None = None,
+                 opp_engine: str | None = None) -> tuple[int, BaseException | None]:
+        """Play k battles of `mine` vs `opp_team`; record them under run_id/job_id.
+
+        Engines may differ per job (multi-fidelity tiers)."""
         self.ensure_watcher()
         if not self.started:
             self.started = time.time()
         return self._play_pair(matchup, shard, k, mine=mine, opp_team=opp_team,
-                               run_id=run_id, job_id=job_id)
+                               run_id=run_id, job_id=job_id, my_engine=my_engine,
+                               opp_engine=opp_engine)
 
     def _mechanic_warnings(self) -> list[str]:
         try:
@@ -277,9 +281,12 @@ class BatchRunner:
         return got
 
     def _play_pair(self, matchup: str, shard: int, k: int, mine=None, opp_team=None,
-                   run_id: str | None = None, job_id: str | None = None
+                   run_id: str | None = None, job_id: str | None = None,
+                   my_engine: str | None = None, opp_engine: str | None = None
                    ) -> tuple[int, BaseException | None]:
         cfg = self.cfg
+        my_engine = my_engine or self.my_engine
+        opp_engine = opp_engine or self.opp_engine
         mine = mine or self.mine
         run_id = run_id or self.run_id
         opp_team = opp_team or next(t for t in self.metas if t.path.stem == matchup)
@@ -290,17 +297,17 @@ class BatchRunner:
         fmt = cfg["battle_format"]
         log_dir = ROOT / "data" / "worker_logs"
         with self.db_lock:
-            for uname, is_me, eng in ((my_name, 1, self.my_engine), (opp_name, 0, self.opp_engine)):
+            for uname, is_me, eng in ((my_name, 1, my_engine), (opp_name, 0, opp_engine)):
                 self.con.execute(
                     "INSERT OR REPLACE INTO seat_map (username,run_id,matchup_id,shard,"
                     "is_me,created_at,engine,job_id,peer) VALUES (?,?,?,?,?,?,?,?,?)",
                     (uname, run_id, matchup, shard, is_me, _now(), eng, job_id,
                      opp_name if is_me else my_name))
 
-        opp = make_seat(self.opp_engine, cfg,
+        opp = make_seat(opp_engine, cfg,
                         SeatSpec(opp_name, opp_team.export, fmt, k, "acceptor", my_name),
                         log_dir, self.log)
-        me = make_seat(self.my_engine, cfg,
+        me = make_seat(my_engine, cfg,
                        SeatSpec(my_name, mine.export, fmt, k, "challenger", opp_name),
                        log_dir, self.log)
         seats = [("opp", opp), ("my", me)]
@@ -313,7 +320,7 @@ class BatchRunner:
                                should_stop=lambda: self.stop_flag.is_set() or not opp.alive()):
                 if self.stop_flag.is_set():
                     raise Cancelled()
-                raise EngineError(f"{self.opp_engine} acceptor {opp_name} never came online. "
+                raise EngineError(f"{opp_engine} acceptor {opp_name} never came online. "
                                   f"{opp.failure()}")
             # 2) challenger
             self._track(("my", me))
@@ -329,7 +336,8 @@ class BatchRunner:
                     pass
                 self._untrack(s)
         return self._record(matchup, shard, my_name, opp_name, me, opp_team,
-                            mine=mine, run_id=run_id, job_id=job_id), error
+                            mine=mine, run_id=run_id, job_id=job_id,
+                            engines=(my_engine, opp_engine)), error
 
     def _track(self, item) -> None:
         with self._seat_lock:
@@ -372,7 +380,8 @@ class BatchRunner:
             time.sleep(0.5)
 
     def _record(self, matchup, shard, my_name, opp_name, me, opp_team, mine=None,
-                run_id: str | None = None, job_id: str | None = None) -> int:
+                run_id: str | None = None, job_id: str | None = None,
+                engines: tuple[str, str] | None = None) -> int:
         """Persist the pair's battles. Server logs first; engine stdout only as fallback."""
         # The server writes a log just after |win|. The engine's own count (when
         # it has one) tells us how many logs to wait for, briefly.
@@ -388,14 +397,15 @@ class BatchRunner:
         from .telemetry import record_server_battle
         mine = mine or self.mine
         run_id = run_id or self.run_id
+        my_eng, opp_eng = engines or (self.my_engine, self.opp_engine)
         n = 0
         with self.db_lock:
             if battles:
                 for b in battles:
                     n += record_server_battle(
                         self.con, b, run_id=run_id, matchup_id=matchup,
-                        my_username=my_name, my_engine=self.my_engine,
-                        opp_engine=self.opp_engine, my_team_id=mine.team_id,
+                        my_username=my_name, my_engine=my_eng,
+                        opp_engine=opp_eng, my_team_id=mine.team_id,
                         opp_team_id=opp_team.team_id, shard=shard, job_id=job_id)
                 return n
             results = me.own_results()
@@ -413,8 +423,8 @@ class BatchRunner:
                         "opp_engine,my_team_id,opp_team_id,shard,format,job_id) "
                         "VALUES (?,?,?,?,?,?,?,1,'worker_log',?,?,?,?,?,?,?)",
                         (f"{my_name}:{i}", run_id, matchup, int(won),
-                         "win" if won else "loss", my_name, _now(), self.my_engine,
-                         self.opp_engine, mine.team_id, opp_team.team_id, shard,
+                         "win" if won else "loss", my_name, _now(), my_eng,
+                         opp_eng, mine.team_id, opp_team.team_id, shard,
                          self.cfg["battle_format"], job_id))
                     n += cur.rowcount
         return n

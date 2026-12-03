@@ -103,6 +103,8 @@ def mon_roles(s: dict, dex: DexCache) -> set[str]:
         roles.add("priority")
     if item == "choicescarf" or moves & SPEED_CONTROL_MOVES:
         roles.add("speed_control")
+    if item == "choicescarf":
+        roles.add("scarf")
     if item in WALLBREAK_ITEMS and len(attacks) >= 3:
         roles.add("wallbreaker")
     if "recovery" in roles and len(attacks) <= 2 and "setup" not in roles:

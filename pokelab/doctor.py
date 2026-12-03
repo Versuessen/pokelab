@@ -151,6 +151,15 @@ def check_disk() -> Check:
         return Check("Disk space", True, str(exc), required=False)
 
 
+def check_damage_calc() -> Check:
+    from .calc import available
+    if available():
+        return Check("@smogon/calc (generators)", True, "installed", required=False)
+    return Check("@smogon/calc (generators)", False, "missing",
+                 "cd pokelab/js && npm install   (team generators fall back to a "
+                 "cohesion-only pre-filter without it)", required=False)
+
+
 def check_tk() -> Check:
     try:
         import tkinter  # noqa: F401
@@ -174,6 +183,7 @@ def all_checks(cfg=None) -> list[Check]:
         check_showdown(cfg),
         check_showdown_deps(cfg),
         check_server_running(cfg),
+        check_damage_calc(),
         check_engine(cfg, "foulplay"),
         check_engine(cfg, "metamon"),
         check_rust(),

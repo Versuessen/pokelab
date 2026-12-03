@@ -1,5 +1,66 @@
 # Changelog
 
+## v2 Phase 3: generators (2026-12-02)
+
+Design notes: `docs/DECISIONS.md` D22–D28.
+
+### Added
+- **Constraint DSL** (`config/constraints/*.yaml`, `constraints.py`): must-include, bans (species / items / moves), archetype, role counts, max low-usage mons, Tera policy, field locks. Violations are reported in plain words.
+  - `pokelab check-team --team F --constraints C` shows legality, roles per mon and violations.
+- **Damage-calc pre-filter** (`calc.py` + `js/calc_tool.js` on `@smogon/calc` 0.12.0, `prefilter.py`): answers / threatened / cohesion / role coverage against the top-20 usage threats, Champions Stat Points included. Teams it rejects cost no battles. Without `@smogon/calc` it falls back to cohesion + roles.
+- **Legality-aware mutations** (`mutate.py`): species swap from teammate conditionals, set component from usage, speed-benchmark retune, core crossover. All are validated by Showdown and repaired toward the constraints.
+- **`train --mode build --constraints F`** and **`train --mode novel`** (`generate.py`): resumable MAP-Elites sessions.
+  - Niches: archetype × speed profile × hazard stance.
+  - Tiers: t1 (cheap) → t2 (top 25 % + one audit promotion) → a final tier of *fresh* battles that the reported CIs come from.
+  - The final tier is sized from the remaining budget, and engines can differ per tier.
+  - Spearman ρ between fidelities, with bootstrap CIs, is shown in `status`. Promotion widens when the cheap tier disagrees.
+  - `novel` reports ladder-expectedness (geometric-mean usage of the team's species).
+- **Optimize: species swaps and blame order** (`blame.py`):
+  - Slots are visited most-blamed first, using faint order in losses, damage balance, KOs and idleness from the session's own telemetry.
+  - Up to 3 species-swap neighbours per slot are scored by cohesion plus checks of the species that beat us. At most 2 swaps are accepted per session.
+- `pokelab export <session> --key K [--out F]`.
+- `scripts/recovertest.py`: Phase 3 acceptance (b).
+- Installers run `npm install` in `pokelab/js`, and `--doctor` checks `@smogon/calc`.
+- 14 new tests, 72 in total:
+  - Spearman and its CI;
+  - constraints and locks;
+  - blame ordering;
+  - species parsing;
+  - mutation legality under constraints;
+  - swap scoring;
+  - pre-filter fallback;
+  - a fake-engine build session;
+  - **interrupted-and-resumed build = uninterrupted build**;
+  - the pooling regression.
+
+### Fixed
+- **Screening was biased against every challenger (since Phase 2).** Flat Beta(1,1) priors per opponent put unseen matchups at 50 %, so lightly measured candidates looked worse than a well-measured incumbent. In the first recovery run, every slot was pruned and nothing was ever challenged: FAIL. Posteriors now pool across opponents (D28).
+- Job worker threads read candidate teams through the main thread's sqlite connection. Generation creates many new candidates, so this crashed the first 1-hour build acceptance run after ~40 min (`sqlite3.InterfaceError`). Team files and opponents are now materialised on the main thread before jobs are submitted, and candidate reads are locked.
+- Lazily built helpers drew from the session RNG, so a resumed session diverged from an uninterrupted one. They are now seeded from the session id (D27).
+- Out of screening budget, a challenge now needs P(> incumbent) ≥ 0.5, and the screening budget scales with the number of neighbours.
+- README: the scripted engine *does* use Tera/Mega/Z/Dynamax since Phase 0.5.
+
+### Measured (dev sandbox, 2 cores, scripted vs scripted)
+- **Acceptance (a), constrained build** (rain example, `--budget 1h`): **PASS**, with 5 distinct legal teams, each with a CI from 252 fresh final battles:
+  - 66.2 % [59.7–72.7]: Pelipper, Barraskewda, Iron Treads, Walking Wake, Hatterene, Iron Valiant
+  - 60.5 % [54.0–67.1]: Pelipper, Barraskewda, Kyurem, Ting-Lu, Hatterene, Iron Treads
+  - 60.3 % [53.4–67.1]: Pelipper, Barraskewda, Gholdengo, Great Tusk, Samurott-Hisui, Zapdos
+  - 59.3 % and 54.8 % for two more.
+
+  All five pass `check-team` (legal, constraints OK). The run took 5,256 battles over 11 generations; 126 teams were evaluated and 6 niches filled. The sandbox machine rebooted at minute 49. `resume` recovered 4 battles finished by interrupted jobs and completed the final tier. Audit: 0 duplicated battles, 0 jobs over target. (An earlier attempt crashed at minute 23 on the threading bug above.)
+- **Fidelity, measured honestly:**
+  - Pre-filter vs 12-battle t1: ρ = 0.17, 90 % CI [0.01, 0.32], n = 116.
+  - t1 vs t2: ρ = 0.07 [−0.13, 0.27], n = 63.
+
+  Among teams that already satisfy the rain constraints, a 12-battle tier cannot separate them, so the session promoted more (as designed). Most of the useful signal came from t2 and the final tier. Next step: a larger t1, or Thompson allocation in place of fixed tiers.
+- `--mode novel` smoke (260 battles): off-meta teams in sun, snow and bulky-offense niches with ladder-expectedness 0.035–0.068. CIs are ±20–25 points at n = 20, as expected for a smoke budget.
+- **Acceptance (b), recovery:** the sample team was weakened (Kyurem Choice Specs → Lagging Tail).
+  - Blame moved Kyurem from 5th to 2nd in visit order (−0.22 → +0.28).
+  - SPRT accepted "Lagging Tail → Choice Specs" after 294 pairs (70 vs 37 discordant), 17 min in. It also accepted Cinderace Court Change → Sucker Punch (796 pairs, 161 vs 119).
+  - 5,768 battles in 60 min. **PASS.**
+- Known cost: screening's P(best > incumbent) is selection-biased upward (best of ~13), so nearly every slot now goes to an SPRT challenge (~220–800 pairs each). That is cheap at the scripted tier and expensive with Metamon. Winner's-curse-corrected pruning is on the list.
+- Mutations: 39/40 legal before repair. Pre-filter: 0.46 s for 7 teams.
+
 ## v2 Phase 2: sessions and statistics (2026-12-02)
 
 Design notes: `docs/DECISIONS.md` D17–D21.

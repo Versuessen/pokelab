@@ -183,6 +183,16 @@ grep -q "exports.logchallenges = true" config/config.js || \
 popd >/dev/null || exit 1
 ok "Showdown installed, battle logging enabled"
 
+# Damage calculator for the team generators (optional: they degrade without it).
+pushd pokelab/js >/dev/null || exit 1
+if [[ ! -d node_modules/@smogon/calc ]]; then
+  npm install --no-audit --no-fund 2>&1 | tail -3 | sed 's/^/  /' \
+    && ok "@smogon/calc installed" \
+    || { warn "@smogon/calc did not install (generators use a cohesion-only pre-filter)"
+         FAILED_OPTIONAL+=("@smogon/calc"); }
+fi
+popd >/dev/null || exit 1
+
 # ---------------------------------------------------------------- engines
 # Shared with native Linux (setup/install-engines.sh). It writes the engine
 # interpreter paths and the poke-engine build feature into config/current.yaml.
