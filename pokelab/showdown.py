@@ -54,8 +54,14 @@ def _node(cfg_or_none=None) -> str:
 
 
 def commit(ps_root: Path) -> str:
-    """Showdown git commit, or 'unknown'. Part of every result's provenance."""
+    """Showdown git commit, or 'unknown'. Part of every result's provenance.
+
+    Installs made from a source tarball (no git, e.g. the Windows desktop app)
+    record their commit in .pokelab-commit."""
     head = Path(ps_root) / ".git" / "HEAD"
+    stamp = Path(ps_root) / ".pokelab-commit"
+    if stamp.exists() and not head.exists():
+        return stamp.read_text(encoding="utf-8").strip()[:12]
     try:
         r = subprocess.run(["git", "rev-parse", "HEAD"], cwd=str(ps_root),
                            capture_output=True, text=True, timeout=10)

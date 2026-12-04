@@ -4,30 +4,55 @@ Local Pokémon team testing and optimization. Run your team against a gauntlet o
 meta teams in thousands of automated bot-vs-bot battles, log every game, and get
 a data-backed report on what to change.
 
-## Install (Windows)
+## Install the desktop app (recommended)
 
-1. Extract this zip to a real folder
-2. Double-click **`Install-PokeLab.bat`**
-3. Follow the wizard
+Download the installer for your system from the
+[latest release](https://github.com/Versuessen/pokelab/releases/latest):
 
-Installs everything into WSL Ubuntu. No Python needed on Windows. Details in
-[`docs/INSTALL.md`](docs/INSTALL.md).
+| System | File |
+|---|---|
+| Windows 10/11 | `PokeLab_<version>_x64-setup.exe` |
+| Fedora / openSUSE | `PokeLab-<version>-1.x86_64.rpm` |
+| Ubuntu / Debian | `PokeLab_<version>_amd64.deb` |
+| Any Linux | `PokeLab_<version>_amd64.AppImage` |
 
-**Run:** the `PokeLab` Desktop shortcut, or `PokeLab.bat`.
-**Server fails with `UNC paths are not supported`?** Run `bash setup/fix-npm.sh`.
-**Window invisible / `[WARN: COPY MODE]`?** Known WSL bug. Run `bash setup/fix-wslg.sh`, or use **`PokeLab-Web.bat`** (browser interface, no WSLg needed).
-**Remove:** `Uninstall-PokeLab.bat`.
+On first start the app sets up its own private Python (about a minute, once).
+Open **Setup** and install the Pokémon Showdown simulator (about 3 minutes).
+After that, everything runs on your computer. The app updates itself when a new
+release is published.
 
-## Install (Linux / macOS)
+Optional engines (foul-play, Metamon) also install from **Setup** on Linux. On
+Windows they need the WSL install below. Details:
+[`docs/INSTALL.md`](docs/INSTALL.md). Reading the results:
+[`docs/how-to-read-the-numbers.md`](docs/how-to-read-the-numbers.md) (also under
+**Reading the numbers** in the app).
+
+## Install from source (command line)
+
+**Windows, full engines through WSL:** extract the zip to a real folder,
+double-click **`Install-PokeLab.bat`** and follow the wizard. Everything goes
+into WSL Ubuntu; no Python is needed on Windows. Run it with the `PokeLab`
+Desktop shortcut or `PokeLab.bat`; remove it with `Uninstall-PokeLab.bat`.
+If the server fails with `UNC paths are not supported`, run
+`bash setup/fix-npm.sh`. If the window is invisible or shows
+`[WARN: COPY MODE]` (a known WSL bug), run `bash setup/fix-wslg.sh` or use
+**`PokeLab-Web.bat`**.
+
+**Linux / macOS:**
 
 ```bash
 bash setup/setup.sh          # add --full for foul-play + Metamon (Fedora, Debian/Ubuntu, Arch, openSUSE)
 ./start-pokelab.sh
 ```
 
-Docs: [`docs/INSTALL.md`](docs/INSTALL.md) (installer) ·
+The command line has everything the app has: `python pokelab.py --help`.
+`python pokelab.py components` shows and installs the same components as the
+app's Setup page.
+
+Docs: [`docs/INSTALL.md`](docs/INSTALL.md) (installers) ·
 [`docs/SETUP.md`](docs/SETUP.md) (manual + how to run training) ·
-[`docs/WINDOWS.md`](docs/WINDOWS.md) (WSL internals and native-Windows notes)
+[`docs/WINDOWS.md`](docs/WINDOWS.md) (WSL internals and native-Windows notes) ·
+[`docs/releasing.md`](docs/releasing.md) (how releases are built)
 
 ---
 
@@ -133,7 +158,8 @@ see whether to trust them.
 ```
 Install-PokeLab.bat   GUI installer (Windows -> WSL)
 PokeLab.bat           launcher
-pokelab.py            the app itself
+pokelab.py            the lab engine (CLI; the desktop app runs `pokelab.py api`)
+desktop/              the desktop app: Tauri shell (src-tauri/) + React UI (src/)
 installer/            wizard + uninstaller (PowerShell/WinForms)
 setup/                setup scripts (setup-wsl.sh, setup.sh, setup.ps1)
 config/               default.yaml, current.yaml, space.yaml
@@ -152,6 +178,13 @@ docs/SETUP.md         step-by-step install and training setup
 `--no-security` servers have no authentication and no rate limiting. Everything
 here points at `localhost`. No ladder play, no account automation, no public
 server. Don't change that.
+
+The desktop app follows the same rule. Its lab engine listens on 127.0.0.1 only,
+on a random port, and every request must carry a token that is new for each
+launch. The window reaches it only through the app shell, never over the
+network. The only downloads are the components you install from Setup (Python,
+Node.js, Showdown, the damage calculator, optional engines), app updates, Smogon usage
+stats, and finished replays you ask it to review.
 
 ## Headless
 

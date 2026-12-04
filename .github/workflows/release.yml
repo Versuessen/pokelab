@@ -1,0 +1,192 @@
+# Every push to main becomes a release of the PokeLab desktop app that installed
+# copies pick up on their next start (desktop/src/lib/updates.js).
+#
+# Version: <major>.<minor> from desktop/src-tauri/tauri.conf.json + the workflow
+# run number as patch, so each build is strictly newer than the last.
+#
+# Repository secrets (docs/releasing.md → One-time setup):
+#   TAURI_SIGNING_PRIVATE_KEY           contents of the updater private key
+#   TAURI_SIGNING_PRIVATE_KEY_PASSWORD  its password
+#   RELEASE_TOKEN                       fine-grained token: Contents + Workflows read/write
+#                                       on this repository (GITHUB_TOKEN cannot tag a commit
+#                                       whose history changes .github/workflows).
+# Without them the workflow still tests and builds; the unsigned installers are
+# attached to the run as artifacts, and no release is published.
+name: Release
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md", "docs/**", ".github/ISSUE_TEMPLATE/**"]
+  workflow_dispatch:
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    working-directory: desktop
+
+jobs:
+  python-tests:
+    runs-on: ubuntu-22.04
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12", cache: pip }
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: pip install -r requirements.txt pytest
+      - name: Install the pinned Showdown with the app's own installer
+        run: python pokelab.py components install showdown
+      - run: python -m pytest -q
+
+  app-tests:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: System libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libssl-dev
+      - uses: actions/setup-node@v5
+        with: { node-version: lts/*, cache: npm, cache-dependency-path: desktop/package-lock.json }
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with: { workspaces: "desktop/src-tauri -> target" }
+      - run: npm ci
+      - run: npm run build
+      - run: npm run stage-backend
+      - run: node scripts/fetch-uv.mjs
+      - run: cargo test --manifest-path src-tauri/Cargo.toml
+
+  version:
+    needs: [python-tests, app-tests]
+    runs-on: ubuntu-22.04
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      tag: ${{ steps.v.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: v
+        run: |
+          base=$(node -p "require('./src-tauri/tauri.conf.json').version.split('.').slice(0,2).join('.')")
+          v="$base.${{ github.run_number }}"
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "tag=v$v" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: version
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            bundles: deb,rpm,appimage
+          - os: windows-latest
+            bundles: nsis
+    runs-on: ${{ matrix.os }}
+    env:
+      TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+      TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: System libraries (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libssl-dev rpm
+      - uses: actions/setup-node@v5
+        with: { node-version: lts/*, cache: npm, cache-dependency-path: desktop/package-lock.json }
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with: { workspaces: "desktop/src-tauri -> target" }
+      - run: npm ci
+      - run: node scripts/set-version.mjs ${{ needs.version.outputs.version }}
+      - run: node scripts/fetch-uv.mjs
+      - name: Build (signed when the updater key is configured)
+        shell: bash
+        run: |
+          if [ -n "$TAURI_SIGNING_PRIVATE_KEY" ]; then
+            npx tauri build --bundles ${{ matrix.bundles }}
+          else
+            echo "::warning::TAURI_SIGNING_PRIVATE_KEY is not set: building unsigned installers (no auto-update). See docs/releasing.md."
+            npx tauri build --bundles ${{ matrix.bundles }} --config '{"bundle":{"createUpdaterArtifacts":false}}'
+          fi
+      - name: Sign any bundle the bundler left unsigned
+        if: env.TAURI_SIGNING_PRIVATE_KEY != ''
+        shell: bash
+        run: |
+          shopt -s nullglob
+          for f in src-tauri/target/release/bundle/{deb/*.deb,rpm/*.rpm,appimage/*.AppImage,nsis/*-setup.exe}; do
+            [ -f "$f.sig" ] || npx tauri signer sign "$f"
+          done
+      - name: Collect
+        shell: bash
+        run: |
+          mkdir dist-release
+          shopt -s nullglob
+          cp src-tauri/target/release/bundle/{deb/*.deb,rpm/*.rpm,appimage/*.AppImage,nsis/*-setup.exe}{,.sig} dist-release/ 2>/dev/null || true
+          ls -la dist-release
+      - uses: actions/upload-artifact@v6
+        with:
+          name: bundles-${{ runner.os }}
+          path: desktop/dist-release/*
+          if-no-files-found: error
+
+  release:
+    needs: [version, build]
+    runs-on: ubuntu-22.04
+    env:
+      GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+      HAS_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY != '' }}
+    steps:
+      - name: Check release secrets
+        id: gate
+        working-directory: .
+        run: |
+          if [ "$HAS_KEY" != "true" ] || [ -z "$GH_TOKEN" ]; then
+            echo "::warning::Not publishing: TAURI_SIGNING_PRIVATE_KEY and RELEASE_TOKEN are both needed. The installers are attached to this run as artifacts. See docs/releasing.md."
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v5
+        if: steps.gate.outputs.publish == 'true'
+        with: { fetch-depth: 0 }
+      - uses: actions/download-artifact@v7
+        if: steps.gate.outputs.publish == 'true'
+        with: { path: desktop/dist-release, merge-multiple: true }
+      - name: Release notes (plain-language release-notes.md, else commit subjects)
+        if: steps.gate.outputs.publish == 'true'
+        working-directory: .
+        run: |
+          prev=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)
+          range=${prev:+$prev..}HEAD
+          # release-notes.md is written for people using the app (see docs/releasing.md).
+          # It is used when this release changed it; otherwise commit subjects stand in.
+          if [ -s release-notes.md ] && { [ -z "$prev" ] || ! git diff --quiet "$prev" HEAD -- release-notes.md; }; then
+            cp release-notes.md notes.md
+          else
+            git log --no-merges --pretty='- %s' $range | head -60 > notes.md
+          fi
+          [ -s notes.md ] || echo "- Maintenance build" > notes.md
+          cat notes.md
+      - name: Updater manifest
+        if: steps.gate.outputs.publish == 'true'
+        run: node scripts/make-latest-json.mjs ${{ needs.version.outputs.version }} ${{ needs.version.outputs.tag }} dist-release ../notes.md
+      - name: Publish
+        if: steps.gate.outputs.publish == 'true'
+        run: |
+          gh release create ${{ needs.version.outputs.tag }} dist-release/* \
+            --title "PokeLab ${{ needs.version.outputs.version }}" \
+            --notes-file ../notes.md \
+            --target ${{ github.sha }} \
+            --latest

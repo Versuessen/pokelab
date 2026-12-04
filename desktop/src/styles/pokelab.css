@@ -1,0 +1,45 @@
+/* PokeLab additions on top of the shared Hapax design system (tokens.css etc.). */
+
+.small { font-size: var(--fs-small); }
+.page-grid { display: grid; gap: var(--space-section); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1180px) {
+  .page-grid--split { grid-template-columns: minmax(280px, 340px) minmax(0, 1fr); align-items: start; }
+}
+.actions { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 4px var(--space-4); font-size: var(--fs-body); }
+.kv dt { color: var(--text-3); }
+.kv dd { margin: 0; }
+
+/* win rate with interval ------------------------------------------------- */
+.interval { display: inline-flex; align-items: center; gap: var(--space-2); white-space: nowrap; }
+.interval__track { position: relative; width: 96px; height: 10px; border-radius: 5px; background: var(--surface-2, rgba(127,127,127,.15)); }
+.interval__ci { position: absolute; top: 2px; height: 6px; border-radius: 3px; background: var(--accent-blue, #5b8def); opacity: .55; }
+.interval__mid { position: absolute; top: 0; width: 2px; height: 10px; margin-left: -1px; background: var(--text-1, currentColor); }
+.interval__half { position: absolute; left: 50%; top: -2px; bottom: -2px; border-left: 1px dashed var(--text-3, #888); opacity: .6; }
+
+/* allocation heat map ----------------------------------------------------- */
+.heatmap__grid { display: grid; gap: 2px; align-items: center; }
+.heatmap__row { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-micro); color: var(--text-2); }
+.heatmap__cell { height: 16px; border-radius: 3px; background: var(--accent-blue, #5b8def); }
+.heatmap__col { height: 4px; }
+.heatmap__h { font-size: var(--fs-micro); text-align: right; }
+
+/* background task output -------------------------------------------------- */
+.tasklog { border: 1px solid var(--border, rgba(127,127,127,.25)); border-radius: var(--radius-md); overflow: hidden; }
+.tasklog__bar { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--border, rgba(127,127,127,.2)); }
+.tasklog__cmd { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.tasklog__pre { margin: 0; padding: var(--space-3); overflow: auto; font-family: var(--font-mono); font-size: var(--fs-mono); line-height: 1.45; white-space: pre-wrap; word-break: break-word; }
+
+.report-frame { width: 100%; border: 1px solid var(--border, rgba(127,127,127,.25)); border-radius: var(--radius-md); background: #fff; }
+.editor { width: 100%; min-height: 420px; resize: vertical; font-family: var(--font-mono); font-size: var(--fs-mono); line-height: 1.5; }
+.pre-block { margin: 0; padding: var(--space-3); border-radius: var(--radius-md); background: var(--surface-2, rgba(127,127,127,.08)); font-family: var(--font-mono); font-size: var(--fs-mono); white-space: pre-wrap; overflow: auto; }
+.component-row { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: var(--space-3); align-items: start; padding: var(--space-3) 0; border-bottom: 1px solid var(--border, rgba(127,127,127,.15)); }
+.component-row:last-child { border-bottom: 0; }
+.list-btn { display: block; width: 100%; text-align: left; padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.list-btn:hover { background: var(--surface-2, rgba(127,127,127,.1)); }
+.list-btn[aria-current="true"] { background: var(--surface-3, rgba(127,127,127,.18)); }
+.boot { display: grid; place-items: center; min-height: 60vh; text-align: center; gap: var(--space-4); }
+.boot pre { text-align: left; max-width: 760px; width: 100%; }
+
+/* PokeLab card subtitles are sentences, not code: use the text face. */
+.card__sub { font-family: var(--font-sans, inherit); font-size: var(--fs-small); line-height: 1.45; }

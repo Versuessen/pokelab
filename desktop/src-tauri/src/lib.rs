@@ -1,0 +1,30 @@
+pub mod backend;
+
+use tauri::Manager;
+
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
+pub fn run() {
+    let app = tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_process::init())
+        .manage(backend::Backend::default())
+        .setup(|app| {
+            backend::start(app.handle().clone());
+            Ok(())
+        })
+        .invoke_handler(tauri::generate_handler![
+            backend::backend_info,
+            backend::backend_restart,
+            backend::api_request,
+        ])
+        .build(tauri::generate_context!())
+        .expect("error while building PokeLab");
+
+    app.run(|handle, event| {
+        if let tauri::RunEvent::Exit = event {
+            handle.state::<backend::Backend>().shutdown();
+        }
+    });
+}

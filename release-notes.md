@@ -1,0 +1,8 @@
+- App · PokeLab is now a desktop app: install it like any other program on Windows or Linux. It sets up its own Python on first start and updates itself when a new version is published.
+- Setup · Components in one place: the Setup page shows what is installed and installs the Showdown simulator, Node.js and the damage calculator with one click each. On Linux it also installs the foul-play and Metamon engines; on Windows those still need the WSL install.
+- Train · Live view while a session runs: progress, the current best teams with their intervals, a heat map of where the battles went, and an estimate of what more time would buy.
+- Results · Every session in one list, with each team's win rate and interval. Teams export straight to Showdown's import format, and reports open in the app.
+- Game plan · Build the game plan and cheat sheet from the app, and look up an opponent's six from team preview. The lookup only reads the plan file and never touches a battle.
+- Replay review · Paste a finished replay link or pick a saved log to see where the game left the plan and which turns the strongest engine would have played differently.
+- Help · Reading the numbers: a short guide to intervals, sample sizes and why a team that wins most in training can do worse in confirmation. It is in the app's sidebar.
+- Safety · Everything stays on your computer: the lab engine listens only on this machine, with a new key every launch, and it refuses links to live battles.

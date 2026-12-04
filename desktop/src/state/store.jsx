@@ -1,0 +1,108 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { api, backendInfo, onBackendEvent } from "../lib/api.js";
+import { useTheme } from "../lib/theme.js";
+
+const Ctx = createContext(null);
+export const useApp = () => useContext(Ctx);
+
+/**
+ * App state: the local backend (phase, port), its status, the tasks it runs
+ * (with live output), the current screen and toasts. Screens fetch their own
+ * data through `api`; this store only holds what several screens share.
+ */
+export function AppProvider({ children }) {
+  const [backend, setBackend] = useState({ phase: "starting", log: [] });
+  const [status, setStatus] = useState(null);
+  const [screen, setScreenRaw] = useState(() => {
+    const q = new URLSearchParams(location.search).get("screen");     // dev / screenshots
+    if (q) return q;
+    try { return localStorage.getItem("pokelab.screen") || "home"; } catch { return "home"; }
+  });
+  const [params, setParams] = useState({});
+  const [tasks, setTasks] = useState({});
+  const [toasts, setToasts] = useState([]);
+  const [theme, setTheme] = useTheme();
+  const tasksRef = useRef(tasks);
+  tasksRef.current = tasks;
+
+  const setScreen = useCallback((id, p = {}) => {
+    setScreenRaw(id);
+    setParams(p);
+    try { localStorage.setItem("pokelab.screen", id); } catch { /* convenience only */ }
+  }, []);
+
+  const toast = useCallback((text, tone = "neutral", ms = 5000) => {
+    const id = Math.random().toString(36).slice(2);
+    setToasts((t) => [...t, { id, text, tone }]);
+    if (ms) setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), ms);
+  }, []);
+  const dismissToast = useCallback((id) => setToasts((t) => t.filter((x) => x.id !== id)), []);
+
+  // ---- backend lifecycle ------------------------------------------------------
+  useEffect(() => {
+    let un = () => {};
+    let alive = true;
+    backendInfo().then((b) => alive && setBackend(b));
+    onBackendEvent((b) => setBackend(b)).then((f) => { un = f; });
+    const iv = setInterval(() => backendInfo().then((b) => alive && setBackend(b)), 3000);
+    return () => { alive = false; un(); clearInterval(iv); };
+  }, []);
+  const ready = backend.phase === "running";
+
+  const refreshStatus = useCallback(async () => {
+    try { setStatus(await api("GET", "/api/status")); } catch { /* backend not up yet */ }
+  }, []);
+  useEffect(() => { if (ready) refreshStatus(); }, [ready, refreshStatus]);
+
+  // ---- tasks ------------------------------------------------------------------
+  const startTask = useCallback(async (kind, params = {}) => {
+    const t = await api("POST", "/api/tasks", { kind, params });
+    setTasks((m) => ({ ...m, [t.id]: t }));
+    return t;
+  }, []);
+  const stopTask = useCallback(async (id) => {
+    await api("POST", `/api/tasks/${id}/stop`);
+  }, []);
+
+  useEffect(() => {
+    if (!ready) return;
+    let stop = false;
+    const tick = async () => {
+      // pick up tasks started elsewhere (another window, before a reload)
+      try {
+        const all = await api("GET", "/api/tasks");
+        setTasks((m) => {
+          const n = { ...m };
+          for (const t of all) if (!n[t.id]) n[t.id] = { ...t, lines: [] };
+          return n;
+        });
+      } catch { /* ignore */ }
+      for (const t of Object.values(tasksRef.current)) {
+        if (!["running", "stopping"].includes(t.status) && t.lines?.length && t.fetched) continue;
+        try {
+          const u = await api("GET", `/api/tasks/${t.id}?since=${t.seq_seen || 0}`);
+          setTasks((m) => {
+            const old = m[t.id] || t;
+            const lines = [...(old.lines || []), ...u.lines].slice(-3000);
+            if (old.status === "running" && u.status !== "running" && u.status !== "stopping") {
+              toast(`${u.title}: ${u.status === "done" ? "finished" : u.status}`,
+                u.status === "done" ? "positive" : u.status === "stopped" ? "neutral" : "negative", 6000);
+            }
+            return { ...m, [t.id]: { ...old, ...u, lines, seq_seen: u.seq, fetched: true } };
+          });
+        } catch { /* backend restarting */ }
+      }
+      if (!stop) setTimeout(tick, 1500);
+    };
+    tick();
+    return () => { stop = true; };
+  }, [ready, toast]);
+
+  const running = useMemo(() => Object.values(tasks).filter((t) => ["running", "stopping"].includes(t.status)), [tasks]);
+
+  const value = {
+    backend, ready, status, refreshStatus, screen, setScreen, params, tasks, running,
+    startTask, stopTask, toast, toasts, dismissToast, theme, setTheme,
+  };
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+}

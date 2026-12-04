@@ -1,5 +1,64 @@
 # Changelog
 
+## v2 Phase 6: desktop app, live view, exports, docs (2026-12-04)
+
+Design notes: `docs/DECISIONS.md` D42–D47. Instead of the planned web UI, PokeLab
+is now an installable desktop app (Windows NSIS, Linux deb/rpm/AppImage) built
+the same way as Hapax. The command line, the Windows → WSL installer and the
+Linux setup scripts keep working unchanged.
+
+### Added
+- **Desktop app** (`desktop/`): Tauri 2 shell + React UI with Hapax's design system.
+  - **Screens:** Home, Team (editor + legality check), Train (optimize / build / novel, budgets), Results, Game plan (incl. the `--vs` lookup), Replay review, Activity, Setup, Settings, Reading the numbers.
+  - **First start:** sets up a private Python 3.12 with the bundled `uv` in the user's data folder, then starts the lab engine. Later updates replace program files only (D44).
+  - **Self-updates:** signed releases are published on every push to `main` (`.github/workflows/release.yml`, `docs/releasing.md`).
+- **Live view** for running sessions (D46):
+  - progress and battles per minute;
+  - best-so-far teams with intervals, marked selection-biased until the fresh final round;
+  - an allocation heat map (candidate × opponent);
+  - how much more time would narrow the leader's interval.
+- **Exports:** any candidate to Showdown's import format (copy), reports (HTML/Markdown) opened in the app or in the browser, the game plan and cheat sheet.
+- **`pokelab api`**: a local HTTP API for the app.
+  - Binds 127.0.0.1 only on an OS-chosen port and requires a per-launch token. Includes a parent-process watchdog.
+  - Runs a whitelist of task kinds as `pokelab.py` subprocesses with live logs and stop, plus views for status, sessions, teams, settings, plans, reports and docs.
+  - The window reaches it only through the app shell (D42, D43).
+- **`pokelab components [install NAME] [--json]`**: Node.js (system ≥ 20, or portable 22.11.0 verified against SHA-256), Showdown (pinned commit, git or tarball, provenance kept in `.pokelab-commit`), @smogon/calc, foul-play and Metamon (Linux; via `setup/install-engines.sh`). The app's Setup page uses the same code (D45).
+- **Docs:**
+  - `docs/how-to-read-the-numbers.md` (also in the app);
+  - the README and `docs/INSTALL.md` rewritten around the app;
+  - `docs/releasing.md`;
+  - `release-notes.md` (plain format, shown in the app's update notice).
+- 20 new tests (130 in total; `pytest.ini` limits collection to `tests/`). They cover:
+  - the task whitelist and path confinement;
+  - no task kind reaching a ladder/login/challenge;
+  - token, CORS and file-route escapes;
+  - npm resolution for both Node layouts;
+  - tarball provenance;
+  - stale sessions;
+  - ANSI stripping in task logs.
+  
+  Rust tests cover the update sync (keep user files, replace program files, prune stale modules).
+
+### Changed
+- `review` over the API refuses any URL that isn't a `replay.pokemonshowdown.com` replay (previously a non-replay URL fell through to the file check).
+- `setup/install-engines.sh` uses the app's bundled `uv` when given (`POKELAB_UV`). It falls back to `uv venv` for foul-play when `python3 -m venv` is unavailable (Debian/Ubuntu without `python3-venv`).
+- **Fixed:** `setup/install-engines.sh` lost every engine setting it wrote when `config/current.yaml` had no `engines:` section yet. An empty dict it had just created was replaced by a detached copy, so a fresh install built foul-play but never registered it. This affected the CLI path too.
+- `server.ensure_dependencies` runs npm as `node npm-cli.js` next to the resolved node.
+- `showdown.commit` reads `.pokelab-commit` for installs without `.git`.
+- Two Phase 4 humanize tests are now marked as needing Showdown, so a checkout without it skips them instead of failing.
+
+### Measured
+- Linux `.deb`: 29 MB.
+  - Installed from a clean profile, the app had its lab engine running 5 s after launch on a fast connection (Python 3.12 is a download of about 30 MB).
+  - From the app's Setup tasks, Showdown installed in 2.5 min. foul-play built in under a minute with a warm Rust cache (expect 5–20 min cold), then installed into the app's data folder and registered itself.
+  - The lab engine exits when the app closes.
+- Test suite: 128 passed, 2 skipped (local server tests). Without Showdown or engines installed: everything that needs them skips, the rest pass.
+
+### Not done / limits
+- **Windows** builds only in CI and has not been run on a Windows machine yet. On Windows, foul-play and Metamon need the WSL install. The installer is not code-signed, so SmartScreen warns once.
+- **macOS** has no build (it was not a target).
+- **No PDF export:** reports print to PDF from the browser.
+
 ## v2 Phase 5: strategy engine (2026-12-03)
 
 Design notes: `docs/DECISIONS.md` D36–D41.

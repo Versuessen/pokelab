@@ -4,7 +4,7 @@ import random
 import pytest
 import yaml
 
-from conftest import ROOT
+from conftest import ROOT, needs_showdown
 from test_phase2 import fake_session_env  # noqa: F401  (shared fixture)
 from pokelab import engines
 from pokelab.engines import EngineError, parse_policy
@@ -117,6 +117,7 @@ def _fake_pool(tmp_path):
     return str(p)
 
 
+@needs_showdown
 def test_humanize_pairs_arms_and_reports_gap(fake_session_env, tmp_path):
     from pokelab import humanize as hz
     from pokelab.session import Session, status_text
@@ -159,6 +160,7 @@ def test_humanize_pairs_arms_and_reports_gap(fake_session_env, tmp_path):
     assert pols == {"fake@wr=0.3", "fake@wr=0.85"}
 
 
+@needs_showdown
 def test_humanize_forgiving_when_arms_equal(fake_session_env, tmp_path):
     from pokelab import humanize as hz
     cfg, _ = fake_session_env

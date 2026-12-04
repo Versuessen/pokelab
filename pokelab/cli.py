@@ -20,7 +20,7 @@ COMMANDS = ["run", "analyze", "report", "teams", "export", "check-team", "metate
             "leaderboard", "serve", "datasheet", "probe-caps", "probe-metamon",
             "formats", "caps", "build-field", "field", "candidates",
             "train", "resume", "sessions", "status", "confirm", "ablate", "sprt-sim",
-            "humanize", "pools", "plan", "review"]
+            "humanize", "pools", "plan", "review", "components", "api"]
 
 
 def _server(cfg, need: bool = True):
@@ -76,7 +76,25 @@ def build_parser() -> argparse.ArgumentParser:
     return ap
 
 
+def _raw_config(argv: list[str]):
+    """--config from a raw argument list (commands that take free-form args)."""
+    path = None
+    if "--config" in argv:
+        i = argv.index("--config")
+        path = argv[i + 1] if i + 1 < len(argv) else None
+        argv = argv[:i] + argv[i + 2:]
+    return cfgmod.load(path), argv
+
+
 def main(argv: list[str]) -> int:
+    if argv[:1] == ["components"]:
+        from .components import main as comp_main
+        cfg, rest = _raw_config(argv[1:])
+        return comp_main(cfg, rest)
+    if argv[:1] == ["api"]:
+        from .api import serve
+        cfg, rest = _raw_config(argv[1:])
+        return serve(cfg, rest)
     args = build_parser().parse_args(argv)
     cfg = cfgmod.load(args.config)
     if args.format:

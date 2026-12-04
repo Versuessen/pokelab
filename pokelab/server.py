@@ -262,7 +262,12 @@ class ShowdownServer:
         if not needs:
             return True
 
-        npm = find_npm()
+        try:
+            from .components import npm_command
+            npm_cmd = npm_command(node)
+        except Exception:  # noqa: BLE001
+            npm_cmd = None
+        npm = npm_cmd[-1] if npm_cmd else find_npm()
         if not npm:
             self.log("!! Linux npm not found.")
             self.log("   Showdown needs it to build. Windows npm cannot be used:")
@@ -280,7 +285,7 @@ class ShowdownServer:
         env.pop("NODE_OPTIONS", None)
         try:
             proc = subprocess.Popen(
-                [npm, "install", "--no-audit", "--no-fund"],
+                (npm_cmd or [npm]) + ["install", "--no-audit", "--no-fund"],
                 cwd=str(self.ps_root), env=env,
                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                 text=True, bufsize=1)

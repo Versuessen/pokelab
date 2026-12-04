@@ -12,3 +12,13 @@ teams/mine/*/
 teams/meta/*/
 data/staged_teams/
 pokelab/js/node_modules/
+
+# desktop app build outputs
+out/
+desktop/node_modules/
+desktop/dist/
+desktop/src-tauri/target/
+desktop/src-tauri/backend/
+desktop/src-tauri/binaries/pokelab-uv-*
+desktop/src-tauri/gen/
+*.key

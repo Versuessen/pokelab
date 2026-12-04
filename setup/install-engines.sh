@@ -49,6 +49,10 @@ FAILED=()
 # Ubuntu 24.04 ships 3.12; Metamon needs <= 3.11). It installs into PokeLab's
 # own venv, so nothing system-wide changes.
 ensure_uv () {
+  # The desktop app passes its bundled uv; the CLI installs uv into PokeLab's venv.
+  if [[ -n "${POKELAB_UV:-}" ]] && "$POKELAB_UV" --version >/dev/null 2>&1; then
+    UV="$POKELAB_UV"; return 0
+  fi
   if ! "$ROOT/.venv/bin/uv" --version >/dev/null 2>&1; then
     "$PL_PY" -m pip install --quiet uv || return 1
   fi
@@ -60,11 +64,13 @@ set_cfg () {   # set_cfg dotted.key value   (value parsed as YAML)
 import sys, pathlib, yaml
 key, val = sys.argv[1], yaml.safe_load(sys.argv[2])
 p = pathlib.Path("config/current.yaml")
-cfg = yaml.safe_load(p.read_text()) if p.exists() else {}
+cfg = (yaml.safe_load(p.read_text()) if p.exists() else None) or {}
 node = cfg
 parts = key.split(".")
 for k in parts[:-1]:
-    node = node.setdefault(k, {}) or {}
+    if not isinstance(node.get(k), dict):   # missing or null: create it in place
+        node[k] = {}
+    node = node[k]
 node[parts[-1]] = val
 p.parent.mkdir(parents=True, exist_ok=True)
 p.write_text(yaml.safe_dump(cfg, sort_keys=False))
@@ -111,7 +117,11 @@ if want foulplay; then
       ensure_uv && "$UV" python install 3.12 >/dev/null 2>&1 && SYS_PY="$("$UV" python find 3.12)"
       ok "using Python $("$SYS_PY" -c 'import sys;print(sys.version.split()[0])') for foul-play"
     fi
-    [[ -x "$FP_PY" ]] || "$SYS_PY" -m venv "$VENV"
+    # python3 -m venv needs python3-venv on Debian/Ubuntu; uv works everywhere.
+    if [[ ! -x "$FP_PY" ]] && ! "$SYS_PY" -m venv "$VENV" >/dev/null 2>&1; then
+      rm -rf "$VENV"
+      ensure_uv && "$UV" venv -q --seed --python 3.12 "$VENV"
+    fi
     "$FP_PY" -m pip install --upgrade pip --quiet
     # Install foul-play's requirements WITHOUT poke-engine first, then build
     # poke-engine at the exact version foul-play pins, with our feature.

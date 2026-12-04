@@ -332,3 +332,55 @@ Measured: 0.05–0.07 s wall-clock including interpreter start. A test asserts <
 - **Alignment check:** Kakuna picks Abra's move in 54 % of decisions (median probability 0.56), far above chance. A misaligned action mapping would sit near 10 %.
 - **Reproducibility:** the team predictor samples hidden sets, so seeds plus `PYTHONHASHSEED=0` make reviews reproducible (two runs gave identical output).
 - **Turn labels:** Metamon numbers a decision by the state before it, so displayed turns are +1, and replacements are labelled as such.
+
+## D42. The desktop app is a shell around the same lab engine, not a rewrite (Phase 6)
+
+The master prompt asked for a web UI; the app delivers the same screens as an installable program, built like Hapax: Tauri 2 (Rust shell, React UI, Hapax's design system).
+- **The engine stays Python.** poke-env, the engines' own virtualenvs, the statistics and every test already live there. The app runs `pokelab.py api`, a standard-library HTTP server whose task runner launches the same `pokelab.py` commands the CLI uses. CLI and app results are therefore produced by identical code, and the WSL and Linux install paths keep working unchanged.
+- **Tasks are whitelisted.** `api.build_argv` maps ten task kinds (train, resume, confirm, humanize, ablate, plan, collect, review, component, build-field, calibrate) to argument lists. Paths must resolve inside the PokeLab folder (team writes inside `teams/`, constraint writes inside `config/constraints/`). There is no generic command route. A test asserts that no kind produces a ladder, login or challenge argument.
+- **Review takes only finished public replays or saved files.** Any other URL is refused at the API, before the review's own check (D41).
+
+## D43. The window never talks to the network (Phase 6)
+
+The lab engine binds 127.0.0.1 on a port chosen by the OS. It requires a bearer token that is generated for each launch, and a watchdog exits it when the app's process dies.
+- The webview never opens a connection, not even to 127.0.0.1. Every request goes through the Rust command `api_request`, which adds the token and forwards it with `ureq`. This keeps the CSP strict (`connect-src 'self' ipc: http://ipc.localhost`) and avoids WebKitGTK's mixed-content and origin quirks with the `tauri://` scheme on Linux.
+- CORS headers are only sent for the app's own origins and the Vite dev server (tested).
+- Reports render in a sandboxed `srcdoc` iframe from text fetched through the same command.
+
+## D44. Python comes from a bundled `uv`, into the user's data folder (Phase 6)
+
+Freezing the engine (PyInstaller and similar) was rejected: foul-play and Metamon need their own virtualenvs, poke-env and websockets load lazily, and every update would ship a new 100 MB+ binary. Instead:
+- **Bundled `uv`.** The app bundles the pinned `uv` (0.11.32) as a sidecar named `pokelab-uv`, so it can't collide with a distro `uv` in `/usr/bin`.
+- **First start.** `uv python install 3.12` and `uv venv --seed` set up Python in the data folder (`~/.local/share/PokeLab`, `%LOCALAPPDATA%\PokeLab`), then the backend's three requirements are installed. This takes about a minute once and is skipped while `requirements.txt` is unchanged (a stamp file). `--seed` provides pip, which the engine installer needs.
+- **Updates.** The bundled engine copy is synced when its VERSION changes:
+  - program files (`pokelab/`, `pokelab.py`, `setup/`, `scripts/`, `docs/`, `config/default.yaml`) are replaced;
+  - stale `.py` files are pruned;
+  - user-editable seeds (`teams/`, `config/pools`, `config/constraints`) are only copied when missing;
+  - `config/current.yaml`, `data/`, `reports/` and `external/` are never touched. Rust tests cover the keep/replace/prune rules.
+- The engine installers get the bundled `uv` through `POKELAB_UV`. foul-play's venv falls back to `uv venv` when `python3 -m venv` is unavailable (Debian/Ubuntu without `python3-venv`).
+
+## D45. Components: pinned, verified, the same code for app and CLI (Phase 6)
+
+`pokelab components [install NAME] [--json]` and the Setup page share `pokelab/components.py`:
+- **Node.js.** A system Node ≥ 20 is used if present. Otherwise portable Node 22.11.0 is downloaded and checked against the SHA-256 in nodejs.org's `SHASUMS256.txt`. npm always runs as `node npm-cli.js` next to that node, with no shell and no PATH lookup.
+- **Showdown.** Pinned to commit `fa76963dc18f`, fetched with a shallow `git fetch` of that commit, or as a tarball when git is missing (typical on Windows). The commit is recorded in `.pokelab-commit` so provenance (`showdown.commit`) stays exact without `.git`.
+- **foul-play and Metamon.** These run the existing `setup/install-engines.sh`, so CLI and app installs are identical. They are not offered in the Windows app (native builds are untested there), and the Setup page points to the WSL install. foul-play remains a separate process under its own GPL-3.0 license.
+
+## D46. Live view: progress, best-so-far, where the battles went, what more time buys (Phase 6)
+
+- **Best-so-far.** Shown with the same weighted estimate and interval as `status`. While a build/novel search runs, its archive is marked selection-biased; the final fresh-battle round replaces those numbers.
+- **Heat map.** Battles per candidate × opponent (top 12 × 24 by count). It shows where the sequential tests spent the budget.
+- **Value of more time.** Uses the measured rate (last 300 battles) and the leader's current interval: half-width × √(n / (n + 0.3·rate·minutes)), for 15/30/60/120 minutes. The 0.3 share is an assumption that is displayed, not hidden. The estimate covers only how much the interval narrows, not how much the win rate would move.
+- **Stale sessions.** A session marked running whose last update is more than 15 minutes old is shown as *stale* (the app or computer stopped mid-run), and Resume continues it.
+
+## D47. Releases: one per push, signed updates, safe without secrets (Phase 6)
+
+The workflow is Hapax's:
+- **Version.** `<major>.<minor>.<run number>`.
+- **Targets.** Linux builds on Ubuntu 22.04 (deb, rpm, AppImage); Windows builds NSIS (per-user, no admin).
+- **Updates.** Releases are signed with the updater key. `latest.json` keys per bundle type, so an rpm install updates from the rpm.
+- **Release notes.** Plain-text `release-notes.md`.
+
+Differences from Hapax:
+- **Python tests run in CI.** Showdown is installed first by `components install showdown`, which also tests the installer on every push.
+- **Missing secrets don't fail the run.** It builds unsigned installers as run artifacts and skips publishing with a warning, instead of failing.
