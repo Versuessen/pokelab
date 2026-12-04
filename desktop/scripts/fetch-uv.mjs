@@ -24,7 +24,9 @@ writeFileSync(tmp, Buffer.from(await res.arrayBuffer()));
 const x = join(bin, "x");
 rmSync(x, { recursive: true, force: true });
 mkdirSync(x);
-if (win) execSync(`powershell -NoProfile -Command "Expand-Archive -Path '${tmp}' -DestinationPath '${x}'"`);
+// Windows 10+ ships bsdtar as System32\tar.exe, which reads zip files (PowerShell's
+// Expand-Archive breaks on some runner images; Git Bash's GNU tar can't read zip).
+if (win) execSync(`"${process.env.SystemRoot || "C:\\Windows"}\\System32\\tar.exe" -xf "${tmp}" -C "${x}"`);
 else execSync(`tar -xzf "${tmp}" -C "${x}"`);
 const inner = win ? join(x, "uv.exe") : join(x, `uv-${triple}`, "uv");
 renameSync(inner, dest);
