@@ -39,8 +39,8 @@ def auto_spec(params: dict) -> Path:
     from . import appdata
     fmt = str(params.get("format") or "")
     meta = appdata.format_meta(fmt)
-    if meta["status"] != "ready":
-        raise ValueError(f"{meta['name']} can't be trained yet")
+    if meta["status"] not in ("ready", "other"):
+        raise ValueError(f"{meta['name']} can't be trained (only singles and doubles formats can)")
     sets = params.get("sets") or []
     if not isinstance(sets, list) or len(sets) > int(meta.get("maxTeamSize") or 6):
         raise ValueError("too many Pokémon for this format")
@@ -58,11 +58,13 @@ def auto_spec(params: dict) -> Path:
     if opp.get("kind") not in ("meta", "teams"):
         raise ValueError("opponents must be the meta or chosen teams")
     keys = [k for k in opp.get("keys") or [] if re.fullmatch(r"[0-9a-f]{16}", str(k))]
+    from .autotrain import clean_settings
+    settings = clean_settings(params.get("settings"))
     budget = params.get("budget_s")
     budget = None if budget in (None, "", 0) else max(300.0, min(float(budget), 7 * 86400.0))
     spec = {"format": fmt, "sets": clean, "locks": locks,
             "opponents": {"kind": opp["kind"], "keys": keys} if keys else {"kind": "meta"},
-            "budget_s": budget, "name": str(params.get("name") or "")[:80]}
+            "budget_s": budget, "name": str(params.get("name") or "")[:80], "settings": settings}
     SPECS.mkdir(parents=True, exist_ok=True)
     p = SPECS / f"{time.strftime('%Y%m%d-%H%M%S')}-{uuid.uuid4().hex[:6]}.json"
     p.write_text(json.dumps(spec, indent=1), "utf-8")
@@ -150,7 +152,10 @@ def training_view(sid: str, since_event: int = 0) -> dict:
              "knowledge": st.get("knowledge")}
     except Exception:
         pass
+    from .autotrain import clean_settings
     return {"session": row, "format_name": st.get("format_name") or fmt,
+            "settings": clean_settings(s.params.get("settings")),
+            "game_type": st.get("game_type"),
             "progress": autotrain.progress(s), "phase": st.get("phase"),
             "battles": s.battles_played(), "rate": _rate(s),
             "best": {"key": best, "sets": best_sets, "stats": stats, "estimate": est},
@@ -174,6 +179,52 @@ def training_team_export(sid: str) -> dict:
     s = sm.Session.open(_cfg(), sid, log=lambda m: None)
     best = s.state.get("champion") or s.state.get("incumbent")
     return {"export": s.candidate_export(best) if best else ""}
+
+
+def apply_settings(sid: str, body: dict) -> dict:
+    """Save new training settings for a training. A running training is paused
+    and resumed with them; a finished one continues from its best team when
+    `continue` is set; a paused one uses them when it is continued."""
+    import threading
+    from . import api as apimod
+    from . import session as sm
+    from .autotrain import clean_settings
+    levels = clean_settings(body.get("levels"))
+    want_continue = bool(body.get("continue"))
+    cur = apimod.CURRENT
+    live = [t for t in (cur.tasks.values() if cur else [])
+            if (t.session == sid or sid in t.argv) and t.proc.poll() is None]
+
+    def write() -> bool:
+        s = sm.Session.open(_cfg(), sid, log=lambda m: None)
+        if s.row["mode"] != "auto":
+            raise ValueError("not an auto-train session")
+        conf = json.loads(s.row["config_json"])
+        conf.setdefault("params", {})["settings"] = levels
+        reopen = s.state.get("phase") == "finished" and want_continue
+        if reopen:
+            s.state["phase"] = "reopen"
+        s.save(status="paused" if (reopen or live) else s.row["status"], config_json=json.dumps(conf))
+        return reopen
+
+    def restart():
+        for t in live:
+            t.stop()
+        deadline = time.time() + 240
+        while any(t.proc.poll() is None for t in live) and time.time() < deadline:
+            time.sleep(1)
+        write()
+        if cur:
+            cur.start_task("resume", {"session": sid, "budget": "6h"})
+
+    if live:
+        threading.Thread(target=restart, name=f"settings-{sid}", daemon=True).start()
+        return {"applied": "restarting", "settings": levels}
+    reopened = write()
+    if (reopened or want_continue) and cur:
+        t = cur.start_task("resume", {"session": sid, "budget": "6h"})
+        return {"applied": "continuing", "task": t, "settings": levels}
+    return {"applied": "saved", "settings": levels}
 
 
 # --------------------------------------------------------------------- my teams
@@ -256,6 +307,12 @@ def route(method: str, path: str, q: dict, body) -> tuple[int, object] | None:
         return 200, library.team(m.group(1))
     if method == "POST" and path == "/api/library/refresh":
         return 200, library.ensure(arg("format"), force=True)
+    if method == "GET" and path == "/api/training-settings":
+        from .autotrain import SETTINGS
+        return 200, {"settings": SETTINGS}
+    m = re.fullmatch(r"/api/trainings/([\w.-]+)/settings", path)
+    if method == "POST" and m:
+        return 200, apply_settings(m.group(1), body())
     if method == "GET" and path == "/api/trainings":
         return 200, trainings_view()
     m = re.fullmatch(r"/api/trainings/([\w.-]+)", path)

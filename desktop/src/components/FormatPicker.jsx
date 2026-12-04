@@ -4,11 +4,11 @@ import { formatLabel } from "../lib/dex.js";
 import { useApi } from "./lab.jsx";
 import { ICON, Spinner } from "./ui.jsx";
 
-const SECTION_ORDER = ["Champions", "S/V Singles", "S/V Doubles", "National Dex", "Other Metagames", "Past Gens OU", "Past Generations"];
+const SECTION_ORDER = ["Champions", "S/V Singles", "S/V Doubles", "National Dex", "Other Metagames", "Past Gens OU", "Past Generations", "Doubles"];
 
 /**
  * Every Showdown format, straight from the simulator. Formats PokeLab can
- * train for are selectable; doubles are listed as coming next; new formats
+ * train for (singles and doubles) are selectable; new formats
  * (first seen in the last weeks) carry a badge.
  */
 export function FormatPicker({ value, onChange }) {
@@ -43,13 +43,15 @@ export function FormatPicker({ value, onChange }) {
             <div className="fmtpick__list">
               {fs.map((f) => {
                 const ok = f.status === "ready" || f.status === "other";
+                const dbl = f.gameType === "doubles";
                 return (
                   <button key={f.id} type="button" className="fmtpick__item" aria-pressed={value === f.id} disabled={!ok}
-                    onClick={() => onChange(f.id)} title={ok ? f.name : "Doubles formats arrive in the next version"}>
+                    onClick={() => onChange(f.id)} title={ok ? f.name : "Only singles and doubles formats can be trained"}>
                     <span className="fmtpick__name">{formatLabel(f.name)}</span>
                     {f.new && <span className="chip chip--sm chip--new">New</span>}
                     {f.current && !f.new && <span className="chip chip--sm">Current regulation</span>}
-                    {!ok && <span className="muted small">doubles: coming next</span>}
+                    {!ok && <span className="muted small">{f.gameType === "triples" ? "triples" : f.gameType === "multi" ? "4 players" : f.gameType === "freeforall" ? "free-for-all" : ""}: not supported</span>}
+                    {ok && dbl && <span className="chip chip--sm">Doubles</span>}
                     {ok && f.pickedTeamSize && f.pickedTeamSize < f.maxTeamSize && <span className="muted small">bring {f.maxTeamSize}, pick {f.pickedTeamSize}</span>}
                   </button>
                 );

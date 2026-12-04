@@ -9,6 +9,7 @@ import { TeamEditor } from "../components/TeamEditor.jsx";
 import { TeamStrip } from "../components/poke.jsx";
 import { useApi, pct } from "../components/lab.jsx";
 import { Button, Card, Dialog, ICON, Notice, Segmented } from "../components/ui.jsx";
+import { changedCount, TrainingSettings, useSettingDefs } from "../components/TrainingSettings.jsx";
 
 const TIME = [["done", "Until it's done"], ["1h", "About 1 hour"], ["8h", "Overnight (8 h)"]];
 const TIME_S = { done: 12 * 3600, "1h": 3600, "8h": 8 * 3600 };
@@ -23,6 +24,9 @@ export default function TrainHome() {
   const [mineOpen, setMineOpen] = useState(false);
   const [oppOpen, setOppOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
+  const defs = useSettingDefs();
+  const nChanged = changedCount(defs, d.settings);
   const size = pool?.format?.maxTeamSize || 6;
   const filled = d.team.filter(Boolean).length;
 
@@ -31,7 +35,7 @@ export default function TrainHome() {
     try {
       const t = await startTask("auto", {
         format: d.format, sets: d.team.slice(0, size), locks: d.locks,
-        opponents: d.opponents, budget_s: TIME_S[d.time] || null,
+        opponents: d.opponents, budget_s: TIME_S[d.time] || null, settings: d.settings || null,
         name: `${formatLabel(pool?.format?.name || d.format)}`,
       });
       setScreen("training", { task: t.id });
@@ -59,7 +63,7 @@ export default function TrainHome() {
             <div className="actions" style={{ marginTop: 14 }}><Button variant="primary" onClick={() => setStep(3)}>Next</Button></div>
           </Step>
           <Step n={3} title="Opponents and time" open={step === 3} onOpen={() => setStep(3)}
-            summary={`${d.opponents.kind === "teams" ? `${d.opponents.keys.length} chosen teams` : "Current meta"} · ${TIME.find((t) => t[0] === d.time)?.[1]}`}>
+            summary={`${d.opponents.kind === "teams" ? `${d.opponents.keys.length} chosen teams` : "Current meta"} · ${TIME.find((t) => t[0] === d.time)?.[1]}${nChanged ? ` · ${nChanged} settings changed` : ""}`}>
             <div className="field-row">
               <span className="field-row__label">Train against</span>
               <Segmented value={d.opponents.kind} onChange={(k) => { set("opponents", { ...d.opponents, kind: k }); if (k === "teams") setOppOpen(true); }}
@@ -79,6 +83,13 @@ export default function TrainHome() {
               {" "}You can stop it at any time and continue later.
             </p>
             {d.opponents.kind === "teams" && !d.opponents.keys.length && <Notice tone="warn">Choose at least one team to train against.</Notice>}
+            <div className="field-row">
+              <span className="field-row__label">Training settings</span>
+              <button type="button" className="linkbtn" aria-expanded={showSettings} onClick={() => setShowSettings((x) => !x)}>
+                {showSettings ? "Hide" : nChanged ? `${nChanged} changed: show` : "Defaults: adjust rewards and training"}
+              </button>
+            </div>
+            {showSettings && <TrainingSettings levels={d.settings} onChange={(v) => set("settings", v)} />}
             <div className="actions" style={{ marginTop: 14 }}>
               <Button variant="primary" size="lg" icon={Play} onClick={start}
                 disabled={busy || (d.opponents.kind === "teams" && !d.opponents.keys.length)}>Start training</Button>

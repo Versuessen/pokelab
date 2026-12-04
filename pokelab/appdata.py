@@ -76,16 +76,17 @@ def _known_path() -> Path:
 
 
 def classify(f: dict) -> str:
-    """ready | doubles_soon | random | other.
+    """ready | unsupported | random | other.
 
-    'ready': a format PokeLab can train for (you bring the team, one Pokémon
-    active per side). Doubles bots are the next phase.
+    'ready': a format PokeLab can train for (you bring the team; singles or
+    doubles, i.e. one or two Pokémon active per side). Triples, multi battles
+    (four players) and free-for-all are 'unsupported'.
     """
     if f.get("random"):
         return "random"
-    if f.get("gameType") != "singles":
-        return "doubles_soon"
-    if re.search(r"custom game|draft|hackmons|metronome|\b1v1\b|\b2v2\b", f["name"], re.I):
+    if f.get("gameType") not in ("singles", "doubles"):
+        return "unsupported"            # triples, multi battles, free-for-all
+    if re.search(r"custom game|draft|hackmons|metronome", f["name"], re.I):
         return "other"
     return "ready"
 

@@ -475,10 +475,15 @@ def save_settings(values: dict) -> dict:
 
 
 # ===================================================================== server
+CURRENT = None      # the running API (for routes that start or stop tasks)
+
+
 class API:
     def __init__(self, token: str):
+        global CURRENT
         self.token = token
         self.tasks: dict[str, Task] = {}
+        CURRENT = self
 
     def start_task(self, kind: str, params: dict) -> dict:
         argv, title = build_argv(kind, params)

@@ -70,13 +70,18 @@ class Parsed:
 
 
 def parse(log: list[str]) -> Parsed:
+    """Singles and doubles: the active Pokémon are tracked per field position
+    ("p1a", "p1b"), so damage, faints and KOs in doubles land on the right one."""
     st = Parsed()
-    active: dict[str, str] = {}
+    active: dict[str, str] = {}          # position ("p1a") -> species
     last_attacker: tuple[str, str] | None = None
     last_move: str | None = None
 
     def side_of(ref: str) -> str:
         return ref[:2]
+
+    def pos_of(ref: str) -> str:
+        return ref.split(":", 1)[0].strip()
 
     def name_of(ref: str) -> str:
         return ref.split(":", 1)[1].strip() if ":" in ref else ref
@@ -101,18 +106,17 @@ def parse(log: list[str]) -> Parsed:
                 for side in ("p1", "p2"):
                     if st.hazards[side]:
                         st.hazard_turns[side] += 1
-                    sp = active.get(side)
-                    if sp:
-                        m = mon(side, sp)
-                        m.turns_active += 1
-                        if m.status:
-                            m.status_turns += 1
+                for pos, sp in active.items():
+                    m = mon(pos[:2], sp)
+                    m.turns_active += 1
+                    if m.status:
+                        m.status_turns += 1
 
             elif tag in ("switch", "drag"):
                 ref, details = parts[2], parts[3]
                 hp = parts[4] if len(parts) > 4 else "100/100"
                 side, species = side_of(ref), details.split(",")[0]
-                active[side] = species
+                active[pos_of(ref)] = species
                 m = mon(side, species)
                 m.switch_ins += 1
                 m.hp = _hp_pct(hp)
@@ -121,13 +125,13 @@ def parse(log: list[str]) -> Parsed:
             elif tag == "move":
                 ref = parts[2]
                 side = side_of(ref)
-                last_attacker = (side, active.get(side, name_of(ref)))
+                last_attacker = (side, active.get(pos_of(ref), name_of(ref)))
                 last_move = parts[3] if len(parts) > 3 else None
 
             elif tag == "-damage":
                 ref, hp = parts[2], parts[3]
                 side = side_of(ref)
-                species = active.get(side, name_of(ref))
+                species = active.get(pos_of(ref), name_of(ref))
                 m = mon(side, species)
                 new = _hp_pct(hp)
                 delta = max(m.hp - new, 0.0)
@@ -140,19 +144,19 @@ def parse(log: list[str]) -> Parsed:
 
             elif tag == "-heal":
                 side = side_of(parts[2])
-                mon(side, active.get(side, name_of(parts[2]))).hp = _hp_pct(parts[3])
+                mon(side, active.get(pos_of(parts[2]), name_of(parts[2]))).hp = _hp_pct(parts[3])
 
             elif tag == "-status":
                 side = side_of(parts[2])
-                mon(side, active.get(side, name_of(parts[2]))).status = parts[3]
+                mon(side, active.get(pos_of(parts[2]), name_of(parts[2]))).status = parts[3]
 
             elif tag == "-curestatus":
                 side = side_of(parts[2])
-                mon(side, active.get(side, name_of(parts[2]))).status = None
+                mon(side, active.get(pos_of(parts[2]), name_of(parts[2]))).status = None
 
             elif tag == "-terastallize":
                 side = side_of(parts[2])
-                mon(side, active.get(side, name_of(parts[2]))).tera = True
+                mon(side, active.get(pos_of(parts[2]), name_of(parts[2]))).tera = True
 
             elif tag == "-sidestart" and len(parts) > 3:
                 st.hazards[parts[2][:2]].add(parts[3].split(":")[-1].strip())
@@ -162,7 +166,7 @@ def parse(log: list[str]) -> Parsed:
 
             elif tag == "faint":
                 side = side_of(parts[2])
-                species = active.get(side)
+                species = active.get(pos_of(parts[2]))
                 if species:
                     m = mon(side, species)
                     m.fainted, m.faint_turn, m.hp = True, st.turns, 0.0

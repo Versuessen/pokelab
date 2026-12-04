@@ -444,3 +444,34 @@ There is no public list of every team played on Showdown. The library uses what 
 ## D54. Icons: Showdown's sprites, fetched to the user's machine (v2.1)
 
 The menu sprite sheet (40×30 cells, 12 columns), the item sheet (24×24, 16 columns) and the client's `BattlePokemonIconIndexes` are downloaded from play.pokemonshowdown.com into `data/icons/` at first start and refreshed monthly. They are not stored in the repository or the installer. Icon numbers follow the client's rule (dex number ≤ 1025, else the forme table), so new formes and Megas get their icons as soon as Showdown's client has them. The webview reads the files through Tauri's asset protocol, scoped to that folder, so the no-network rule for the window (D43) holds.
+
+## D55. Doubles: one brain that scores both slots' legal actions as a pair (v2.2)
+
+poke-env's stock doubles play runs the singles heuristic once per (active, opponent) pair and ignores everything that makes doubles different. Writing a doubles brain on poke-env's `valid_orders` (every legal single order per slot, targets and gimmick variants included) keeps it exactly legal by construction.
+- **Pair evaluation:** score the pair, not the slots. Damage on the same foe is summed before capping at its HP (focus fire is rewarded, overkill isn't), the knock-out bonus scales with the foe's threat, and partner damage from spread moves counts unless the partner protects.
+- **Pruning:** the 14 best actions per slot (by solo value) are crossed, so at most 196 pairs are scored per turn.
+- **Where it lives:** in the same `GimmickHeuristicsPlayer` the singles bots use, so in-process and multi-process seats, team preview and gimmick counters are shared.
+- **Acceptance bar:** "equal strength" is measured against the same baselines and procedure as the singles bot (mirrored teams, stock heuristic and max-power opponents). The bars are 67/84% vs 64/83% at 0.06 vs 0.05 s per battle.
+
+foul-play and Metamon are singles engines; for doubles, auto-train uses the heuristic seats and `capabilities` warns when an expert config asks otherwise.
+
+## D56. Training settings: levels the user can read, parameters the engine needs (v2.2)
+
+The settings are levels 0–10 defined once (`autotrain.SETTINGS`), with a title, an explanation, and what more or less does. `settings_params` maps them to optimizer parameters. Defaults are calibrated so the default levels give exactly the v2.1 parameters (δ₁ = 0.05, α = 0.05, 1500 pairs, 2 failed routes, mean objective, field weights ∝ appearances).
+- **Rewards change the score of a battle:** `battle_reward` combines win, margin (Pokémon left vs the opponent's) and speed (turns) into [0, 1]. Changes are still decided by a paired sequential test. With scores, the discordant-pair count becomes a sign test (`pair_counts`: a > b vs b > a, ties dropped), which has the same validity and is identical for 0/1 results.
+- **"Popular opponents"** raises field weights to the power α (`meta_alpha`, 0–2).
+- **"Hard matchups"** switches to the existing mean − λ·CVaR objective guard, with λ growing with the level.
+- **"Keep my Pokémon"** adds a margin (δ₀ > 0) to the test when a change removes one of the user's starting Pokémon.
+- **The headline doesn't change:** the final measurement always reports the plain win rate (unpatched `Session.records`) on held-out teams, so rewards shape the search, never the headline.
+- **Changing settings mid-training:** the running task is paused after its current battles, the settings are written into the session's stored parameters, and it is resumed. A finished training is reopened from its champion: a new route starts with `routes_without_gain` = 0 and the old result removed.
+
+## D57. Tournament team sheets as a library source (v2.2)
+
+For VGC formats, Limitless' public API lists online tournaments with every player's open team sheet (species, item, ability, moves, nature) and record. A tournament belongs to a Showdown format when its format code or its (NFKC-normalised) name carries the same regulation tag as the format's name ("Reg M-D"). Matching on the tag rather than a hard-coded list makes the next regulation work without a code change.
+- **Limits:** tournaments with ≥ 8 players; 40 per refresh; every 12 h; one request at a time.
+- **What's stored:** teams are complete (`sets`); appearances count towards "played" and trends, but not towards replay win rates; results are kept per tournament and player.
+- **Smogon:** forum team dumps were considered, but the public crawler behind them is no longer available. Smogon's sample teams (pkmn API) remain.
+
+## D58. Battle telemetry per field position (v2.2)
+
+`telemetry.parse` keyed the active Pokémon by side. In doubles the second active's damage, faints and KOs were attributed to whichever Pokémon had switched in last. Keying by position (`p1a`/`p1b`) fixes doubles and changes nothing for singles: there is one position per side, and the existing tests pass unchanged.

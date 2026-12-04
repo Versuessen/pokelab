@@ -1,5 +1,52 @@
 # Changelog
 
+## v2.2: doubles, training settings, tournament teams (2026-12-04)
+
+Design notes: `docs/DECISIONS.md` D55–D58.
+
+- Game plan: doubles leads are reported as pairs; cached plan features are re-parsed once (features v2).
+
+### Added
+- **Doubles** for every Showdown doubles format (VGC, Champions VGC Reg M-D, 2v2 Doubles, …). Triples, multi battles and free-for-all stay unsupported (labelled in the format list).
+  - **Doubles brain** (`engine_shims/doubles.py`). It scores every legal action of both slots (poke-env's `valid_orders`, so targets and Mega/Tera/Dynamax variants are exact) and picks the best pair:
+    - **damage:** a damage estimate with real stats for its own side, STAB/Tera, the type chart, immunity abilities, spread 0.75×, weather, burn, items and accuracy;
+    - **focus fire:** damage on the same foe adds up before capping, and a knock-out bonus scales with the foe's threat;
+    - **partner damage:** spread moves count the damage to the partner (unless it protects);
+    - **support:** Protect when threatened (not twice in a row), Fake Out only on the first turn and not into Ghosts or Inner Focus, Tailwind and Trick Room by the speed balance, Helping Hand as 1.5× the partner's damage, redirection for a threatened partner, setup when safe, sleep and status where it sticks (sleep clause respected), and switching only out of clear danger;
+    - **gimmicks:** at most one Mega/Tera/Dynamax per turn.
+
+    Both the in-process and the multi-process bots use it.
+  - **Team preview in doubles:** lead with Fake Out, Tailwind, Trick Room and redirection users when the matchup allows.
+  - **Doubles-aware team completion:** Protect, Fake Out, speed control, redirection and spread moves are valued for team completion and exploration.
+- **Training settings** (`autotrain.SETTINGS`), levels 0–10 with −/+ in the app, defined once in Python.
+  - **Rewards:** winning, clean wins, fast wins, popular opponents, hard matchups.
+  - **Training:** certainty (α 0.25…0.01), small improvements (δ₁ 10…2.5 points), unusual options, patience, keep my Pokémon (an extra margin before replacing one of your starting Pokémon).
+  - **Defaults** reproduce v2.1 exactly.
+  - **Changing settings:** on the setup screen, on a running training (pauses after its current battles and resumes) or on a finished one (it continues from the best team: `reopen`). Reset needs two presses.
+- **Reward scoring:** with clean or fast wins weighted, each battle scores in [0, 1] (`battle_reward`). Screening uses fractional successes, and the paired test becomes a sign test on paired scores (`pair_counts` generalised; identical for win/loss). The final headline stays the plain win rate on held-out opponents.
+- **Library: tournament teams** (Limitless open team sheets) for VGC formats, matched by regulation tag (Unicode-normalised tournament names, codes like `M-C`/`SVI`), with record and placing. Filtered with the "Tournament teams" tab; they also feed library usage and the opponent field.
+- 19 new tests (159 in total). They cover:
+  - settings defaults, directions and clamping;
+  - rewards;
+  - the sign test;
+  - doubles telemetry;
+  - the damage model (immunity, spread);
+  - regulation tags;
+  - tournament import.
+
+### Changed
+- `telemetry.parse` tracks active Pokémon per field position (`p1a`, `p1b`). In doubles, damage, faints and KOs were credited to the wrong Pokémon before. This affects blame, game plans and reports for doubles only.
+- `capabilities` warns about foul-play/Metamon in doubles (singles-only engines); auto-train uses the heuristic bots there.
+- Explicit auto-train parameters (CLI spec) take precedence over settings levels.
+
+### Measured
+- **Doubles bot** (Champions VGC Reg M-D, mirrored teams from open team sheets, 160 battles each, 0.06 s per battle):
+  - 66.9% against poke-env's stock doubles heuristic;
+  - 84.4% against the max-base-power bot;
+  - 40/40 against the random bot.
+- **Singles bot, same procedure** (Champions BSS Reg M-D, 0.05 s per battle): 64.4% against stock and 82.5% against max-power. The doubles bot is as strong relative to the same baselines, at the same pace.
+- **Tournament import:** 378 complete Reg M-D teams from 40 recent tournaments in seconds.
+
 ## v2.1: end-user app — zero setup, auto-train, team builder, library (2026-12-04)
 
 Design notes: `docs/DECISIONS.md` D48–D54. The app is rebuilt around one task:

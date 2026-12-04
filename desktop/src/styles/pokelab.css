@@ -210,3 +210,32 @@
 .setup__step.is-failed { color: var(--negative); }
 
 .chip--sm, .chip--new { font-family: var(--font-sans); letter-spacing: 0; }
+
+/* training settings ---------------------------------------------------------------- */
+.tsettings { display: grid; gap: 14px; margin-top: 8px; }
+.tsettings__group { display: grid; gap: 6px; }
+.tsettings__gh { margin-bottom: 2px; }
+.tsrow { display: grid; gap: 4px; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface-input); }
+.tsrow.is-changed { border-color: color-mix(in srgb, var(--accent-blue) 45%, var(--border)); }
+.tsrow__head { display: flex; align-items: center; gap: 6px; }
+.tsrow__title { font-weight: 700; }
+.tsrow__info { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--border); background: transparent; color: var(--text-3); cursor: pointer; padding: 0; }
+.tsrow__info[aria-expanded="true"] { color: var(--accent-blue); border-color: var(--accent-blue); }
+.tsrow__val { margin-left: auto; color: var(--text-3); }
+.tsrow.is-changed .tsrow__val { color: var(--accent-blue); }
+.tsrow__ctl { display: grid; grid-template-columns: 28px 1fr 28px; align-items: center; gap: 8px; }
+.tsrow__btn { display: grid; place-items: center; width: 28px; height: 28px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--surface-card, transparent); color: inherit; cursor: pointer; }
+.tsrow__btn:disabled { opacity: .35; cursor: default; }
+.tsrow__btn:hover:not(:disabled) { border-color: var(--border-strong); }
+.tsbar { position: relative; display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; height: 12px; }
+.tsbar__seg { border-radius: 3px; background: var(--surface-hover); }
+.tsbar__seg.is-on { background: linear-gradient(90deg, var(--accent-blue), color-mix(in srgb, var(--accent-blue) 70%, var(--accent-green))); }
+.tsbar__seg.is-min { opacity: .5; }
+.tsbar__default { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--text-2); border-radius: 1px; }
+.tsrow__more { color: var(--text-2); border-top: 1px dashed var(--border); padding-top: 6px; }
+.tsrow__more p { margin: 2px 0; }
+.tsettings__foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+@media (min-width: 1100px) { .tsettings { grid-template-columns: 1fr 1fr; } .tsettings__foot { grid-column: 1 / -1; } }
+
+.listrow .chip, .fmtpick .chip { font-family: var(--font-sans); letter-spacing: 0; }
+.tsrow.is-changed .tsrow__title { color: inherit; }

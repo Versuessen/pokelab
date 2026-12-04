@@ -6,6 +6,7 @@ import { useApp } from "../state/store.jsx";
 import { MonCard, PokeIcon, setDiff } from "../components/poke.jsx";
 import { Interval, pct, ReportFrame, TaskLog } from "../components/lab.jsx";
 import { Button, Card, ICON, Notice, Spinner } from "../components/ui.jsx";
+import { changedCount, TrainingSettings, useSettingDefs } from "../components/TrainingSettings.jsx";
 
 function dur(s) {
   if (!s) return "0 min";
@@ -133,10 +134,43 @@ function TrainingView({ id }) {
         {d.start_sets.length > 0 && <Changes start={d.start_sets} best={best.sets} accepted={d.accepted} done={done} />}
       </Card>
 
+      <SettingsCard id={id} d={d} running={running} done={done} />
+
       {done && <HowToPlay id={id} format={d.session.format} />}
 
       <Advanced d={d} live={live} />
     </div>
+  );
+}
+
+function SettingsCard({ id, d, running, done }) {
+  const { toast } = useApp();
+  const defs = useSettingDefs();
+  const [levels, setLevels] = useState(d.settings);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { setLevels(d.settings); }, [JSON.stringify(d.settings)]); // eslint-disable-line react-hooks/exhaustive-deps
+  const dirty = JSON.stringify(levels) !== JSON.stringify(d.settings);
+  const apply = async (cont) => {
+    setBusy(true);
+    try {
+      const r = await api("POST", `/api/trainings/${id}/settings`, { levels, continue: cont });
+      toast(r.applied === "restarting" ? "Applying: the training pauses after its current battles and continues with the new settings."
+        : r.applied === "continuing" ? "Training continues from the best team with these settings." : "Settings saved: they apply when you continue the training.", "positive", 7000);
+    } catch (e) { toast(e.message, "negative"); }
+    finally { setBusy(false); }
+  };
+  return (
+    <Card title="Training settings" sub={done
+      ? "Not happy with the team? Change what counts as a good result or how the training searches, then continue from the best team."
+      : "Changes apply to the rest of this training."}>
+      <TrainingSettings levels={levels} onChange={setLevels} />
+      <div className="actions" style={{ marginTop: 12 }}>
+        {done && <Button variant="primary" icon={Play} disabled={busy} onClick={() => apply(true)}>Continue training with these settings</Button>}
+        {!done && running && <Button variant="primary" disabled={busy || !dirty} onClick={() => apply(false)}>Apply now</Button>}
+        {!done && !running && <Button disabled={busy || !dirty} onClick={() => apply(false)}>Save settings</Button>}
+        {defs && !done && <span className="muted small">{changedCount(defs, d.settings)} changed from the defaults in this training</span>}
+      </div>
+    </Card>
   );
 }
 

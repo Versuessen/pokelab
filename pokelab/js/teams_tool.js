@@ -180,7 +180,7 @@ function movepool(formatid, speciesName) {
     if (m.isNonstandard && !natdex) continue;
     if (v.checkMove({name: 'x'}, m, {})) continue;
     out.push({id: m.id, name: m.name, type: m.type, category: m.category, basePower: m.basePower,
-      accuracy: m.accuracy, priority: m.priority, pp: m.pp, desc: m.shortDesc || ''});
+      accuracy: m.accuracy, priority: m.priority, pp: m.pp, target: m.target, desc: m.shortDesc || ''});
   }
   out.sort((a, b) => a.name.localeCompare(b.name));
   return out;

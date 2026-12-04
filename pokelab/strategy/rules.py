@@ -27,7 +27,7 @@ from __future__ import annotations
 import math
 from dataclasses import asdict, dataclass, field
 
-from .features import alive_at
+from .features import alive_at, lead_options
 
 MIN_ARM = 15            # battles per arm before a rule is even tested
 TURNS = (5, 10, 15, 20)
@@ -244,9 +244,11 @@ def mine(feats: list[dict], my_team: list[str], top_threats: list[str],
         for sp in my_team:
             for t in TURNS:
                 _test_alive(rules, scope, sp, t, fs, [sp] + subj)
+        for sp in lead_options(fs, my_team):
             a = [f["won"] for f in fs if f["my_lead"] == sp]
             b = [f["won"] for f in fs if f["my_lead"] not in (None, sp)]
             _test(rules, "lead", scope, f"leading {sp}", "other leads", a, b, [sp] + subj)
+        for sp in my_team:
             first = [f for f in fs if f["my_faint"]]
             a = [f["won"] for f in first if min(f["my_faint"], key=f["my_faint"].get) == sp]
             b = [f["won"] for f in first if min(f["my_faint"], key=f["my_faint"].get) != sp]

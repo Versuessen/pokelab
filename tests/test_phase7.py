@@ -138,7 +138,10 @@ def test_icon_index_parsing_and_rule():
 
 def test_format_classification():
     assert appdata.classify({"name": "[Gen 9 Champions] BSS Reg M-D", "gameType": "singles"}) == "ready"
-    assert appdata.classify({"name": "[Gen 9 Champions] VGC 2026 Reg M-D", "gameType": "doubles"}) == "doubles_soon"
+    assert appdata.classify({"name": "[Gen 9 Champions] VGC 2026 Reg M-D", "gameType": "doubles"}) == "ready"
+    assert appdata.classify({"name": "[Gen 9] 2v2 Doubles", "gameType": "doubles"}) == "ready"
+    assert appdata.classify({"name": "[Gen 6] Triples", "gameType": "triples"}) == "unsupported"
+    assert appdata.classify({"name": "[Gen 9] Multi Random", "gameType": "multi"}) == "unsupported"
     assert appdata.classify({"name": "[Gen 9] Random Battle", "gameType": "singles", "random": True}) == "random"
 
 
@@ -187,7 +190,7 @@ def test_auto_spec_validates_requests(monkeypatch, tmp_path):
     monkeypatch.setattr(appapi, "SPECS", tmp_path)
     monkeypatch.setattr(appdata, "format_meta", lambda f: {
         "gen9ou": {"status": "ready", "maxTeamSize": 6, "name": "OU"},
-        "gen9vgc": {"status": "doubles_soon", "maxTeamSize": 6, "name": "VGC"}}[f])
+        "gen9vgc": {"status": "unsupported", "maxTeamSize": 6, "name": "Triples"}}[f])
     p = appapi.auto_spec({"format": "gen9ou", "sets": [{"species": "Garchomp", "evil": 1}, None],
                           "locks": {"0": "species", "1": "bogus"}, "budget_s": 10,
                           "opponents": {"kind": "teams", "keys": ["0123456789abcdef", "../x"]}})
@@ -197,7 +200,7 @@ def test_auto_spec_validates_requests(monkeypatch, tmp_path):
     assert spec["budget_s"] == 300                       # clamped to the minimum
     assert spec["opponents"] == {"kind": "teams", "keys": ["0123456789abcdef"]}
     with pytest.raises(ValueError):
-        appapi.auto_spec({"format": "gen9vgc"})          # doubles: not yet
+        appapi.auto_spec({"format": "gen9vgc"})          # triples/multi: not trainable
     with pytest.raises(ValueError):
         appapi.auto_spec({"format": "gen9ou", "opponents": {"kind": "ladder"}})
 

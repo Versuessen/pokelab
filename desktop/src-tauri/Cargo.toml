@@ -1,6 +1,6 @@
 [package]
 name = "pokelab"
-version = "2.1.0"
+version = "2.2.0"
 description = "PokeLab — a local lab that finds, improves and explains competitive Pokémon Showdown teams"
 authors = ["Jonas Bluhm"]
 edition = "2021"

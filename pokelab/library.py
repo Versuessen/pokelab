@@ -6,6 +6,9 @@ Sources, all public:
   type and Mega Stone revealed during the battle. Formats with open team sheets
   (VGC, Champions VGC) carry the complete sets.
 - Sample teams (the pkmn teams API: Smogon sample-team threads), complete sets.
+- Tournament teams for VGC formats (Limitless, play.limitlesstcg.com): every
+  player's open team sheet (Pokémon, item, ability, moves, nature) with their
+  record and placing. Matched to Showdown formats by regulation ("Reg M-D").
 
 Showdown has no public list of every team ever played; only replays that
 players saved are public. The library says so in the app, and every detail
@@ -49,7 +52,15 @@ CREATE TABLE IF NOT EXISTS obs (team_key TEXT, species TEXT, kind TEXT, value TE
 CREATE INDEX IF NOT EXISTS obs_value ON obs(kind, value);
 CREATE TABLE IF NOT EXISTS crawl (format TEXT PRIMARY KEY, newest INTEGER, oldest INTEGER,
   last_run INTEGER, replays INTEGER, samples_at INTEGER, status TEXT, error TEXT);
+CREATE TABLE IF NOT EXISTS sources (format TEXT, source TEXT, at INTEGER, PRIMARY KEY (format, source));
+CREATE TABLE IF NOT EXISTS tournaments (id TEXT PRIMARY KEY, format TEXT, name TEXT, date INTEGER,
+  players INTEGER, teams INTEGER);
+CREATE TABLE IF NOT EXISTS results (team_key TEXT, tournament TEXT, player TEXT, placing INTEGER,
+  wins INTEGER, losses INTEGER, ties INTEGER, PRIMARY KEY (tournament, player));
 """
+LIMITLESS = "https://play.limitlesstcg.com/api"
+TOURNAMENTS_PER_RUN = 40
+TOURNAMENT_REFRESH_S = 12 * 3600
 
 
 def toid(s: str) -> str:
@@ -291,6 +302,126 @@ def store_samples(con, fmt: str, log=print) -> int:
     return n
 
 
+# --------------------------------------------------------------- tournaments
+def regulation_tag(text: str) -> str | None:
+    """'Reg M-D' / 'M-D' / 'Champions-MD' / 'SVI' -> 'M-D' / 'I' (None if absent)."""
+    import unicodedata
+    t = unicodedata.normalize("NFKC", text or "").upper()
+    m = re.fullmatch(r"SV([A-Z])", t.strip())
+    if m:
+        return m.group(1)
+    m = re.fullmatch(r"([A-Z])-([A-Z])", t.strip())
+    if m:
+        return f"{m.group(1)}-{m.group(2)}"
+    m = re.search(r"REG(?:ULATION)?\.?\s*(?:SET\s*)?([A-Z])\s*-?\s*([A-Z])?\b", t)
+    if m:
+        return f"{m.group(1)}-{m.group(2)}" if m.group(2) else m.group(1)
+    m = re.search(r"(?<![A-Z])([A-Z])-([A-Z])(?![A-Z])", t)
+    if m:
+        return f"{m.group(1)}-{m.group(2)}"
+    m = re.search(r"CHAMPIONS\W*([A-Z])-?([A-Z])\b", t)
+    if m:
+        return f"{m.group(1)}-{m.group(2)}"
+    return None
+
+
+def format_regulation(fmt_name: str) -> str | None:
+    m = re.search(r"Reg(?:ulation)?\s+([A-Z])(?:-([A-Z]))?", fmt_name or "")
+    if not m:
+        return None
+    return f"{m.group(1)}-{m.group(2)}" if m.group(2) else m.group(1)
+
+
+def _limitless_set(d: dict) -> dict:
+    s = {"species": d.get("name") or d.get("id"), "moves": [m for m in d.get("attacks") or [] if m]}
+    for k, f in (("item", "item"), ("ability", "ability"), ("nature", "nature"), ("tera", "teraType")):
+        v = d.get(k)
+        if v:
+            s[f] = " ".join(w[:1].upper() + w[1:] for w in str(v).split(" ")) if k == "ability" else v
+    return s
+
+
+def store_tournaments(con, fmt: str, fmt_name: str, log=print, get=None,
+                      max_tournaments: int = TOURNAMENTS_PER_RUN) -> int:
+    """Import open team sheets of recent VGC tournaments of this regulation."""
+    tag = format_regulation(fmt_name)
+    if not tag or "VGC" not in (fmt_name or "").upper():
+        return 0
+    get = get or _get_json
+    try:
+        tours = get(f"{LIMITLESS}/tournaments?game=VGC&limit=500") or []
+    except Exception as exc:
+        log(f"[library] tournament list unavailable ({exc})")
+        return 0
+    mine = [t for t in tours if (regulation_tag(t.get("format") or "") == tag or
+                                 (t.get("format") in ("CUSTOM", None) and regulation_tag(t.get("name") or "") == tag))
+            and int(t.get("players") or 0) >= 8]
+    n = 0
+    for t in mine[:max_tournaments]:
+        if con.execute("SELECT 1 FROM tournaments WHERE id=? AND format=?", (t["id"], fmt)).fetchone():
+            continue
+        try:
+            rows = get(f"{LIMITLESS}/tournaments/{t['id']}/standings") or []
+        except Exception as exc:
+            log(f"[library] {t.get('name')}: {exc}")
+            continue
+        try:
+            date = int(__import__("datetime").datetime.fromisoformat(
+                str(t.get("date")).replace("Z", "+00:00")).timestamp())
+        except Exception:
+            date = int(time.time())
+        import unicodedata
+        tname = unicodedata.normalize("NFKC", t.get("name") or "tournament").strip()
+        teams = 0
+        for r in rows:
+            deck = r.get("decklist")
+            if not isinstance(deck, list) or not deck:
+                continue
+            sets = [_limitless_set(d) for d in deck if isinstance(d, dict) and (d.get("name") or d.get("id"))]
+            species = [x["species"] for x in sets]
+            if len(species) < 2:
+                continue
+            key = team_key(fmt, species)
+            rec = r.get("record") or {}
+            con.execute(
+                "INSERT INTO teams (team_key, format, species, source, name, author, sets, first_seen, "
+                "last_seen) VALUES (?,?,?,?,?,?,?,?,?) ON CONFLICT(team_key) DO UPDATE SET "
+                "sets=coalesce(teams.sets, excluded.sets), last_seen=max(teams.last_seen, excluded.last_seen), "
+                "name=coalesce(teams.name, excluded.name), author=coalesce(teams.author, excluded.author), "
+                "source=CASE WHEN teams.source LIKE '%tournament%' THEN teams.source "
+                "ELSE teams.source || '+tournament' END",
+                (key, fmt, json.dumps(sorted(species)), "tournament",
+                 f"{r.get('name') or r.get('player')}: {rec.get('wins', 0)}-{rec.get('losses', 0)}"
+                 + (f", #{r['placing']}" if r.get("placing") else "") + f" at {tname}",
+                 r.get("player") or "", json.dumps(sets),
+                 date, date))
+            con.execute("INSERT OR REPLACE INTO results VALUES (?,?,?,?,?,?,?)",
+                        (key, t["id"], r.get("player") or r.get("name"), r.get("placing"),
+                         rec.get("wins", 0), rec.get("losses", 0), rec.get("ties", 0)))
+            con.execute("INSERT OR IGNORE INTO appear VALUES (?,?,?,?,?,?,?)",
+                        (f"lt:{t['id']}:{r.get('player')}", "t", key, r.get("player"), None, None, date))
+            _store_sets_obs(con, key, sets)
+            teams += 1
+        con.execute("INSERT OR REPLACE INTO tournaments VALUES (?,?,?,?,?,?)",
+                    (t["id"], fmt, tname, date, t.get("players"), teams))
+        con.commit()
+        n += teams
+        time.sleep(PAUSE_S)
+    if n:
+        log(f"[library] {n} tournament teams for {fmt} (regulation {tag})")
+    return n
+
+
+def _source_due(con, fmt: str, source: str, every_s: float) -> bool:
+    r = con.execute("SELECT at FROM sources WHERE format=? AND source=?", (fmt, source)).fetchone()
+    return not r or time.time() - (r[0] or 0) > every_s
+
+
+def _source_done(con, fmt: str, source: str) -> None:
+    con.execute("INSERT OR REPLACE INTO sources VALUES (?,?,?)", (fmt, source, int(time.time())))
+    con.commit()
+
+
 # --------------------------------------------------------------------- crawl
 _crawling: dict[str, threading.Thread] = {}
 _status_lock = threading.Lock()
@@ -319,6 +450,14 @@ def crawl(fmt: str, target: int = TARGET_REPLAYS, log=print, stop: threading.Eve
         if not row or not row["samples_at"] or time.time() - row["samples_at"] > 86400:
             store_samples(con, fmt, log=log)
             _set_status(con, fmt, samples_at=int(time.time()))
+        if _source_due(con, fmt, "tournaments", TOURNAMENT_REFRESH_S):
+            try:
+                from . import appdata
+                name = appdata.format_meta(fmt)["name"]
+            except Exception:
+                name = ""
+            store_tournaments(con, fmt, name, log=log)
+            _source_done(con, fmt, "tournaments")
 
         def have(rid):
             return con.execute("SELECT 1 FROM replays WHERE id=?", (rid,)).fetchone()
@@ -439,10 +578,8 @@ def search(fmt: str, sort: str = "played", days: int = 30, species: list[str] = 
                 where.append("EXISTS (SELECT 1 FROM obs o WHERE o.team_key=t.team_key AND "
                              "o.kind=? AND o.value=?)")
                 args += [kind, v]
-        if source == "sample":
-            where.append("t.source LIKE '%sample%'")
-        elif source == "replay":
-            where.append("t.source LIKE '%replay%'")
+        if source in ("sample", "replay", "tournament"):
+            where.append(f"t.source LIKE '%{source}%'")
         order = SORTS.get(sort, SORTS["played"])
         sql = f"""
           SELECT t.*, COUNT(a.replay_id) n,
@@ -515,10 +652,15 @@ def team(key: str) -> dict:
         d["revealed"] = {k: dict(v) for k, v in rev.items()}
         stats = con.execute(
             "SELECT COUNT(*) n, SUM(won=1) wins, SUM(won IS NOT NULL) decided, MAX(rating) max_rating, "
-            "MAX(uploadtime) last FROM appear WHERE team_key=?", (key,)).fetchone()
+            "MAX(uploadtime) last FROM appear WHERE team_key=? AND replay_id NOT LIKE 'lt:%'",
+            (key,)).fetchone()
         d.update(dict(stats))
         d["replays"] = [x[0] for x in con.execute(
-            "SELECT replay_id FROM appear WHERE team_key=? ORDER BY uploadtime DESC LIMIT 5", (key,))]
+            "SELECT replay_id FROM appear WHERE team_key=? AND replay_id NOT LIKE 'lt:%' "
+            "ORDER BY uploadtime DESC LIMIT 5", (key,))]
+        d["tournaments"] = [dict(x) for x in con.execute(
+            "SELECT r.player, r.placing, r.wins, r.losses, r.ties, t.name, t.players, t.date FROM results r "
+            "JOIN tournaments t ON t.id=r.tournament WHERE r.team_key=? ORDER BY t.date DESC LIMIT 8", (key,))]
         return d
     finally:
         con.close()

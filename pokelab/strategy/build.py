@@ -95,7 +95,7 @@ def identity(sets, dex, feats, con, key) -> dict:
 def lead_stats(fs: list[dict], team: list[str]) -> dict:
     out = {}
     base = sum(f["won"] for f in fs) / len(fs) if fs else 0.5
-    for sp in team:
+    for sp in F.lead_options(fs, team):
         arm = [f["won"] for f in fs if f["my_lead"] == sp]
         n, w = len(arm), sum(arm)
         lo, hi = _wilson(w, n) if n else (0.0, 1.0)

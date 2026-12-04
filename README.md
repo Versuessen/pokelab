@@ -34,7 +34,9 @@ the app updates itself when a new release is published.
    when it gets stuck, and stops by itself. The result is the best team it found,
    measured on opponents it never trained against, plus a game plan for playing it.
 
-Doubles formats (VGC) are listed and come in the next version. Optional extra
+Singles and doubles formats can be trained (VGC and Champions VGC included).
+Under **Training settings** you can change what counts as a good result and how
+the training searches, and continue a finished training with new settings. Optional extra
 engines (foul-play, Metamon) are in **Settings → Show expert tools →
 Components** on Linux; on Windows they need the WSL install below. Details:
 [`docs/INSTALL.md`](docs/INSTALL.md). Reading the results:

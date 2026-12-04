@@ -74,6 +74,15 @@ STATUS_VALUE = {
     "haze": 1.2, "whirlwind": 1.2, "roar": 1.2, "healingwish": 1.5, "painsplit": 1.5,
     "tailwind": 1.2, "reflect": 1.2, "lightscreen": 1.2, "auroraveil": 1.6,
 }
+# Doubles: support that wins games (scores comparable to a strong STAB attack ~2-3).
+DOUBLES_VALUE = {
+    "protect": 3.2, "detect": 3.0, "spikyshield": 3.0, "kingsshield": 3.0, "banefulbunker": 3.0,
+    "silktrap": 3.0, "burningbulwark": 3.0, "fakeout": 3.0, "tailwind": 2.6, "trickroom": 2.4,
+    "followme": 2.3, "ragepowder": 2.3, "helpinghand": 1.6, "wideguard": 1.6, "icywind": 2.0,
+    "electroweb": 1.8, "snarl": 1.6, "partingshot": 1.8, "spore": 2.8, "willowisp": 1.6,
+    "thunderwave": 1.4, "taunt": 1.4, "encore": 1.6, "allyswitch": 1.2, "coaching": 1.0,
+    "pollenpuff": 1.5, "lifedew": 1.0, "beatup": 1.0,
+}
 PIVOT_BONUS = {"uturn": 1.35, "voltswitch": 1.35, "flipturn": 1.3, "knockoff": 1.4,
                "rapidspin": 1.25, "mortalspin": 1.3, "suckerpunch": 1.2}
 ITEM_POOL = ["Leftovers", "Life Orb", "Choice Band", "Choice Specs", "Choice Scarf",
@@ -211,10 +220,16 @@ class Knowledge:
         return "physical" if bs.get("atk", 0) >= bs.get("spa", 0) else "special"
 
     # --------------------------------------------------------------- scoring
+    @property
+    def doubles(self) -> bool:
+        return self.meta.get("gameType") == "doubles"
+
     def move_score(self, sp: str, m: dict, lean: str) -> float:
         info = self.species.get(sp) or {}
         types = info.get("types") or []
         bs = info.get("baseStats") or {}
+        if self.doubles and m["id"] in DOUBLES_VALUE:
+            return DOUBLES_VALUE[m["id"]]
         if m["category"] == "Status":
             return STATUS_VALUE.get(m["id"], 0.2)
         bp = m.get("basePower") or 0
@@ -225,7 +240,11 @@ class Knowledge:
         stat = bs.get("atk" if m["category"] == "Physical" else "spa", 80)
         fit = (stat / 100) * (1.0 if (m["category"] == "Physical") == (lean == "physical") else 0.45)
         prio = 1.2 if (m.get("priority") or 0) > 0 else 1.0
-        return bp / 80 * acc * stab * fit * prio * PIVOT_BONUS.get(m["id"], 1.0)
+        spread = 1.0
+        if self.doubles:
+            tgt = m.get("target") or ""
+            spread = 1.3 if tgt == "allAdjacentFoes" else 1.05 if tgt == "allAdjacent" else 1.0
+        return bp / 80 * acc * stab * fit * prio * spread * PIVOT_BONUS.get(m["id"], 1.0)
 
     def best_moves(self, sp: str, have: list[str], n: int = 4) -> list[str]:
         """Greedy: strong STAB first, then new coverage types, then one good
@@ -634,13 +653,14 @@ def likely_sets(team_row: dict, K: Knowledge) -> list[dict]:
 # ===================================================================== start
 def start(cfg, fmt: str, sets: list[dict | None], locks: dict | None = None,
           opponents: dict | None = None, budget_s: float | None = None, name: str = "",
-          params: dict | None = None, log=print) -> "sm.Session":
+          params: dict | None = None, settings: dict | None = None, log=print) -> "sm.Session":
     """Create an auto-train session (the caller runs it)."""
     from . import appdata, library
     from .sdtools import ShowdownTools
     meta = appdata.format_meta(fmt)
-    if meta["status"] != "ready":
-        why = {"doubles_soon": "Doubles formats are coming in the next version",
+    if meta["status"] not in ("ready", "other"):
+        why = {"unsupported": "only singles and doubles formats can be trained "
+                              "(not triples, multi battles or free-for-all)",
                "random": "random-battle formats generate their own teams"}.get(
             meta["status"], "this format is not supported for training")
         raise ValueError(f"{meta['name']}: {why}")
@@ -682,9 +702,12 @@ def start(cfg, fmt: str, sets: list[dict | None], locks: dict | None = None,
     state = {"phase": "init", "constraints": cons, "route": 0, "routes": [],
              "routes_without_gain": 0, "input_key": None, "filled": export,
              "knowledge": K.usage_source, "locks": {str(k): v for k, v in locked.items()},
-             "format_name": meta["name"]}
+             "format_name": meta["name"], "game_type": meta.get("gameType"),
+             "input_species": [x["species"] for x in given]}
     s = sm.Session.create(cfg, "auto", name=name or f"{meta['name']} team",
-                          budget_s=budget_s, params={**PARAMS, **(params or {})},
+                          budget_s=budget_s,
+                          params={**PARAMS, **settings_params(settings), **(params or {}),
+                                  "overrides": dict(params or {})},
                           team_export=export,
                           field_id=f.field_id, state=state, log=log)
     if input_export:
@@ -700,6 +723,76 @@ class AutoMode(OptimizeMode):
     def __init__(self, s):
         super().__init__(s)
         self._K = None
+        # Settings saved with the session (they may have been changed since it began).
+        self.p = {**self.p, **settings_params(self.p.get("settings")),
+                  **(self.p.get("overrides") or {})}     # explicit parameters win
+        alpha = float(self.p.get("meta_alpha", 1.0))
+        if abs(alpha - 1.0) > 1e-9 and self.w:
+            raw = {o: max(w, 1e-12) ** alpha for o, w in self.w.items()}
+            tot = sum(raw.values()) or 1.0
+            self.w = {o: v / tot for o, v in raw.items()}
+        self._patch_rewards()
+
+    def _patch_rewards(self) -> None:
+        """Score battles by the reward settings (instead of win/loss only)."""
+        rw = self.p.get("reward") or {}
+        if not (rw.get("margin") or rw.get("speed")):
+            return
+        s = self.s
+        try:
+            from . import appdata
+            meta = appdata.format_meta(s.row["format"])
+        except Exception:
+            meta = {}
+        size = int(meta.get("pickedTeamSize") or meta.get("maxTeamSize") or 6)
+        doubles = meta.get("gameType") == "doubles"
+        score = lambda r: battle_reward(r["won"], r["turns"], r["my_remaining"], r["opp_remaining"],
+                                        rw, size, doubles)
+
+        def records(cand, purposes=None, all_epochs=False):
+            q = ("SELECT b.matchup_id m, b.won, b.turns, b.my_remaining, b.opp_remaining FROM battles b "
+                 "JOIN session_jobs j ON j.job_id=b.job_id WHERE j.session_id=? AND "
+                 "j.candidate_key=? AND b.won IS NOT NULL")
+            args = [s.id, cand]
+            if purposes:
+                q += f" AND j.purpose IN ({','.join('?' * len(purposes))})"
+                args += list(purposes)
+            if not all_epochs:
+                q += " AND j.epoch=?"
+                args.append(s.row.get("epoch") or 0)
+            out: dict = {}
+            for r in s.con.execute(q, args):
+                rec = out.setdefault(r["m"], sm.Record(0, 0))
+                rec.wins += score(r)
+                rec.n += 1
+            return out
+
+        def job_results(job_id):
+            return [score(r) for r in s.con.execute(
+                "SELECT won, turns, my_remaining, opp_remaining FROM battles WHERE job_id=? AND "
+                "won IS NOT NULL ORDER BY rowid", (job_id,))]
+        s.records = records
+        s.job_results = job_results
+
+    # ------------------------------------------------------ keep my Pokémon
+    def _sprt(self):
+        t = super()._sprt()
+        km = float(self.p.get("keep_margin") or 0)
+        ch = self.s.state.get("challenger")
+        if km > 0 and ch and self._drops_input(ch):
+            return SPRT(delta0=km, delta1=t.delta1 + km, alpha=t.alpha, beta=t.beta, base=t.base,
+                        max_pairs=t.max_pairs)
+        return t
+
+    def _drops_input(self, cand: str) -> bool:
+        st, s = self.s.state, self.s
+        inputs = set(st.get("input_species") or [])
+        if not inputs:
+            return False
+        ref = st.get("champion") if st.get("phase") == "route_duel" else st.get("incumbent")
+        before = set(species_of_export(s.candidate_export(ref))) if ref else set()
+        after = set(species_of_export(s.candidate_export(cand)))
+        return bool((before - after) & inputs)
 
     @property
     def K(self) -> Knowledge:
@@ -739,6 +832,9 @@ class AutoMode(OptimizeMode):
             if ph == "finished":
                 self.s.save(champion_key=st["champion"])
                 return None
+            if ph == "reopen":                 # continue a finished training (new settings)
+                self._reopen()
+                continue
             if ph == "done":                   # OptimizeMode finished this route
                 self._route_end()
                 continue
@@ -929,6 +1025,17 @@ class AutoMode(OptimizeMode):
         st.update(route=nxt, incumbent=key, phase="init", sweep=0, slot=0, improved=False)
         st.pop("neighbours", None)
 
+    def _reopen(self) -> None:
+        st, s = self.s.state, self.s
+        champ = st.get("champion") or st.get("incumbent")
+        for k in ("result", "final_planned", "final_started", "stopped_by_time", "challenger",
+                  "neighbours"):
+            st.pop(k, None)
+        st.update(incumbent=champ, champion=champ, route=int(st.get("route", 0)) + 1,
+                  phase="init", sweep=0, slot=0, improved=False, routes_without_gain=0)
+        s.event("reopen", {"settings": self.p.get("settings")})
+        s.log("[auto] continuing from the best team with the new settings")
+
     # --------------------------------------------------------------- final
     def _final(self):
         st, s = self.s.state, self.s
@@ -948,8 +1055,8 @@ class AutoMode(OptimizeMode):
                     jobs.append({"purpose": "final", "cand": cand, "opp": o, "k": k, "group": g})
             return jobs
         res = {}
-        for cand in arms:
-            recs = s.records(cand, ("final",))
+        for cand in arms:                       # the headline is the plain win rate
+            recs = sm.Session.records(s, cand, ("final",))
             res[cand] = weighted_estimate(recs, hw)
         st["result"] = {
             "champion": st["champion"], "input": st.get("input_key"),
@@ -959,6 +1066,7 @@ class AutoMode(OptimizeMode):
             "routes": len(st.get("routes", [])),
             "routes_without_gain": st.get("routes_without_gain", 0),
             "stopped_by_time": bool(st.get("stopped_by_time")),
+            "settings": self.p.get("settings"),
             "effect": float(self.p["sprt"]["delta1"]),
             "accepted_changes": s.con.execute(
                 "SELECT COUNT(*) FROM session_candidates WHERE session_id=? AND status='accepted'",
@@ -1014,6 +1122,19 @@ def progress(s) -> dict:
             "routes_needed_to_stop": int(p["routes_without_gain"])}
 
 
+def species_of_export(text: str) -> list[str]:
+    out = []
+    for block in (text or "").strip().split("\n\n"):
+        first = block.strip().split("\n")[0] if block.strip() else ""
+        if not first:
+            continue
+        name = first.split(" @ ")[0].strip()
+        name = re.sub(r"\s*\((M|F)\)\s*$", "", name)
+        m = re.search(r"\(([^()]+)\)\s*$", name)
+        out.append(m.group(1).strip() if m else name)
+    return out
+
+
 def register():
     sm.MODES["auto"] = AutoMode
 
@@ -1026,9 +1147,16 @@ def tune_workers(cfg) -> None:
     from .config import DEFAULTS
     if int(cfg.get("batch.workers") or 0) == int(DEFAULTS["batch"]["workers"]):
         cfg.set("batch.workers", max(2, min(8, (os.cpu_count() or 2) - 1)))
+    doubles = False
+    try:
+        from . import appdata
+        doubles = appdata.format_meta(cfg.get("battle_format")).get("gameType") == "doubles"
+    except Exception:
+        pass
     for seat in ("engines.my_seat", "engines.opp_seat"):
-        if cfg.get(seat) == "scripted":
-            cfg.set(seat, "subproc")
+        cur = str(cfg.get(seat) or "")
+        if cur == "scripted" or (doubles and cur.split(":")[0].split("@")[0] in ("foulplay", "metamon")):
+            cfg.set(seat, "subproc")          # the doubles brain lives in the heuristic bots
 
 
 def cli_main(cfg, argv: list[str]) -> int:
@@ -1051,7 +1179,8 @@ def cli_main(cfg, argv: list[str]) -> int:
     try:
         s = start(cfg, spec["format"], spec.get("sets") or [], spec.get("locks"),
                   spec.get("opponents"), budget_s=spec.get("budget_s"),
-                  name=spec.get("name") or "", params=spec.get("params"), log=print)
+                  name=spec.get("name") or "", params=spec.get("params"),
+                  settings=spec.get("settings"), log=print)
         signal.signal(signal.SIGINT, lambda *_: (print("\nstopping after current battles"),
                                                  s.stop()))
         res = s.run()
@@ -1060,3 +1189,104 @@ def cli_main(cfg, argv: list[str]) -> int:
     finally:
         if srv:
             srv.stop()
+
+
+# ============================================================ training settings
+# Levels 0..10 the app shows as bars with -/+. Defaults reproduce the plain
+# "win rate against the meta" training. Defined once here; the app renders them.
+SETTINGS = [
+    {"key": "win", "group": "reward", "default": 10, "min": 1, "title": "Winning",
+     "info": "Every battle the team wins counts. This is the base of the score.",
+     "up": "Winning matters more than the extras below.",
+     "down": "The extras below (clean wins, fast wins) weigh relatively more."},
+    {"key": "margin", "group": "reward", "default": 0, "title": "Clean wins",
+     "info": "How many of your Pokémon are still standing at the end of a battle (and how "
+             "many of the opponent's are not). Close losses also count a little in your favour.",
+     "up": "Prefers teams that win comfortably and lose narrowly: safer, more forgiving to play.",
+     "down": "Only the result counts, however close the battle was."},
+    {"key": "speed", "group": "reward", "default": 0, "title": "Fast wins",
+     "info": "Winning in fewer turns.",
+     "up": "Prefers aggressive teams that end battles quickly (less time for things to go wrong).",
+     "down": "No preference: slow, defensive wins count as much as fast ones."},
+    {"key": "meta", "group": "reward", "default": 5, "title": "Popular opponents",
+     "info": "How much more the most played teams count than the rare ones, when the training "
+             "picks opponents and judges a change.",
+     "up": "Specialises against the top of the meta (what you will meet most often).",
+     "down": "Treats every opponent team alike: broader, but less tuned to what is common."},
+    {"key": "robust", "group": "reward", "default": 0, "title": "Hard matchups",
+     "info": "Extra weight on the opponents your team does worst against (the bottom 20% of "
+             "matchups), so changes that fix bad matchups are preferred.",
+     "up": "Fewer auto-losses, possibly a slightly lower average.",
+     "down": "Maximises the average win rate, even if a few matchups stay bad."},
+    {"key": "certainty", "group": "training", "default": 5, "title": "Certainty",
+     "info": "How sure the training must be before it keeps a change (the chance of keeping a "
+             "change that only looked better by luck: 25% at the lowest level, 5% by default, "
+             "1% at the highest).",
+     "up": "Fewer lucky flukes kept, but each decision needs more battles.",
+     "down": "Faster progress and more changes kept, but some of them may not really be better."},
+    {"key": "sensitivity", "group": "training", "default": 5, "title": "Small improvements",
+     "info": "The smallest win-rate gain the training tries to detect: 10 points at the lowest "
+             "level, 5 by default, 2.5 at the highest.",
+     "up": "Finds small gains a finished training missed. Needs many more battles per decision.",
+     "down": "Only big gains count: quick decisions, coarse tuning."},
+    {"key": "explore", "group": "training", "default": 5, "title": "Unusual options",
+     "info": "How many off-meta options (rarely used moves, items, abilities, spreads, other "
+             "Pokémon) are tried on each Pokémon per pass, next to the popular ones.",
+     "up": "Explores surprising sets and Pokémon; each pass takes longer.",
+     "down": "Sticks to what the meta uses; faster passes."},
+    {"key": "patience", "group": "training", "default": 5, "title": "Patience",
+     "info": "How many rebuilt teams in a row may end up worse before the training stops "
+             "(1 at the lowest level, 2 by default, 5 at the highest).",
+     "up": "Keeps looking for a better route for longer.",
+     "down": "Stops sooner."},
+    {"key": "keep", "group": "training", "default": 0, "title": "Keep my Pokémon",
+     "info": "How much better a team must be before a Pokémon from your starting team is "
+             "replaced (0 to 10 extra win-rate points).",
+     "up": "Your Pokémon stay unless a replacement is clearly better; their sets are still tuned.",
+     "down": "Any Pokémon may be replaced as soon as something wins more."},
+]
+SETTING_DEFAULTS = {s["key"]: s["default"] for s in SETTINGS}
+
+
+def clean_settings(levels: dict | None) -> dict:
+    out = dict(SETTING_DEFAULTS)
+    for s in SETTINGS:
+        v = (levels or {}).get(s["key"])
+        if v is not None:
+            out[s["key"]] = int(max(s.get("min", 0), min(10, int(v))))
+    return out
+
+
+def settings_params(levels: dict | None) -> dict:
+    """Optimizer parameters for the settings levels."""
+    L = clean_settings(levels)
+    alpha = 0.25 * (0.04 ** (L["certainty"] / 10))          # 0.25 .. 0.05 (5) .. 0.01
+    delta1 = 0.10 * (0.5 ** (L["sensitivity"] / 5))          # 0.10 .. 0.05 (5) .. 0.025
+    patience = [1, 1, 1, 2, 2, 2, 3, 3, 4, 4, 5][L["patience"]]
+    return {
+        "sprt": {"delta0": 0.0, "delta1": round(delta1, 4), "alpha": round(alpha, 4), "beta": 0.2,
+                 "max_pairs": int(1500 * max(1.0, 0.05 / delta1) ** 1.5)},
+        "explore_neighbours": int(round(L["explore"] * 1.6)),
+        "swap_candidates": 2 + L["explore"] // 2,
+        "routes_without_gain": patience,
+        "max_routes": patience + 2,
+        "objective": "mean" if L["robust"] == 0 else "mean-cvar",
+        "lambda": L["robust"] / 10,
+        "cvar_alpha": 0.2,
+        "keep_margin": L["keep"] / 100,
+        "meta_alpha": L["meta"] / 5,
+        "reward": {"win": L["win"] / 10, "margin": L["margin"] / 20, "speed": L["speed"] / 20},
+        "settings": L,
+    }
+
+
+def battle_reward(won, turns, my_left, opp_left, rw: dict, size: int, doubles: bool) -> float:
+    """One battle's score in [0, 1]. With only 'win' weighted it is just the result."""
+    won = 1.0 if won else 0.0
+    w, m, sp = rw.get("win", 1.0), rw.get("margin", 0.0), rw.get("speed", 0.0)
+    if not m and not sp:
+        return won
+    margin = ((my_left or 0) - (opp_left or 0) + size) / (2 * size)
+    horizon = 20 if doubles else 40
+    fast = won * max(0.0, 1 - (turns or horizon) / horizon)
+    return (w * won + m * margin + sp * fast) / (w + m + sp)

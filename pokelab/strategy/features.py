@@ -2,7 +2,7 @@
 
 One row per battle of a given team, from that team's point of view:
   my_team / opp_team   species as the server stored the teams
-  my_lead / opp_lead   first switch-ins
+  my_lead / opp_lead   first switch-ins (doubles: the pair, "A + B")
   my_faint / opp_faint {species: turn it fainted}
   my_tera / opp_tera   {species, turn, type} or None
   turns, won
@@ -16,6 +16,8 @@ import json
 from pathlib import Path
 
 from ..battlelog import read as read_log, to_id
+
+FEATURES_VERSION = 2   # 2: doubles leads are the pair; older rows are re-parsed
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS strategy_features (
@@ -44,7 +46,7 @@ def extract(log: list[str] | tuple, my_side: str, p1_team: list[str], p2_team: l
     """Features of one battle from `my_side`'s point of view."""
     teams = {"p1": list(p1_team), "p2": list(p2_team)}
     name2sp: dict[str, dict[str, str]] = {"p1": {}, "p2": {}}
-    lead = {"p1": None, "p2": None}
+    lead_all: dict[str, list[str]] = {"p1": [], "p2": []}
     faint = {"p1": {}, "p2": {}}
     tera = {"p1": None, "p2": None}
     preview = {"p1": [], "p2": []}
@@ -60,8 +62,8 @@ def extract(log: list[str] | tuple, my_side: str, p1_team: list[str], p2_team: l
             side, name = parts[2][:2], parts[2].split(": ", 1)[-1]
             sp = _canon(parts[3].split(",")[0], teams[side] or preview[side])
             name2sp[side].setdefault(name, sp)
-            if lead[side] is None:
-                lead[side] = sp
+            if turn == 0 and sp not in lead_all[side]:
+                lead_all[side].append(sp)     # doubles: both mons sent out before turn 1
         elif tag == "turn":
             try:
                 turn = int(parts[2])
@@ -77,13 +79,22 @@ def extract(log: list[str] | tuple, my_side: str, p1_team: list[str], p2_team: l
                 tera[side] = {"species": name2sp[side].get(name, name), "turn": turn,
                               "type": parts[3]}
     opp = "p2" if my_side == "p1" else "p1"
-    return {"my_team": teams[my_side] or preview[my_side],
+    lead = {k: (" + ".join(sorted(v)) if len(v) > 1 else (v[0] if v else None))
+            for k, v in lead_all.items()}
+    return {"v": FEATURES_VERSION,
+            "my_team": teams[my_side] or preview[my_side],
             "opp_team": teams[opp] or preview[opp],
             "my_lead": lead[my_side], "opp_lead": lead[opp],
             "my_faint": faint[my_side], "opp_faint": faint[opp],
             "my_tera": tera[my_side], "opp_tera": tera[opp],
             "turns": turn,
             "won": None if winner_side is None else int(winner_side == my_side)}
+
+
+def lead_options(fs: list[dict], team: list[str]) -> list[str]:
+    """Singles: each team member. Doubles: also every lead pair seen ("A + B")."""
+    seen = sorted({f["my_lead"] for f in fs if f["my_lead"] and f["my_lead"] not in team})
+    return list(team) + seen
 
 
 def alive_at(f: dict, species: str, t: int) -> bool | None:
@@ -110,7 +121,8 @@ def refresh(con, team_key: str, log=print) -> int:
     """Parse any not-yet-featurised battles of this team. Returns rows added."""
     con.executescript(SCHEMA)
     have = {r[0] for r in con.execute(
-        "SELECT battle_id FROM strategy_features WHERE team_key=?", (team_key,))}
+        "SELECT battle_id FROM strategy_features WHERE team_key=? "
+        "AND json_extract(data_json, '$.v') >= ?", (team_key, FEATURES_VERSION))}
     rows = con.execute(
         "SELECT battle_id, log_path, my_side, won, matchup_id, my_engine, opp_engine "
         "FROM battles WHERE my_team_id=? AND log_path IS NOT NULL", (team_key,)).fetchall()

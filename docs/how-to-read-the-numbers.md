@@ -26,9 +26,20 @@ A training changes one thing at a time and keeps a change only when a paired, se
 - **If you set a time limit**, the result says so: training stopped before it had converged, and more time may still help.
 - **Your own team** is measured in the same final battles when you started from a complete team, so the two numbers can be compared directly. If their intervals overlap, the difference may be smaller than it looks.
 
+## Training settings
+
+Rewards change what the training counts as a good battle; training settings change how it searches. With the defaults, a battle counts 1 for a win and 0 for a loss, exactly as before.
+
+- **Clean wins and fast wins** turn each battle into a score between 0 and 1 (a win with more Pokémon left, or in fewer turns, scores higher). Changes are then compared battle by battle on the same opponents: a change is kept when it scores higher in clearly more of those paired battles (a sign test with the same error rates as before).
+- **Popular opponents** shifts how often each opponent team is played: at the default, in proportion to how often the team is played online; lower is more uniform, higher focuses on the top teams.
+- **Hard matchups** adds a guard: a change must also improve the worst 20% of matchups (the "mean − λ·CVaR" objective), with λ growing with the level.
+- **Certainty, small improvements, unusual options, patience, keep my Pokémon** change the test's error rate (25% to 1%), the smallest gain it looks for (10 to 2.5 points), how many off-meta options it tries, how many rebuilt teams may fail before it stops, and how much better a team must be to drop one of your Pokémon.
+
+Whatever the settings, the **result** is always the plain win rate against the held-out opponents, so trainings with different settings can be compared directly. Lower certainty makes progress faster but keeps more changes that were only lucky; the final check on fresh battles shows whether they held up.
+
 ## The team library
 
-The library holds teams from public Showdown replays (the ones players chose to save) and Smogon sample teams. Showdown publishes no list of every team played. "Played" counts public replays, "won" counts their results, and "best rating" is the highest ladder rating among those replays. A replay shows all six Pokémon at team preview but only the moves, items and abilities that came up in that battle; formats with open team sheets show complete sets. For a format too new to have Smogon's monthly statistics, the same replays tell PokeLab how the format is played.
+The library holds teams from public Showdown replays (the ones players chose to save), Smogon sample teams and, for VGC formats, the open team sheets of recent online tournaments (Limitless) with each player's record. Showdown publishes no list of every team played. "Played" counts public replays, "won" counts their results, and "best rating" is the highest ladder rating among those replays. A replay shows all six Pokémon at team preview but only the moves, items and abilities that came up in that battle; formats with open team sheets show complete sets. For a format too new to have Smogon's monthly statistics, the same replays tell PokeLab how the format is played.
 
 ## Selected numbers are flattered; confirmed numbers are not
 

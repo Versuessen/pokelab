@@ -82,11 +82,15 @@ class SPRT:
         return "continue"
 
 
-def pair_counts(a_results: list[int], b_results: list[int]) -> tuple[int, int, int]:
-    """(pairs, candidate-only wins, incumbent-only wins) from matched lists."""
+def pair_counts(a_results: list, b_results: list) -> tuple[int, int, int]:
+    """(pairs, pairs the candidate did better in, pairs the incumbent did better in).
+
+    For win/loss results this is the classic discordant-pair count; for scores
+    in [0, 1] (reward settings) it is the sign test on the paired scores. Ties
+    carry no information either way."""
     n = min(len(a_results), len(b_results))
-    ca = sum(1 for i in range(n) if a_results[i] and not b_results[i])
-    cb = sum(1 for i in range(n) if b_results[i] and not a_results[i])
+    ca = sum(1 for i in range(n) if a_results[i] > b_results[i] + 1e-9)
+    cb = sum(1 for i in range(n) if b_results[i] > a_results[i] + 1e-9)
     return n, ca, cb
 
 

@@ -89,12 +89,28 @@ class GimmickHeuristicsPlayer(SimpleHeuristicsPlayer):
         if not mine or not opps:
             return self.random_teampreview(battle)
         n = battle.max_team_size or len(mine)
-        order = sorted(range(len(mine)), key=lambda i: -self.matchup_score(mine[i], opps))
+        doubles = "Double" in type(battle).__name__
+        LEAD = {"fakeout": 0.35, "tailwind": 0.25, "trickroom": 0.25, "followme": 0.2,
+                "ragepowder": 0.2, "helpinghand": 0.1, "spore": 0.2}
+
+        def score(i):
+            s = self.matchup_score(mine[i], opps)
+            if doubles:
+                s += sum(LEAD.get(m, 0) for m in (mine[i].moves or {}))
+            return s
+        order = sorted(range(len(mine)), key=lambda i: -score(i))
         for i in order[:n]:
             mine[i]._selected_in_teampreview = True
         return "/team " + "".join(str(i + 1) for i in order)
 
     def choose_move(self, battle):
+        from poke_env.battle import DoubleBattle
+        if isinstance(battle, DoubleBattle):
+            try:
+                from .doubles import choose_doubles
+            except ImportError:          # loaded as a top-level module by the subproc shim
+                from doubles import choose_doubles
+            return choose_doubles(self, battle)
         order = super().choose_move(battle)
         try:
             return self._add_gimmick(battle, order)
