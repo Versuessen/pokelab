@@ -17,6 +17,19 @@ Opponents are a *field*: real sample teams plus synthesized teams, each weighted
 - It is not a ladder rating. Use win rates to compare teams and versions measured the same way.
 - The opponent *pool* (who pilots the opponent teams) is a model of a rating band. Its weights are a guess, labelled *modelled*, and every report prints them.
 
+## Training: what "done" means
+
+A training changes one thing at a time and keeps a change only when a paired, sequential test on fresh battles says it wins more (5% false-positive rate; it is built to detect gains of about 5 points). When a whole pass over the team finds nothing, the team is at a *local optimum*: no single tested change improves it. Training then rebuilds the team a different way (keeping your locked Pokémon), improves that version too, and the two meet in a head-to-head test. It stops by itself when two rebuilt teams in a row end up worse.
+
+- **The result is measured on opponents the training never used.** A quarter of the opponent teams is kept aside; only the final, fresh battles against them make the headline win rate and its interval. The win rate shown *during* training is flattered, because it is the best of many candidates.
+- **"Done" is not "perfect".** Teams have far too many possible combinations to test them all, and every battle has luck in it. "Done" means: from this team, none of the changes PokeLab tested won reliably more, and other starting points did not lead anywhere better. A change worth less than about 5 points can still exist.
+- **If you set a time limit**, the result says so: training stopped before it had converged, and more time may still help.
+- **Your own team** is measured in the same final battles when you started from a complete team, so the two numbers can be compared directly. If their intervals overlap, the difference may be smaller than it looks.
+
+## The team library
+
+The library holds teams from public Showdown replays (the ones players chose to save) and Smogon sample teams. Showdown publishes no list of every team played. "Played" counts public replays, "won" counts their results, and "best rating" is the highest ladder rating among those replays. A replay shows all six Pokémon at team preview but only the moves, items and abilities that came up in that battle; formats with open team sheets show complete sets. For a format too new to have Smogon's monthly statistics, the same replays tell PokeLab how the format is played.
+
 ## Selected numbers are flattered; confirmed numbers are not
 
 Whenever PokeLab picks the best of several candidates, the winner's number is optimistic: it was picked partly because it got lucky. So:
@@ -40,7 +53,7 @@ Rules such as "Kingambit alive at turn 5: +10 pts [+3, +16], n=2353+251, q=0.059
 - **Two arms, two n.** The first n is battles where the condition held, the second where it did not.
 - **"At equal material"** means the comparison only uses battles with the same number of mons left on each side at that turn. So the rule says "keeping *this* mon alive matters more than keeping another one", not just "you were winning".
 - **q** is the false-discovery-adjusted p-value. Hundreds of rules are tested per team; only those with q ≤ 0.10 are shown, so roughly at most 1 in 10 shown rules is a fluke.
-- **They are associations.** Lead rules are the exception when the leads were assigned at random (the scripted pilot does this). The plan says which applies.
+- **They are associations**, lead rules included: the bots choose their leads from the matchup at team preview, so a lead that wins more may also be the lead chosen in easier matchups.
 - **Who played matters.** A plan learned from bot-piloted battles describes bot play. The first line of every plan says which pilots played its battles.
 
 ## Damage calcs and speed

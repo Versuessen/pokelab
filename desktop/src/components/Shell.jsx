@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { CircleCheck, CircleX, Info, PanelLeft, TriangleAlert, X } from "lucide-react";
 import { useApp } from "../state/store.jsx";
-import { NAV, NAV_LOWER, titleOf } from "../nav.js";
+import { NAV, NAV_EXPERT, NAV_LOWER, titleOf } from "../nav.js";
 import { BrandMark, ICON } from "./ui.jsx";
 
 export const RAIL_QUERY = "(max-width: 1100px)";
@@ -26,7 +26,7 @@ function NavList({ items, label }) {
       <ul className="nav-list">
         {items.map((n) => {
           const Icon = n.icon;
-          const active = screen === n.id;
+          const active = screen === n.id || (n.id === "home" && screen === "training");
           const m = n.meta ? meta[n.meta] : null;
           return (
             <li key={n.id}>
@@ -45,6 +45,7 @@ function NavList({ items, label }) {
 }
 
 export function Sidebar({ collapsed, narrow, onToggle }) {
+  const { expert } = useApp();
   return (
     <aside className="sidebar" aria-label="Main navigation">
       <div className="sidebar__top">
@@ -61,32 +62,29 @@ export function Sidebar({ collapsed, narrow, onToggle }) {
       <div className="sidebar__scroll">
         <NavList items={NAV} label="Screens" />
         <div className="sidebar__divider" />
-        <NavList items={NAV_LOWER} label="Tools" />
+        <div className="nav-heading">More</div>
+        <NavList items={NAV_LOWER} label="More" />
+        {expert && (<><div className="sidebar__divider" /><div className="nav-heading">Expert tools</div><NavList items={NAV_EXPERT} label="Expert tools" /></>)}
       </div>
     </aside>
   );
 }
 
 export function Topbar() {
-  const { screen, backend, running, setScreen } = useApp();
+  const { screen, backend, running, setScreen, setup } = useApp();
   const busy = running.length > 0;
-  const phase = backend.phase;
+  const ok = backend.phase === "running" && setup?.phase === "ready";
+  const label = backend.phase === "failed" ? "Stopped" : !ok ? "Getting ready…" : busy ? "Training" : "Ready";
   return (
     <header className="topbar">
       <h1 className="topbar__title">{titleOf(screen)}</h1>
       <span id="page-context" className="topbar__slot" />
       <div className="topbar__actions">
-        {busy && (
-          <button type="button" className="status-pill" onClick={() => setScreen("activity")}
-            title="Tasks running in the background">
-            <span className="spinner" aria-hidden="true" /> {running.length} running
-          </button>
-        )}
-        <span className={`status-pill${phase === "running" ? "" : " status-pill--warn"}`}
-          title={phase === "running" ? "The local lab engine is running on this computer" : backend.error || ""}>
-          <span className="dot" style={{ background: phase === "running" ? "var(--positive, #3fb950)" : "var(--warning, #d29922)" }} />
-          {phase === "running" ? "Lab ready" : phase === "preparing" ? "Preparing lab…" : phase === "failed" ? "Lab stopped" : "Starting lab…"}
-        </span>
+        <button type="button" className={`status-pill${ok ? "" : " status-pill--warn"}`} onClick={() => busy && setScreen("home")}
+          title={ok ? "Everything runs on this computer" : backend.error || setup?.error || ""}>
+          {busy ? <span className="spinner" aria-hidden="true" /> : <span className="dot" style={{ background: ok ? "var(--positive)" : "var(--warning)" }} />}
+          {label}
+        </button>
       </div>
     </header>
   );

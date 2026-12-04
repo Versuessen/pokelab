@@ -384,3 +384,63 @@ The workflow is Hapax's:
 Differences from Hapax:
 - **Python tests run in CI.** Showdown is installed first by `components install showdown`, which also tests the installer on every push.
 - **Missing secrets don't fail the run.** It builds unsigned installers as run artifacts and skips publishing with a warning, instead of failing.
+
+## D48. One task for end users; the lab stays underneath (v2.1)
+
+The app's first screen is a 3-step training: format, team, start. Everything the lab can do remains (expert tools, CLI), but nothing in the main flow asks for engine names, budgets in battles, constraints files or statistics settings.
+- **Defaults instead of questions:** the current meta as opponents, "until it's done" as the time (capped at 12 h), `subproc` bots on most cores.
+- **Persistence:** the wizard's draft (format, team, locks, opponents, time) lives in local storage, so moving between Library, My teams and Train never loses it.
+
+## D49. Zero setup: the backend installs itself; Showdown follows its latest version (v2.1)
+
+`bootstrap.start()` runs when the API starts: Node (system ≥ 20, else portable + SHA-256), Showdown, calc, icons, format list. Each step is idempotent, and the icon step can't block (offline, the app shows names).
+
+Showdown is no longer frozen at a tested commit in the app. New formats (a new Champions regulation) must appear without an app release. A newer build is fetched and built into `pokemon-showdown.next` in the background and switched in by rename at the next start, before the server runs. A running training never sees files change, and a failed build leaves the current one untouched. Reproducibility is kept by provenance: every session records the commit, `drift()` reports a change, and `resume --remeasure` re-measures. The CLI still installs the tested commit by default.
+
+## D50. Auto-train = OptimizeMode per route + routes + a hold-out final (v2.1)
+
+The paired-SPRT coordinate descent (D-Phase 2) is reused unchanged per route; AutoMode adds:
+- **Fill.** Complete any partial input from usage stats, or from library usage for new formats, or from rules (STAB/coverage move scoring, role spreads in the format's stat system, sensible items). The validator repairs the result.
+- **Neighbourhoods.** Every slot not set-locked gets three kinds of candidates:
+  - usage neighbours (as before);
+  - species swaps (unlimited, never for locked species);
+  - an exploration window over abilities, the whole legal move pool (score-ranked), an item pool plus the species' Mega Stone, role spreads and nature flips, IV tweaks (not in Champions: IVs are fixed at 31), and Tera.
+
+  The window rotates with sweep and route, so later sweeps test what earlier ones did not. Screening stays top-two Thompson.
+- **Routes.** At a local optimum (a sweep without an accepted change), a new start is built: "rebuild" keeps the locks plus half of the champion, "fresh" keeps only the locks. It is climbed, then a paired SPRT duel decides whether it replaces the champion. Training stops after `routes_without_gain` = 2 failed routes in a row (or `max_routes` = 4).
+- **Final.** The champion, and the user's own team when it was complete, are played on the hold-out quarter of the field; only these numbers are the result. A time limit at 85% of the budget jumps to the final (with headroom for it) and the result says it stopped by time.
+
+The stopping statement is deliberately modest: "no tested change won ≥ δ more (δ = SPRT δ₁ = 5 points) and N rebuilt teams ended worse". A search space of ~10^90 can't be exhausted; claiming "the maximum" would break the honest-statistics rule.
+
+## D51. Format knowledge comes from the simulator (v2.1)
+
+`teams_tool.js` answers everything per format from the rule table:
+- **Sizes and levels:** min/max team size, picked size, adjust level, EV limit.
+- **Stat system:** Champions uses Stat Points with a maximum of 32 per stat and 66 in total, stored in the EV fields.
+- **Mechanics and clauses:** Tera and the item clause.
+- **Legality:** legal species (`checkSpecies`), items (`checkItem`), banned abilities, move pools (`getMovePool` + `checkMove`).
+- **Stats:** computed with the mod's own `statModify`, so Champions' level-50 formula is exact. Garchomp checks out as 358/359/333 in OU and 169 Spe in Champions.
+
+Nothing about a format is hard-coded in PokeLab, so a new regulation works as soon as Showdown has it. The "current regulation" badge is the newest "Reg X-Y" tag present (today: M-D).
+
+## D52. The team library: public replays, honestly labelled (v2.1)
+
+There is no public list of every team played on Showdown. The library uses what is public: the replay search API and replay logs (saved replays only; private and password-protected ones are skipped), plus pkmn sample teams.
+- **Team identity:** the six species at team preview, with formes resolved from switch-ins.
+- **Per-team observations:**
+  - moves, excluding moves called by another move and Struggle;
+  - items: `-item` except Trick-style transfers, `-enditem`, `[from] item:` with `[of]` attribution, and Mega Stones;
+  - abilities, excluding those revealed after Mega Evolution;
+  - Tera types;
+  - complete sets from `|showteam|`.
+- **Crawling:** newest first, stopping at known replays, then backfilling to 400 replays per format; one request at a time with a pause.
+- **Usage for new formats:** the same data gives a `UsageStats`-shaped model (`library_usage`), weighted by appearances, for formats Smogon has no monthly statistics for yet (Champions Reg M-D started on Dec 2). The optimizer, the opponent field and game plans use it.
+- **Labelling in the UI:** what is revealed vs filled in, where the data comes from, and that coverage is limited to public replays.
+
+## D53. Bots choose at team preview from the matchup (v2.1)
+
+`GimmickHeuristicsPlayer.teampreview` scores each Pokémon against the six it sees: the best effectiveness of its own attacks (with STAB), minus the worst effectiveness of the opponent's types against it, plus a speed edge. It brings the best ones (pick formats) and leads with the best. With poke-env's random default, BSS training measured random three-Pokémon subsets, and leads everywhere were noise. Consequence: lead rules in game plans are no longer randomized comparisons and are labelled observational.
+
+## D54. Icons: Showdown's sprites, fetched to the user's machine (v2.1)
+
+The menu sprite sheet (40×30 cells, 12 columns), the item sheet (24×24, 16 columns) and the client's `BattlePokemonIconIndexes` are downloaded from play.pokemonshowdown.com into `data/icons/` at first start and refreshed monthly. They are not stored in the repository or the installer. Icon numbers follow the client's rule (dex number ≤ 1025, else the forme table), so new formes and Megas get their icons as soon as Showdown's client has them. The webview reads the files through Tauri's asset protocol, scoped to that folder, so the no-network rule for the window (D43) holds.

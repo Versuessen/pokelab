@@ -1,5 +1,70 @@
 # Changelog
 
+## v2.1: end-user app — zero setup, auto-train, team builder, library (2026-12-04)
+
+Design notes: `docs/DECISIONS.md` D48–D54. The app is rebuilt around one task:
+pick a format and a team, press Start, get the best team found. Everything
+expert moved to Settings → Show expert tools. The command line is unchanged
+apart from the new `auto` command.
+
+### Added
+- **Zero setup** (`pokelab/bootstrap.py`). The backend installs Node.js (when needed), Showdown, the damage calculator and the icons on its own; the app only shows progress, with a Try again button.
+  - **Showdown follows its latest version.** A newer build is prepared next to the current one in the background and switched in at the next start, before any battle runs. Sessions record the commit and flag drift as before.
+- **Auto-train** (`pokelab/autotrain.py`, `pokelab auto --spec`). Format + 0–6 Pokémon + locks + opponents, then:
+  - **fill** the team (usage stats, or the library for brand-new formats, or rules);
+  - **climb** over every unlocked aspect: species, moves from the whole legal move pool, items, abilities, natures, EV/Stat-Point spreads, IVs, Tera. Usage-ranked options come first and off-meta options rotate across sweeps; changes are accepted only by the paired SPRT;
+  - **routes:** rebuilds around the locks after a local optimum, with a paired duel between route and champion. It stops after 2 routes in a row without gain;
+  - **final:** a fresh measurement against hold-out opponents, next to the user's own team. A time limit ends with the same final step, labelled as such.
+- **Format data from the simulator** (`pokelab/appdata.py`, `teams_tool.js`):
+  - every format's team and pick size, level rules, EVs vs Stat Points, Tera, item clause;
+  - the legal species, items, abilities and natures, move pools, and final stats computed with the format's own formula (Champions included);
+  - new formats get a "New" badge for 45 days; the newest regulation (now Champions Reg M-D) is marked current.
+- **Pixel icons:** Showdown's menu sprites, downloaded to the data folder at first start (not redistributed). The app reads them through Tauri's asset protocol. The icon index includes the new Champions Megas.
+- **Team library** (`pokelab/library.py`):
+  - **Sources:** public replays (team preview; revealed moves, items, abilities, Tera and Mega Stones; full sets from open team sheets) and sample teams.
+  - **Crawler:** polite and incremental.
+  - **Browsing:** sort by most played, trending (7/30/90 days), highest rated or newest; filter by Pokémon, move or item.
+  - **Usage stats** for formats Smogon has no statistics for yet (`library_usage`); the optimizer and game plans use them.
+- **End-user UI:**
+  - **Train:** a 3-step wizard (format, team, opponents and time) and the list of trainings;
+  - **Training view:** progress, best team so far with stats, final result with an honest stopping statement, what changed, How to play it (game plan from the training's battles), and Advanced (every tested change with its paired numbers, routes, log);
+  - **My teams;**
+  - **Library;**
+  - **More:** Replay review, Reading the numbers, Settings with expert tools.
+- **Team preview for the bots:** matchup-based choice of the Pokémon brought and the lead. It was random, which in BSS (pick 3) meant three random Pokémon.
+- 12 new tests (140 in total). They cover:
+  - replay parsing (wildcard formes, Trick, Sleep Talk calls, Mega abilities, `[of]` attribution);
+  - incremental crawling, sorting and filters;
+  - private replays skipped;
+  - library usage;
+  - the icon index;
+  - format classes;
+  - bootstrap (installs only what is missing, icons never block);
+  - the Showdown update switch;
+  - request validation;
+  - team completion and exploration with the real validator;
+  - Stat-Point spreads.
+
+### Changed
+- `plan` uses the team library when a format has no Smogon statistics, and takes `--format` from the app. Lead rules are now always labelled observational, because bots choose their leads.
+- `usage.load` remembers "no statistics for this format" for 6 hours instead of re-scanning Smogon's index every time.
+- The API filters bot-process chatter from task logs and allows DELETE (My teams).
+
+### Fixed
+- The replay parser read `[from]move: X` (no space) as a regular move; called moves (Sleep Talk) no longer count as the set's moves.
+
+### Measured
+- **End-to-end run on Champions BSS Reg M-D** (15 min limit, small test parameters).
+  - **Setup:** 185 replays read in 91 s; with no Smogon statistics yet, it learned how the format is played from 380 team appearances. It built a legal team around a locked Garchomp and assembled a field of 60 teams with 15 held out.
+  - **Search:** 48 versions tested over two routes at about 90 battles per minute.
+  - **Result:** 61.9% [41–82] in 30 fresh battles against the held-out teams.
+  - **Game plan:** built from the training's 281 battles (23 rules survived FDR).
+
+### Not done / limits
+- **Doubles** formats (all VGC, including Champions VGC Reg M-D) are listed but not trainable yet: the bots play singles only. This is the next phase.
+- **Library coverage:** only teams whose replays were saved publicly.
+- **"Done" is a local optimum** with alternative routes checked, not a proof of the best possible team (see *How to read the numbers*).
+
 ## v2 Phase 6: desktop app, live view, exports, docs (2026-12-04)
 
 Design notes: `docs/DECISIONS.md` D42–D47. Instead of the planned web UI, PokeLab

@@ -20,7 +20,7 @@ COMMANDS = ["run", "analyze", "report", "teams", "export", "check-team", "metate
             "leaderboard", "serve", "datasheet", "probe-caps", "probe-metamon",
             "formats", "caps", "build-field", "field", "candidates",
             "train", "resume", "sessions", "status", "confirm", "ablate", "sprt-sim",
-            "humanize", "pools", "plan", "review", "components", "api"]
+            "humanize", "pools", "plan", "review", "components", "api", "auto"]
 
 
 def _server(cfg, need: bool = True):
@@ -91,6 +91,10 @@ def main(argv: list[str]) -> int:
         from .components import main as comp_main
         cfg, rest = _raw_config(argv[1:])
         return comp_main(cfg, rest)
+    if argv[:1] == ["auto"]:
+        from .autotrain import cli_main
+        cfg, rest = _raw_config(argv[1:])
+        return cli_main(cfg, rest)
     if argv[:1] == ["api"]:
         from .api import serve
         cfg, rest = _raw_config(argv[1:])

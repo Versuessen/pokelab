@@ -6,8 +6,8 @@ There are two ways to install PokeLab. Both run everything on your own computer.
 |---|---|---|
 | Get it | an installer from [Releases](https://github.com/Versuessen/pokelab/releases/latest) | this repository or its zip |
 | Updates | automatic, on start | `git pull` / new zip |
-| Showdown, damage calc | Setup page, one click each | `setup.sh` / the wizard |
-| foul-play, Metamon | Setup page on Linux; WSL route on Windows | `setup.sh --full` / the wizard |
+| Showdown, damage calc, icons | installed automatically on first start | `setup.sh` / the wizard |
+| foul-play, Metamon | expert Components page on Linux; WSL route on Windows | `setup.sh --full` / the wizard |
 | Interface | the app | `pokelab.py` commands, the Tk hub or the web UI |
 
 ## Desktop app
@@ -19,17 +19,21 @@ There are two ways to install PokeLab. Both run everything on your own computer.
    - **Fedora / openSUSE:** `PokeLab-<version>-1.x86_64.rpm` (`sudo dnf install ./PokeLab-*.rpm`).
    - **Ubuntu / Debian:** `PokeLab_<version>_amd64.deb` (`sudo apt install ./PokeLab_*.deb`).
    - **Any other Linux:** `PokeLab_<version>_amd64.AppImage` (`chmod +x`, then run it).
-2. Start PokeLab. The first start prepares a private Python 3.12 for the lab
-   engine, which takes about a minute. The progress is shown in the window.
-3. Open **Setup** and install **Pokémon Showdown simulator** (about 3 minutes).
-   If Node.js 20 or newer is not installed, install the **Node.js runtime** first
-   (a portable copy, about 30 MB, checked against its published SHA-256).
-   The **damage calculator** is optional; team generation and the game plan's
-   cheat sheet use it.
+2. Start PokeLab. The first start sets everything up by itself and shows its
+   progress: a private Python 3.12 for the lab engine (about a minute), then the
+   Pokémon Showdown battle simulator (a few minutes), the damage calculator and
+   the Pokémon icons. Node.js is used from your system when it is version 20 or
+   newer; otherwise a portable copy is downloaded and checked against its
+   published SHA-256. There is nothing to choose.
+3. Showdown stays up to date on its own: PokeLab checks for a newer version in
+   the background and switches to it at the next start, before any battle runs,
+   so new formats and regulations appear without an app update. Every result
+   records the exact Showdown version it was played with.
 4. Optional, Linux: **foul-play** (5–20 minutes; it compiles a Rust engine and
    installs Rust for your user if needed) and **Metamon** (about 3 GB with
-   models). On Windows these engines need the command-line WSL install below;
-   the Windows app runs everything else natively.
+   models), under Settings → Show expert tools → Components. On Windows these
+   engines need the command-line WSL install below; the Windows app runs
+   everything else natively.
 
 ### Where things are
 
@@ -49,9 +53,9 @@ The same folder works with the command line:
 
 ### If the first start fails
 
-The window shows the setup log and a **Restart** button. The usual cause is no
-internet on first start (Python is downloaded once). The lab engine's recent log is
-also on the **Setup** page.
+The window shows what failed and a **Try again** button (Show details has the
+log). The usual cause is no internet on first start: Python, Showdown and the
+icons are downloaded once. Icons are optional: without them PokeLab shows names.
 
 ## Command line
 

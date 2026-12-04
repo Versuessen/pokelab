@@ -16,12 +16,28 @@ export function AppProvider({ children }) {
   const [screen, setScreenRaw] = useState(() => {
     const q = new URLSearchParams(location.search).get("screen");     // dev / screenshots
     if (q) return q;
-    try { return localStorage.getItem("pokelab.screen") || "home"; } catch { return "home"; }
+    return "home";
   });
-  const [params, setParams] = useState({});
+  const [params, setParams] = useState(() => {
+    const q = new URLSearchParams(location.search);
+    return q.get("id") ? { id: q.get("id") } : {};
+  });
   const [tasks, setTasks] = useState({});
   const [toasts, setToasts] = useState([]);
   const [theme, setTheme] = useTheme();
+  // The training being prepared (format, team, locks): kept across screens and restarts.
+  const [draft, setDraftRaw] = useState(() => {
+    try { return JSON.parse(localStorage.getItem("pokelab.draft")) || null; } catch { return null; }
+  });
+  const setDraft = useCallback((d) => {
+    setDraftRaw((old) => {
+      const v = typeof d === "function" ? d(old) : d;
+      try { localStorage.setItem("pokelab.draft", JSON.stringify(v)); } catch { /* convenience only */ }
+      return v;
+    });
+  }, []);
+  const [expert, setExpertRaw] = useState(() => { try { return localStorage.getItem("pokelab.expert") === "1"; } catch { return false; } });
+  const setExpert = useCallback((v) => { setExpertRaw(v); try { localStorage.setItem("pokelab.expert", v ? "1" : "0"); } catch { /* */ } }, []);
   const tasksRef = useRef(tasks);
   tasksRef.current = tasks;
 
@@ -47,7 +63,25 @@ export function AppProvider({ children }) {
     const iv = setInterval(() => backendInfo().then((b) => alive && setBackend(b)), 3000);
     return () => { alive = false; un(); clearInterval(iv); };
   }, []);
-  const ready = backend.phase === "running";
+  const engineUp = backend.phase === "running";
+  // Zero setup: the backend installs what it needs on its own; we only watch.
+  const [setup, setSetup] = useState(null);
+  useEffect(() => {
+    if (!engineUp) return;
+    let stop = false, timer;
+    const poll = async () => {
+      try {
+        const s = await api("GET", "/api/setup");
+        if (stop) return;
+        setSetup(s);
+        if (s.phase !== "ready") timer = setTimeout(poll, s.phase === "failed" ? 5000 : 1200);
+      } catch { if (!stop) timer = setTimeout(poll, 2000); }
+    };
+    poll();
+    return () => { stop = true; clearTimeout(timer); };
+  }, [engineUp]);
+  const retrySetup = useCallback(async () => { setSetup(await api("POST", "/api/setup/retry")); }, []);
+  const ready = engineUp;
 
   const refreshStatus = useCallback(async () => {
     try { setStatus(await api("GET", "/api/status")); } catch { /* backend not up yet */ }
@@ -103,6 +137,7 @@ export function AppProvider({ children }) {
   const value = {
     backend, ready, status, refreshStatus, screen, setScreen, params, tasks, running,
     startTask, stopTask, toast, toasts, dismissToast, theme, setTheme,
+    draft, setDraft, expert, setExpert, setup, retrySetup, engineUp,
   };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

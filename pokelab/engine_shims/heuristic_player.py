@@ -29,6 +29,8 @@ Imports only poke-env and the standard library: it is shared by the in-process
 """
 from __future__ import annotations
 
+import math
+
 from poke_env.battle import MoveCategory, PokemonType
 from poke_env.player import Player, SimpleHeuristicsPlayer
 
@@ -53,6 +55,44 @@ class GimmickHeuristicsPlayer(SimpleHeuristicsPlayer):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.gimmicks_used = {"mega": 0, "zmove": 0, "tera": 0, "dynamax": 0}
+
+    def teampreview(self, battle):
+        """Pick (and order) the team from the matchup, not at random.
+
+        poke-env's default is a random order: in pick-3 formats (BSS) that
+        brings three random Pokémon, and everywhere else it leads at random.
+        Score = how well each Pokémon's own attacks hit the six it can see,
+        minus how well their types hit it, plus a speed edge; the best ones
+        are brought and the best leads.
+        """
+        try:
+            return self._matchup_teampreview(battle)
+        except Exception:
+            return self.random_teampreview(battle)
+
+    @staticmethod
+    def matchup_score(mon, opps) -> float:
+        total = 0.0
+        attacks = [mv for mv in (mon.moves or {}).values()
+                   if mv.category != MoveCategory.STATUS and (mv.base_power or 0) > 0]
+        for o in opps:
+            off = max([o.damage_multiplier(mv.type) * (1.5 if mv.type in mon.types else 1.0)
+                       for mv in attacks] or [1.0])
+            dfn = max([mon.damage_multiplier(t) for t in o.types if t is not None] or [1.0])
+            spd = 1.15 if mon.base_stats.get("spe", 0) > o.base_stats.get("spe", 0) else 0.9
+            total += math.log(max(off, 0.25)) - math.log(max(dfn, 0.25)) + math.log(spd)
+        return total / max(len(opps), 1)
+
+    def _matchup_teampreview(self, battle):
+        mine = list(battle.team.values())
+        opps = list(battle.teampreview_opponent_team or []) or list(battle.opponent_team.values())
+        if not mine or not opps:
+            return self.random_teampreview(battle)
+        n = battle.max_team_size or len(mine)
+        order = sorted(range(len(mine)), key=lambda i: -self.matchup_score(mine[i], opps))
+        for i in order[:n]:
+            mine[i]._selected_in_teampreview = True
+        return "/team " + "".join(str(i + 1) for i in order)
 
     def choose_move(self, battle):
         order = super().choose_move(battle)

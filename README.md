@@ -16,13 +16,27 @@ Download the installer for your system from the
 | Ubuntu / Debian | `PokeLab_<version>_amd64.deb` |
 | Any Linux | `PokeLab_<version>_amd64.AppImage` |
 
-On first start the app sets up its own private Python (about a minute, once).
-Open **Setup** and install the Pokémon Showdown simulator (about 3 minutes).
-After that, everything runs on your computer. The app updates itself when a new
-release is published.
+On first start PokeLab sets itself up: its own Python, the Pokémon Showdown
+battle simulator, the damage calculator and the Pokémon icons (a few minutes,
+once, with nothing to choose). After that everything runs on your computer, and
+the app updates itself when a new release is published.
 
-Optional engines (foul-play, Metamon) also install from **Setup** on Linux. On
-Windows they need the WSL install below. Details:
+### Using it
+
+1. **Train → pick a format.** Every Showdown format is there, kept up to date
+   automatically; the current Pokémon Champions regulation is marked.
+2. **Pick a team:** start empty, from a team in the **Library** (what people
+   actually play, from public replays), from **My teams**, or build it right in
+   the app. Lock 🔒 the Pokémon you want to keep.
+3. **Start.** PokeLab plays thousands of battles against the current meta,
+   changes one thing at a time (Pokémon, moves, item, ability, nature,
+   EVs/Stat Points, IVs, Tera), keeps only what wins more, tries other routes
+   when it gets stuck, and stops by itself. The result is the best team it found,
+   measured on opponents it never trained against, plus a game plan for playing it.
+
+Doubles formats (VGC) are listed and come in the next version. Optional extra
+engines (foul-play, Metamon) are in **Settings → Show expert tools →
+Components** on Linux; on Windows they need the WSL install below. Details:
 [`docs/INSTALL.md`](docs/INSTALL.md). Reading the results:
 [`docs/how-to-read-the-numbers.md`](docs/how-to-read-the-numbers.md) (also under
 **Reading the numbers** in the app).
@@ -46,8 +60,9 @@ bash setup/setup.sh          # add --full for foul-play + Metamon (Fedora, Debia
 ```
 
 The command line has everything the app has: `python pokelab.py --help`.
-`python pokelab.py components` shows and installs the same components as the
-app's Setup page.
+`python pokelab.py components` shows and installs the same components the app
+installs on first start, and `python pokelab.py auto --spec spec.json` runs the
+app's one-button training (see `pokelab/autotrain.py` for the spec).
 
 Docs: [`docs/INSTALL.md`](docs/INSTALL.md) (installers) ·
 [`docs/SETUP.md`](docs/SETUP.md) (manual + how to run training) ·

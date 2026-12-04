@@ -22,3 +22,5 @@ desktop/src-tauri/backend/
 desktop/src-tauri/binaries/pokelab-uv-*
 desktop/src-tauri/gen/
 *.key
+teams/trained/
+teams/fields/*-auto-*/

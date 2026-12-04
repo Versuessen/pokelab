@@ -994,6 +994,9 @@ def _mode_class(name: str):
         from . import generate  # noqa: F401  (registers BuildMode / NovelMode)
     if name in ("humanize", "collect"):
         from . import humanize  # noqa: F401
+    if name == "auto":
+        from . import autotrain
+        autotrain.register()
     return MODES[name]
 
 

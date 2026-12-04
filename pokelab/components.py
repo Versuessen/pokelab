@@ -22,6 +22,7 @@ import platform
 import shutil
 import subprocess
 import sys
+import re
 import tarfile
 import tempfile
 import urllib.request
@@ -206,30 +207,47 @@ def _status_showdown(cfg) -> Status:
                   required=True)
 
 
-def install_showdown(cfg, log) -> None:
-    node = resolve_node(cfg)
-    if not node:
-        raise ComponentError("install the Node.js runtime first")
-    root = _ps_root(cfg)
-    if not (root / "pokemon-showdown").exists():
-        root.parent.mkdir(parents=True, exist_ok=True)
-        git = shutil.which("git")
-        if git:
-            root.mkdir(parents=True, exist_ok=True)
-            _run([git, "init", "-q"], log, cwd=root)
-            _run([git, "fetch", "--depth", "1", SHOWDOWN_REPO, SHOWDOWN_COMMIT], log, cwd=root)
-            _run([git, "checkout", "-q", "FETCH_HEAD"], log, cwd=root)
-        else:
-            data = _download(f"{SHOWDOWN_REPO}/archive/{SHOWDOWN_COMMIT}.tar.gz", log)
-            with tempfile.TemporaryDirectory() as td:
-                with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as t:
-                    if sys.version_info >= (3, 12):
-                        t.extractall(td, filter="tar")
-                    else:
-                        t.extractall(td)
-                inner = next(Path(td).iterdir())
-                shutil.move(str(inner), str(root))
-        (root / COMMIT_FILE).write_text(SHOWDOWN_COMMIT + "\n", encoding="utf-8")
+def latest_showdown_commit(timeout: float = 30) -> str:
+    """The newest commit on Showdown's master branch."""
+    git = shutil.which("git")
+    if git:
+        r = subprocess.run([git, "ls-remote", SHOWDOWN_REPO, "refs/heads/master"],
+                           capture_output=True, text=True, timeout=timeout,
+                           **({"creationflags": 0x08000000} if IS_WIN else {}))
+        if r.returncode == 0 and r.stdout.strip():
+            return r.stdout.split()[0]
+    req = urllib.request.Request(
+        "https://api.github.com/repos/smogon/pokemon-showdown/commits/master",
+        headers={"Accept": "application/vnd.github.sha", "User-Agent": "PokeLab"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        sha = r.read().decode().strip()
+    if not re.fullmatch(r"[0-9a-f]{40}", sha):
+        raise ComponentError(f"unexpected answer for Showdown's latest commit: {sha[:60]}")
+    return sha
+
+
+def _fetch_showdown(root: Path, ref: str, log) -> None:
+    root.parent.mkdir(parents=True, exist_ok=True)
+    git = shutil.which("git")
+    if git:
+        root.mkdir(parents=True, exist_ok=True)
+        _run([git, "init", "-q"], log, cwd=root)
+        _run([git, "fetch", "--depth", "1", SHOWDOWN_REPO, ref], log, cwd=root)
+        _run([git, "checkout", "-q", "FETCH_HEAD"], log, cwd=root)
+    else:
+        data = _download(f"{SHOWDOWN_REPO}/archive/{ref}.tar.gz", log)
+        with tempfile.TemporaryDirectory() as td:
+            with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as t:
+                if sys.version_info >= (3, 12):
+                    t.extractall(td, filter="tar")
+                else:
+                    t.extractall(td)
+            inner = next(Path(td).iterdir())
+            shutil.move(str(inner), str(root))
+    (root / COMMIT_FILE).write_text(ref + "\n", encoding="utf-8")
+
+
+def _build_showdown(root: Path, node: str, log) -> None:
     log("installing Showdown's npm dependencies (a few minutes)")
     _run(npm_command(node) + ["install", "--no-audit", "--no-fund"], log, cwd=root,
          env=_node_env(node))
@@ -242,7 +260,82 @@ def install_showdown(cfg, log) -> None:
                          "source\nexports.logchallenges = true;\n", encoding="utf-8")
     log("building the simulator")
     _run([node, "build"], log, cwd=root, env=_node_env(node))
+
+
+def install_showdown(cfg, log, ref: str | None = None) -> None:
+    """Install Showdown at `ref` (default: the commit PokeLab was tested with;
+    the desktop app passes the latest commit)."""
+    node = resolve_node(cfg)
+    if not node:
+        raise ComponentError("install the Node.js runtime first")
+    root = _ps_root(cfg)
+    if not (root / "pokemon-showdown").exists():
+        _fetch_showdown(root, ref or SHOWDOWN_COMMIT, log)
+    _build_showdown(root, node, log)
     log("Showdown installed")
+
+
+UPDATE_SUFFIX = ".next"
+
+
+def prepare_showdown_update(cfg, log, latest: str | None = None) -> str | None:
+    """Fetch and build the newest Showdown next to the current one. It is
+    switched in by apply_showdown_update() at the next start, before any
+    battle runs, so a running training never sees files change. Returns the
+    prepared commit, or None when already up to date."""
+    from .showdown import commit
+    node = resolve_node(cfg)
+    root = _ps_root(cfg)
+    if not node or not (root / "pokemon-showdown").exists():
+        return None
+    latest = latest or latest_showdown_commit()
+    if commit(root) == latest[:12]:
+        return None
+    nxt = root.with_name(root.name + UPDATE_SUFFIX)
+    if (nxt / "dist").exists() and _read(nxt / COMMIT_FILE)[:12] == latest[:12]:
+        return latest                       # already prepared
+    if nxt.exists():
+        shutil.rmtree(nxt, ignore_errors=True)
+    log(f"preparing Showdown {latest[:12]} (current {commit(root)})")
+    try:
+        _fetch_showdown(nxt, latest, log)
+        _build_showdown(nxt, node, log)
+    except Exception:
+        shutil.rmtree(nxt, ignore_errors=True)
+        raise
+    (nxt / ".pokelab-ready").write_text(latest + "\n", encoding="utf-8")
+    return latest
+
+
+def apply_showdown_update(cfg, log) -> str | None:
+    """Switch to a prepared Showdown build (call before the server starts).
+    The previous build is kept as .prev until the next successful switch."""
+    root = _ps_root(cfg)
+    nxt = root.with_name(root.name + UPDATE_SUFFIX)
+    if not (nxt / ".pokelab-ready").exists():
+        return None
+    prev = root.with_name(root.name + ".prev")
+    shutil.rmtree(prev, ignore_errors=True)
+    try:
+        root.rename(prev)
+        nxt.rename(root)
+    except OSError as exc:                  # e.g. a file is open on Windows
+        if not root.exists() and prev.exists():
+            prev.rename(root)
+        log(f"Showdown update postponed ({exc})")
+        return None
+    (root / ".pokelab-ready").unlink(missing_ok=True)
+    shutil.rmtree(prev, ignore_errors=True)
+    new = _read(root / COMMIT_FILE)
+    log(f"Showdown updated to {new[:12]}")
+    return new
+
+
+def _read(p: Path) -> str:
+    try:
+        return p.read_text(encoding="utf-8").strip()
+    except OSError:
+        return ""
 
 
 def _status_calc(cfg) -> Status:

@@ -244,7 +244,18 @@ def build(cfg, export: str, pilot: str = "auto", q: float = 0.10, log=print) -> 
         raise RuntimeError(f"no logged battles for team {key}. Play some first, e.g. "
                            f"`pokelab plan collect --budget 2h` (humanlike pilot vs the pool)")
     cutoff = int(cfg.get("usage.cutoff") or 1500)
-    u = usage_mod.load(fmt, cutoff, log=log)
+    try:
+        u = usage_mod.load(fmt, cutoff, log=log)
+    except Exception as exc:
+        # Formats too new for Smogon's monthly statistics: how the format is
+        # played according to the team library (public replays).
+        from ..autotrain import library_usage
+        u = library_usage(fmt)
+        if u is None:
+            raise RuntimeError(f"no usage statistics for {fmt} yet ({exc}), and too few "
+                               "public replays in the team library") from exc
+        log(f"[plan] no Smogon usage stats for {fmt}; using the team library "
+            f"({u.battles} team appearances in public replays)")
     meta_threats = list(u.species)
     seen = collections.Counter(s for f in feats for s in f["opp_team"])
     table_threats = [t for t in meta_threats if seen.get(t, 0)][:N_THREATS_TABLE]
@@ -277,7 +288,9 @@ def build(cfg, export: str, pilot: str = "auto", q: float = 0.10, log=print) -> 
         dig = digest(u, sd, fmt, meta_threats[:N_DIGEST])
     sheet = [s for s in sheet_all if s["threat"] in sheet_threats]
     preview = preview_table(feats, team, table_threats, rules)
-    rnd = sum(f["pilot"] in ("scripted", "subproc") for f in feats) / len(feats)
+    # Since v2.1 the scripted pilot chooses its lead (and, in pick formats, its
+    # Pokémon) from the matchup at team preview, so no pilot picks at random.
+    rnd = 0.0
     plan = {
         "team_key": key, "format": fmt, "export": export, "team": team,
         "built_at": time.strftime("%Y-%m-%d %H:%M"), "build_s": round(time.time() - t0, 1),

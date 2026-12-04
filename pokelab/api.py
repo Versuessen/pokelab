@@ -71,8 +71,8 @@ class Task:
     def _read(self):
         for line in self.proc.stdout:
             line = ANSI.sub("", line.rstrip("\n"))
-            if line.startswith("[ps]"):
-                continue                      # Showdown server chatter
+            if line.startswith("[ps]") or line.startswith("spawn subproc "):
+                continue                      # server and bot-process chatter
             m = re.search(r"\bsession (\S+) created\b", line)
             if m and not self.session:
                 self.session = m.group(1)
@@ -178,6 +178,9 @@ def build_argv(kind: str, p: dict) -> tuple[list[str], str]:
     if kind == "plan":
         a = ["plan"]
         _opt(a, "--team", _safe_rel(p.get("team")))
+        fmt = str(p.get("format") or "")
+        if fmt and re.fullmatch(r"[a-z0-9]+", fmt):
+            _opt(a, "--format", fmt)
         _opt(a, "--pilot", p.get("pilot"))
         return a, "Build game plan"
     if kind == "collect":
@@ -202,6 +205,9 @@ def build_argv(kind: str, p: dict) -> tuple[list[str], str]:
         if name not in ORDER:
             raise ValueError(f"unknown component {name}")
         return ["components", "install", name], f"Install {name}"
+    if kind == "auto":
+        from .appapi import auto_spec
+        return ["auto", "--spec", str(auto_spec(p))], "Training"
     if kind == "build-field":
         return ["build-field"], "Build opponent field"
     if kind == "calibrate":
@@ -494,7 +500,7 @@ def make_handler(api: API):
                 self.send_header("Access-Control-Allow-Origin", origin)
                 self.send_header("Vary", "Origin")
                 self.send_header("Access-Control-Allow-Headers", "Authorization, Content-Type")
-                self.send_header("Access-Control-Allow-Methods", "GET, POST, PUT, OPTIONS")
+                self.send_header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
 
         def _send(self, code: int, body, ctype="application/json"):
             data = body if isinstance(body, bytes) else json.dumps(body, default=str).encode()
@@ -529,6 +535,9 @@ def make_handler(api: API):
         def do_PUT(self):
             self._route("PUT")
 
+        def do_DELETE(self):
+            self._route("DELETE")
+
         def _route(self, method: str):
             u = urlparse(self.path)
             q = parse_qs(u.query)
@@ -537,6 +546,10 @@ def make_handler(api: API):
             arg = lambda k, d=None: (q.get(k) or [d])[0]
             path = u.path.rstrip("/")
             try:
+                from .appapi import route as app_route
+                r = app_route(method, path, q, self._body)
+                if r is not None:
+                    return self._send(*r)
                 if method == "GET" and path == "/api/health":
                     return self._send(200, {"ok": True, "version": app_version()})
                 if method == "GET" and path == "/api/status":
@@ -613,11 +626,12 @@ def make_handler(api: API):
                         return self._send(404, {"error": "no such document"})
                     return self._send(200, _html(p.read_text("utf-8"), m.group(1)).encode(),
                                       "text/html; charset=utf-8")
-                m = re.fullmatch(r"/files/(reports|docs)/(.+)", path)
+                m = re.fullmatch(r"/files/(reports|docs|icons)/(.+)", path)
                 if method == "GET" and m:
-                    base = "reports" if m.group(1) == "reports" else "docs"
-                    root = (_cfg().path_of("storage.reports") if base == "reports"
-                            else ROOT / "docs").resolve()
+                    base = m.group(1)
+                    root = {"reports": lambda: _cfg().path_of("storage.reports"),
+                            "docs": lambda: ROOT / "docs",
+                            "icons": lambda: ROOT / "data" / "icons"}[base]().resolve()
                     p = (root / unquote(m.group(2))).resolve()
                     if root not in p.parents or not p.is_file():
                         return self._send(404, {"error": "not found"})
@@ -669,6 +683,8 @@ def serve(cfg, argv: list[str]) -> int:
     httpd.daemon_threads = True
     port = httpd.server_address[1]
     print(f"POKELAB_API {port}", flush=True)
+    from . import bootstrap
+    bootstrap.start()             # zero setup: install/refresh components in the background
     if not a.token:
         print(f"token: {token}", flush=True)
     if a.parent_pid:

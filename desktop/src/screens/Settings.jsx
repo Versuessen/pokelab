@@ -2,14 +2,14 @@ import { useEffect, useState } from "react";
 import { FolderOpen, RefreshCw, Save } from "lucide-react";
 import { api, openPath } from "../lib/api.js";
 import { useApp } from "../state/store.jsx";
-import { Button, Card, Field, Input, Segmented, Select } from "../components/ui.jsx";
+import { Button, Card, Checkbox, Field, Input, Segmented, Select } from "../components/ui.jsx";
 import { PageHeader } from "../components/Shell.jsx";
 import { useApi } from "../components/lab.jsx";
 
 const POLICY_HINT = "engine[:agent][@key=value]: scripted, foulplay, metamon:Abra, metamon:Kakuna@temperature=0.8";
 
 export default function Settings() {
-  const { toast, theme, setTheme, status, refreshStatus } = useApp();
+  const { toast, theme, setTheme, status, refreshStatus, expert, setExpert, setup } = useApp();
   const s = useApi("/api/settings");
   const [v, setV] = useState(null);
   useEffect(() => { if (s.data) setV(s.data.values); }, [s.data]);
@@ -21,9 +21,23 @@ export default function Settings() {
   };
   return (
     <div className="page">
-      <PageHeader aside="Saved to config/current.yaml in the PokeLab folder" />
       <div className="stack">
-        <Card title="Battles" actions={<Button variant="primary" icon={Save} onClick={save}>Save</Button>}>
+        <Card title="Appearance and app">
+          <div className="form-grid">
+            <Field label="Theme"><Segmented value={theme} onChange={setTheme} options={[["system", "System"], ["dark", "Dark"], ["light", "Light"]]} /></Field>
+            <Field label="Updates" hint="PokeLab also checks on every start"><Button icon={RefreshCw} onClick={() => window.dispatchEvent(new Event("pokelab:check-updates"))}>Check for updates</Button></Field>
+            <Field label="Data folder" hint="Teams, trainings, reports">
+              <Button icon={FolderOpen} onClick={() => status && openPath(status.root)}>Open folder</Button></Field>
+            <Field label="Battle simulator" hint="Pokémon Showdown, kept up to date automatically so new formats appear">
+              <span className="small">{(setup?.steps || []).find((x) => x.name === "showdown")?.detail || "–"}{setup?.update ? ` · update ${setup.update.commit} ready (applies at next start)` : ""}</span></Field>
+          </div>
+        </Card>
+        <Card title="Expert tools" sub="The lab's full controls: engines, sessions, game plans, components. Not needed for training.">
+          <Checkbox label="Show expert tools in the sidebar" checked={expert} onChange={setExpert} />
+        </Card>
+        {expert && <>
+        <PageHeader aside="Expert settings are saved to config/current.yaml in the PokeLab folder" />
+        <Card title="Battles (expert)" actions={<Button variant="primary" icon={Save} onClick={save}>Save</Button>}>
           <div className="form-grid">
             <Field label="Format"><Select value={v.battle_format} onChange={set("battle_format")}
               options={[["gen9ou", "Gen 9 OU"], ["gen9championsou", "Champions OU (Megas)"], ["gen9ubers", "Gen 9 Ubers"], ["gen9uu", "Gen 9 UU"]]} /></Field>
@@ -41,14 +55,7 @@ export default function Settings() {
               options={[["mean", "Average win rate"], ["mean-cvar", "Average minus worst matchups"], ["worst", "Worst matchups"]]} /></Field>
           </div>
         </Card>
-        <Card title="Appearance and app">
-          <div className="form-grid">
-            <Field label="Theme"><Segmented value={theme} onChange={setTheme} options={[["system", "System"], ["dark", "Dark"], ["light", "Light"]]} /></Field>
-            <Field label="Updates"><Button icon={RefreshCw} onClick={() => window.dispatchEvent(new Event("pokelab:check-updates"))}>Check for updates</Button></Field>
-            <Field label="Data folder" hint="Teams, results, reports, engines">
-              <Button icon={FolderOpen} onClick={() => status && openPath(status.root)}>Open folder</Button></Field>
-          </div>
-        </Card>
+        </>}
       </div>
     </div>
   );

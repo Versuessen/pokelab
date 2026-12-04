@@ -1,59 +1,108 @@
 import { lazy, Suspense, useEffect, useState } from "react";
+import { CircleCheck, CircleDashed, CircleX, LoaderCircle, RefreshCw } from "lucide-react";
 import { AppProvider, useApp } from "./state/store.jsx";
 import { Sidebar, Toasts, Topbar, useNarrow } from "./components/Shell.jsx";
-import { Spinner } from "./components/ui.jsx";
+import { Button, ICON, Spinner } from "./components/ui.jsx";
 import { UpdateNotice } from "./components/UpdateNotice.jsx";
-import Home from "./screens/Home.jsx";
+import { IconProvider } from "./lib/dex.js";
+import TrainHome from "./screens/TrainHome.jsx";
 
 const SCREENS = {
-  team: lazy(() => import("./screens/Team.jsx")),
-  train: lazy(() => import("./screens/Train.jsx")),
+  training: lazy(() => import("./screens/Training.jsx")),
+  teams: lazy(() => import("./screens/Teams.jsx")),
+  library: lazy(() => import("./screens/Library.jsx")),
+  review: lazy(() => import("./screens/Review.jsx")),
+  help: lazy(() => import("./screens/Help.jsx")),
+  settings: lazy(() => import("./screens/Settings.jsx")),
+  // expert tools
+  xtrain: lazy(() => import("./screens/Train.jsx")),
   sessions: lazy(() => import("./screens/Sessions.jsx")),
   plan: lazy(() => import("./screens/Plan.jsx")),
-  review: lazy(() => import("./screens/Review.jsx")),
   activity: lazy(() => import("./screens/Activity.jsx")),
   setup: lazy(() => import("./screens/Setup.jsx")),
-  settings: lazy(() => import("./screens/Settings.jsx")),
-  help: lazy(() => import("./screens/Help.jsx")),
+  team: lazy(() => import("./screens/Team.jsx")),
 };
 
+/** The lab engine itself is starting (first start: its own Python). */
 function Boot() {
   const { backend } = useApp();
   const failed = backend.phase === "failed";
   return (
     <div className="page"><div className="boot">
-      {!failed && <Spinner label={backend.phase === "preparing" ? "Preparing the lab" : "Starting the lab"} />}
+      {!failed && <Spinner label="Starting" />}
       <div>
-        <h2>{failed ? "The lab engine did not start" : backend.phase === "preparing" ? "First start: setting up Python and PokeLab" : "Starting the lab engine"}</h2>
-        <p className="muted">{failed ? backend.error : "This takes a minute or two the first time, then a few seconds."}</p>
+        <h2>{failed ? "PokeLab could not start" : "Getting PokeLab ready"}</h2>
+        <p className="muted">{failed ? backend.error : backend.phase === "preparing" ? "First start: setting up PokeLab on this computer. This takes a minute or two, once." : "Starting…"}</p>
       </div>
-      {backend.log?.length > 0 && <pre className="pre-block">{backend.log.slice(-18).join("\n")}</pre>}
+      {failed && backend.log?.length > 0 && <pre className="pre-block">{backend.log.slice(-14).join("\n")}</pre>}
+    </div></div>
+  );
+}
+
+const STEP_ICON = { done: CircleCheck, running: LoaderCircle, failed: CircleX, skipped: CircleCheck, pending: CircleDashed };
+
+/** Components install themselves; this only shows how far it is. */
+function SetupScreen() {
+  const { setup, retrySetup } = useApp();
+  const [details, setDetails] = useState(false);
+  const steps = setup?.steps || [];
+  const done = steps.filter((s) => s.status === "done" || s.status === "skipped").length;
+  const failed = setup?.phase === "failed";
+  return (
+    <div className="page"><div className="boot setup">
+      <div>
+        <h2>{failed ? "Setup stopped" : "Getting PokeLab ready"}</h2>
+        <p className="muted">{failed ? "Something went wrong while installing. Check the internet connection and try again." : "PokeLab is installing the battle simulator and everything it needs. This happens once and takes a few minutes; there is nothing to choose."}</p>
+      </div>
+      <div className="progress" role="progressbar" aria-valuenow={done} aria-valuemin={0} aria-valuemax={steps.length || 5}>
+        <span style={{ width: `${Math.max(4, (100 * done) / (steps.length || 5))}%` }} />
+      </div>
+      <ul className="setup__steps">
+        {steps.map((s) => {
+          const I = STEP_ICON[s.status] || CircleDashed;
+          return (
+            <li key={s.name} className={`setup__step is-${s.status}`}>
+              <I {...ICON} className={s.status === "running" ? "spin" : ""} aria-hidden="true" />
+              <span>{s.title}</span>
+            </li>
+          );
+        })}
+      </ul>
+      {failed && <p className="neg">{setup.error}</p>}
+      <div className="actions" style={{ justifyContent: "center" }}>
+        {failed && <Button variant="primary" icon={RefreshCw} onClick={retrySetup}>Try again</Button>}
+        <button type="button" className="linkbtn" onClick={() => setDetails((d) => !d)}>{details ? "Hide details" : "Show details"}</button>
+      </div>
+      {details && <pre className="pre-block">{(setup?.log || []).slice(-20).join("\n")}</pre>}
     </div></div>
   );
 }
 
 function Shell() {
-  const { screen, ready } = useApp();
+  const { screen, engineUp, setup } = useApp();
   const narrow = useNarrow();
   const [collapsed, setCollapsed] = useState(() => { try { return localStorage.getItem("pokelab.sidebar") === "collapsed"; } catch { return false; } });
   useEffect(() => { try { localStorage.setItem("pokelab.sidebar", collapsed ? "collapsed" : "open"); } catch { /* */ } }, [collapsed]);
   const S = SCREENS[screen];
+  const ready = engineUp && setup?.phase === "ready";
   return (
-    <div className="shell" data-collapsed={collapsed || narrow}>
-      <Sidebar collapsed={collapsed || narrow} narrow={narrow} onToggle={() => setCollapsed((c) => !c)} />
-      <main className="main">
-        <Topbar />
-        <div className="content" id="content" tabIndex={-1}>
-          {!ready ? <Boot /> : (
-            <Suspense fallback={<div className="page"><Spinner /></div>}>
-              {S ? <S key={screen} /> : <Home />}
-            </Suspense>
-          )}
-        </div>
-      </main>
-      <UpdateNotice />
-      <Toasts />
-    </div>
+    <IconProvider ready={ready}>
+      <div className="shell" data-collapsed={collapsed || narrow}>
+        <Sidebar collapsed={collapsed || narrow} narrow={narrow} onToggle={() => setCollapsed((c) => !c)} />
+        <main className="main">
+          <Topbar />
+          <div className="content" id="content" tabIndex={-1}>
+            {!engineUp ? <Boot /> : !ready ? <SetupScreen /> : (
+              <Suspense fallback={<div className="page"><Spinner /></div>}>
+                {S ? <S key={screen + JSON.stringify(screen === "training" ? {} : {})} /> : <TrainHome />}
+              </Suspense>
+            )}
+          </div>
+        </main>
+        <UpdateNotice />
+        <Toasts />
+      </div>
+    </IconProvider>
   );
 }
 

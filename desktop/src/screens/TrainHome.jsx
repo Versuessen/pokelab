@@ -1,0 +1,176 @@
+import { useEffect, useState } from "react";
+import { BookMarked, Library, Play, Sparkles, Swords, Users } from "lucide-react";
+import { api } from "../lib/api.js";
+import { emptyTeam, formatLabel, usePool } from "../lib/dex.js";
+import { useApp } from "../state/store.jsx";
+import { FormatPicker } from "../components/FormatPicker.jsx";
+import { LibraryBrowser, libraryToSets } from "../components/LibraryBrowser.jsx";
+import { TeamEditor } from "../components/TeamEditor.jsx";
+import { TeamStrip } from "../components/poke.jsx";
+import { useApi, pct } from "../components/lab.jsx";
+import { Button, Card, Dialog, ICON, Notice, Segmented } from "../components/ui.jsx";
+
+const TIME = [["done", "Until it's done"], ["1h", "About 1 hour"], ["8h", "Overnight (8 h)"]];
+const TIME_S = { done: 12 * 3600, "1h": 3600, "8h": 8 * 3600 };
+
+export default function TrainHome() {
+  const { draft, setDraft, startTask, setScreen, toast } = useApp();
+  const d = draft || { format: "gen9championsbssregmd", team: emptyTeam(), locks: {}, opponents: { kind: "meta", keys: [] }, time: "done" };
+  const set = (k, v) => setDraft({ ...d, [k]: typeof v === "function" ? v(d[k]) : v });
+  const { pool } = usePool(d.format);
+  const [step, setStep] = useState(d.format ? 2 : 1);
+  const [libOpen, setLibOpen] = useState(false);
+  const [mineOpen, setMineOpen] = useState(false);
+  const [oppOpen, setOppOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const size = pool?.format?.maxTeamSize || 6;
+  const filled = d.team.filter(Boolean).length;
+
+  const start = async () => {
+    setBusy(true);
+    try {
+      const t = await startTask("auto", {
+        format: d.format, sets: d.team.slice(0, size), locks: d.locks,
+        opponents: d.opponents, budget_s: TIME_S[d.time] || null,
+        name: `${formatLabel(pool?.format?.name || d.format)}`,
+      });
+      setScreen("training", { task: t.id });
+    } catch (e) { toast(e.message, "negative", 9000); }
+    finally { setBusy(false); }
+  };
+
+  return (
+    <div className="page">
+      <Trainings />
+      <Card title="New training" className="wizard">
+        <ol className="wsteps">
+          <Step n={1} title="Format" open={step === 1} onOpen={() => setStep(1)}
+            summary={pool ? formatLabel(pool.format.name) : d.format}>
+            <FormatPicker value={d.format} onChange={(f) => { setDraft({ ...d, format: f, team: emptyTeam(), locks: {}, opponents: { kind: "meta", keys: [] } }); setStep(2); }} />
+          </Step>
+          <Step n={2} title="Team" open={step === 2} onOpen={() => setStep(2)}
+            summary={filled ? <TeamStrip species={d.team.filter(Boolean).map((s) => s.species)} size={size} /> : "PokeLab builds the whole team"}>
+            <p className="muted">Start empty and PokeLab builds the whole team, or start from a team and lock (🔒) the Pokémon you want to keep. Everything else is open to change: Pokémon, moves, items, abilities, natures and {pool?.format?.statSystem === "statpoints" ? "Stat Points" : "EVs/IVs"}.</p>
+            <div className="actions" style={{ marginBottom: 12 }}>
+              <Button icon={Library} onClick={() => setLibOpen(true)}>Start from a library team</Button>
+              <Button icon={BookMarked} onClick={() => setMineOpen(true)}>Start from my teams</Button>
+            </div>
+            {pool && <TeamEditor format={d.format} team={d.team} setTeam={(f) => set("team", f)} locks={d.locks} setLocks={(f) => set("locks", f)} />}
+            <div className="actions" style={{ marginTop: 14 }}><Button variant="primary" onClick={() => setStep(3)}>Next</Button></div>
+          </Step>
+          <Step n={3} title="Opponents and time" open={step === 3} onOpen={() => setStep(3)}
+            summary={`${d.opponents.kind === "teams" ? `${d.opponents.keys.length} chosen teams` : "Current meta"} · ${TIME.find((t) => t[0] === d.time)?.[1]}`}>
+            <div className="field-row">
+              <span className="field-row__label">Train against</span>
+              <Segmented value={d.opponents.kind} onChange={(k) => { set("opponents", { ...d.opponents, kind: k }); if (k === "teams") setOppOpen(true); }}
+                options={[["meta", "The current meta", Users], ["teams", "Teams I choose", Swords]]} label="Opponents" />
+            </div>
+            <p className="muted small">
+              {d.opponents.kind === "meta"
+                ? "The most played teams of this format, weighted by how often they are played. A quarter of them is kept aside to check the final team fairly."
+                : <>Training uses only these teams{d.opponents.keys.length ? <> ({d.opponents.keys.length} chosen, <button type="button" className="linkbtn" onClick={() => setOppOpen(true)}>change</button>)</> : <> (<button type="button" className="linkbtn" onClick={() => setOppOpen(true)}>choose teams</button>)</>}. The final result then also comes from these teams.</>}
+            </p>
+            <div className="field-row">
+              <span className="field-row__label">Time</span>
+              <Segmented value={d.time} onChange={(v) => set("time", v)} options={TIME} label="Time" />
+            </div>
+            <p className="muted small">
+              {d.time === "done" ? "Training stops by itself when nothing it tries improves the team any more (usually a few hours; at most 12)." : "Training stops at the time limit and shows the best team found so far."}
+              {" "}You can stop it at any time and continue later.
+            </p>
+            {d.opponents.kind === "teams" && !d.opponents.keys.length && <Notice tone="warn">Choose at least one team to train against.</Notice>}
+            <div className="actions" style={{ marginTop: 14 }}>
+              <Button variant="primary" size="lg" icon={Play} onClick={start}
+                disabled={busy || (d.opponents.kind === "teams" && !d.opponents.keys.length)}>Start training</Button>
+            </div>
+          </Step>
+        </ol>
+      </Card>
+
+      <Dialog open={libOpen} onClose={() => setLibOpen(false)} wide title="Start from a library team" className="dialog--tall">
+        <LibraryBrowser format={d.format} useLabel="Start from this team"
+          onUse={(det) => { setDraft({ ...d, team: libraryToSets(det).concat(emptyTeam()).slice(0, size), locks: {} }); setLibOpen(false); }} />
+      </Dialog>
+      <Dialog open={oppOpen} onClose={() => setOppOpen(false)} wide title="Choose teams to train against" className="dialog--tall"
+        footer={<Button variant="primary" onClick={() => setOppOpen(false)}>Done ({d.opponents.keys.length} chosen)</Button>}>
+        <LibraryBrowser format={d.format} pickMode picked={d.opponents.keys}
+          setPicked={(keys) => set("opponents", { kind: "teams", keys })} />
+      </Dialog>
+      <MyTeamsDialog open={mineOpen} format={d.format} onClose={() => setMineOpen(false)}
+        onPick={(t) => { setDraft({ ...d, team: (t.sets || []).concat(emptyTeam()).slice(0, size), locks: t.locks || {} }); setMineOpen(false); }} />
+    </div>
+  );
+}
+
+function Step({ n, title, open, onOpen, summary, children }) {
+  return (
+    <li className={`wstep${open ? " is-open" : ""}`}>
+      <button type="button" className="wstep__head" onClick={onOpen} aria-expanded={open}>
+        <span className="wstep__n">{n}</span>
+        <span className="wstep__title">{title}</span>
+        {!open && <span className="wstep__summary">{summary}</span>}
+      </button>
+      {open && <div className="wstep__body">{children}</div>}
+    </li>
+  );
+}
+
+function MyTeamsDialog({ open, format, onClose, onPick }) {
+  const [teams, setTeams] = useState(null);
+  useEffect(() => { if (open) api("GET", `/api/myteams?format=${encodeURIComponent(format)}`).then(setTeams).catch(() => setTeams([])); }, [open, format]);
+  return (
+    <Dialog open={open} onClose={onClose} title="Start from my teams">
+      {!teams ? null : !teams.length ? <p className="muted">No saved teams for this format yet. Save one from Teams or from a training's results.</p> : (
+        <ul className="plainlist">
+          {teams.map((t) => (
+            <li key={t.id}>
+              <button type="button" className="list-btn listrow" onClick={() => onPick(t)}>
+                <TeamStrip species={(t.sets || []).filter(Boolean).map((s) => s.species)} />
+                <span>{t.name}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Dialog>
+  );
+}
+
+/** Running and recent trainings. */
+function Trainings() {
+  const { setScreen, running } = useApp();
+  const { data } = useApi("/api/trainings", [running.length], { every: 5000 });
+  const list = data || [];
+  if (!list.length) {
+    return (
+      <div className="hero">
+        <Sparkles {...ICON} size={22} aria-hidden="true" />
+        <div>
+          <h2 className="hero__title">Find the strongest version of your team</h2>
+          <p className="muted">Pick a format, start from a team or from nothing, and PokeLab plays thousands of battles on this computer, changes one thing at a time, keeps only what wins more, and shows you the best team it found.</p>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <Card title="Your trainings" flush>
+      <ul className="plainlist">
+        {list.slice(0, 8).map((t) => (
+          <li key={t.session_id}>
+            <button type="button" className="list-btn listrow" onClick={() => setScreen("training", { id: t.session_id })}>
+              <TeamStrip species={t.species} />
+              <span className="listrow__main">
+                <span>{t.format_name ? formatLabel(t.format_name) : t.format}</span>
+                <span className="muted small">{new Date(t.created_at).toLocaleString()}</span>
+              </span>
+              <span className={`chip chip--${t.status === "done" ? "pos" : t.status === "running" ? "info" : "neutral"}`}>
+                {t.status === "done" ? "Finished" : t.status === "running" ? "Training…" : t.status === "stale" ? "Interrupted" : "Paused"}
+              </span>
+              <span className="num listrow__wr">{t.estimate ? pct(t.estimate[0]) : ""}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  );
+}

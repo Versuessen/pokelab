@@ -28,6 +28,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 BASE = "https://www.smogon.com/stats"
+MISS_TTL_S = 6 * 3600     # formats without stats are checked again after this
 UA = {"User-Agent": "PokeLab/2 (local team research tool; +https://github.com/smogon)"}
 
 
@@ -110,8 +111,17 @@ def load(fmt: str, cutoff: int = 1500, month: str | None = None,
     """Cached chaos stats. Picks the newest month and the closest cutoff."""
     cache_dir = Path(cache_dir or ROOT / "data" / "usage")
     if month is None:
+        miss = cache_dir / f"missing-{fmt}"
+        if miss.exists() and time.time() - miss.stat().st_mtime < MISS_TTL_S and \
+                not sorted(cache_dir.glob(f"*/{fmt}-*.json")):
+            raise RuntimeError(f"no Smogon usage stats found for {fmt} (checked recently)")
         avail = available(fmt)
         if not avail:
+            try:
+                miss.parent.mkdir(parents=True, exist_ok=True)
+                miss.write_text(time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))
+            except OSError:
+                pass
             # offline: newest cached file for the format
             cached = sorted(cache_dir.glob(f"*/{fmt}-*.json"), reverse=True)
             if not cached:

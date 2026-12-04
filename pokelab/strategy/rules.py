@@ -18,9 +18,9 @@ These are ASSOCIATIONS from observational data. "X alive at turn 15" is partly a
 symptom of already winning, so alive rules are compared AT EQUAL MATERIAL (strata
 of (my mons down, their mons down) at that turn; Mantel-Haenszel risk difference with Sato's
 variance, Cochran-Mantel-Haenszel p): they say what keeping X specifically alive
-is worth compared with having lost a different mon instead. Lead rules are the exception when
-the pilot picks leads at random (the scripted bot does: ~1/6 each), which makes
-them a randomized comparison.
+is worth compared with having lost a different mon instead. Lead rules would be a randomized
+comparison only if the pilot picked leads at random; since v2.1 the scripted bot picks them
+from the matchup, so lead rules are associations like the others.
 """
 from __future__ import annotations
 
