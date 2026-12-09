@@ -1,8 +1,8 @@
 # Discord application art
 
 PokeLab's Discord status needs a Discord application (discord.com/developers → New Application, name it "PokeLab").
-Its **Application ID** goes into the build as `POKELAB_DISCORD_APP_ID` (build-time environment variable, or the same
-variable at run time). Without an ID the feature stays silent.
+Its Application ID is `1580318701217910796`, built in as the default in `src-tauri/src/presence.rs`
+(override with `POKELAB_DISCORD_APP_ID` at build or run time).
 
 Upload these files under **Rich Presence → Art Assets**, using the file name (without .png) as the asset key:
 

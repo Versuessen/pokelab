@@ -18,11 +18,12 @@ use discord_rich_presence::{activity, DiscordIpc, DiscordIpcClient};
 use serde::Deserialize;
 
 /// The Discord application "PokeLab" (discord.com/developers). Its name is the
-/// first line of the status. Override at build time with POKELAB_DISCORD_APP_ID
-/// or at run time with the environment variable of the same name.
+/// first line of the status. The ID is public (every client sends it); override
+/// at build time with POKELAB_DISCORD_APP_ID or at run time with the
+/// environment variable of the same name.
 const APP_ID: &str = match option_env!("POKELAB_DISCORD_APP_ID") {
     Some(id) => id,
-    None => "",
+    None => "1580318701217910796",
 };
 
 const MIN_GAP: Duration = Duration::from_secs(4);
