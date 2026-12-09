@@ -258,3 +258,24 @@
 .dialog > .dialog__title { padding-right: 36px; }
 .dialog:focus { outline: none; }
 .sloted__head { padding-right: 40px; }
+
+/* regulation watch */
+.legal { display: grid; gap: 6px; width: 100%; }
+.legal__head { display: flex; align-items: center; gap: 6px; margin: 0; }
+.legal p { margin: 0; }
+.legal__row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 6px 0; border-top: 1px solid var(--border-subtle, rgba(127,127,127,.2)); }
+.legal__what { display: grid; min-width: 0; }
+.legal__why { overflow-wrap: anywhere; }
+.legal__act { display: flex; gap: 6px; flex: none; }
+
+/* bring N of 6 */
+.bringtable td { vertical-align: top; }
+.bringtable td:first-child { min-width: 200px; }
+.bring__icons { display: inline-flex; gap: 2px; }
+.bringcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; margin-top: 8px; }
+.bringcard { display: grid; gap: 6px; padding: 12px; border: 1px solid var(--border-subtle, rgba(127,127,127,.25)); border-radius: 10px; align-content: start; }
+.bringcard__row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.bringcard__row > .muted { min-width: 64px; }
+
+.bringtable .chip, .bringcard .chip, .legal .chip { font-family: inherit; }
+.bringcard .teamstrip, .bringtable .teamstrip { flex-wrap: wrap; }

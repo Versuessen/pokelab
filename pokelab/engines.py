@@ -262,6 +262,8 @@ class ScriptedSeat(Seat):
             team=self.spec.team_export, max_concurrent_battles=1,
             start_timer_on_battle_start=False,
             ping_interval=30.0, ping_timeout=60.0, open_timeout=30.0)
+        # A chosen team order (bring / lead) for this seat, from the policy (@preview=341256).
+        self.player.forced_preview = str(self.opt("preview") or "") or None
         if self.spec.role == "challenger":
             from .engine_shims.challenge_loop import challenge_loop
             coro = challenge_loop(self.player, self.spec.opponent, self.spec.run_count,
@@ -397,7 +399,8 @@ class SubprocScriptedSeat(SubprocessSeat):
                 "--pokemon-format", self.spec.battle_format,
                 "--run-count", str(self.spec.run_count),
                 "--team-file", str(self.staged_team_file()),
-                "--kind", str(self.cfg.get("engines.subproc.kind", "heuristic"))]
+                "--kind", str(self.cfg.get("engines.subproc.kind", "heuristic")),
+                "--preview", str(self.opt("preview") or "")]
 
 
 class FoulPlaySeat(SubprocessSeat):

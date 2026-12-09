@@ -178,6 +178,8 @@ def training_view(sid: str, since_event: int = 0) -> dict:
             "best": {"key": best, "sets": best_sets, "stats": stats, "estimate": est},
             "start_sets": start_sets, "input_sets": input_sets,
             "locks": st.get("locks") or {}, "result": st.get("result"),
+            "bring": ({"plan": st.get("bring_plan"), "pick": (st.get("bring") or {}).get("pick"),
+                       "leads": (st.get("bring") or {}).get("leads")} if st.get("bring_plan") else None),
             "routes": st.get("routes") or [], "tested": tested, "accepted": accepted,
             "events": events, "field": f}
 
@@ -300,6 +302,18 @@ def route(method: str, path: str, q: dict, body) -> tuple[int, object] | None:
         return 200, bootstrap.start(force=True)
     if method == "GET" and path == "/api/formats":
         return 200, formats_view()
+    if path.startswith("/api/legality"):
+        from . import legality
+        if method == "GET" and path == "/api/legality":
+            return 200, legality.status()
+        b = body() or {}
+        if method == "POST" and path == "/api/legality/check":
+            legality.check_async(force=True)
+            return 200, {**legality.summary(), "checking": True}
+        if method == "POST" and path == "/api/legality/repair":
+            return 200, legality.repair(str(b.get("kind")), str(b.get("id")))
+        if method == "POST" and path == "/api/legality/dismiss":
+            return 200, legality.dismiss(str(b.get("kind")), str(b.get("id")))
     if method == "POST" and path == "/api/client-error":
         return 200, log_client_error(body() or {})
     if method == "GET" and path == "/api/iconmap":

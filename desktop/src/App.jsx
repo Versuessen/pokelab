@@ -5,6 +5,7 @@ import { Sidebar, Toasts, Topbar, useNarrow } from "./components/Shell.jsx";
 import { Button, ICON, Spinner } from "./components/ui.jsx";
 import { UpdateNotice } from "./components/UpdateNotice.jsx";
 import { IconProvider } from "./lib/dex.js";
+import { LegalityProvider } from "./components/Legality.jsx";
 import TrainHome from "./screens/TrainHome.jsx";
 import { ErrorBoundary, lazyRetry } from "./components/ErrorBoundary.jsx";
 
@@ -88,6 +89,7 @@ function Shell() {
   const ready = engineUp && setup?.phase === "ready";
   return (
     <IconProvider ready={ready}>
+     <LegalityProvider ready={ready}>
       <div className="shell" data-collapsed={collapsed || narrow}>
         <Sidebar collapsed={collapsed || narrow} narrow={narrow} onToggle={() => setCollapsed((c) => !c)} />
         <main className="main">
@@ -106,6 +108,7 @@ function Shell() {
         <UpdateNotice />
         <Toasts />
       </div>
+     </LegalityProvider>
     </IconProvider>
   );
 }

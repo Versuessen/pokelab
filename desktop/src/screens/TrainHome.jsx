@@ -1,3 +1,4 @@
+import { IllegalChip, LegalityNotice } from "../components/Legality.jsx";
 import { useEffect, useState } from "react";
 import { BookMarked, Library, Play, Sparkles, Swords, Users } from "lucide-react";
 import { api } from "../lib/api.js";
@@ -62,6 +63,7 @@ export default function TrainHome() {
 
   return (
     <div className="page">
+      <LegalityNotice />
       <Trainings />
       <Card title="New training" className="wizard">
         <ol className="wsteps">
@@ -207,6 +209,7 @@ function Trainings() {
                 <span>{t.format_name ? formatLabel(t.format_name) : t.format}</span>
                 <span className="muted small">{t.created_at ? new Date(t.created_at).toLocaleString() : ""}</span>
               </span>
+              <IllegalChip kind="training" id={t.session_id} />
               <span className={`chip chip--${t.status === "done" ? "pos" : t.status === "running" ? "info" : "neutral"}`}>
                 {t.status === "done" ? "Finished" : t.status === "running" ? "Training…" : t.status === "stale" ? "Interrupted" : "Paused"}
               </span>

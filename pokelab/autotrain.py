@@ -50,6 +50,8 @@ ROOT = Path(__file__).resolve().parent.parent
 STATS = ("hp", "atk", "def", "spa", "spd", "spe")
 
 PARAMS = {
+    # bring N of 6 (team preview formats): tested per common opponent after the search
+    "bring_opponents": 6, "bring_arms": 5, "bring_k1": 12, "bring_k2": 24, "bring_p": 0.2,
     "sweeps": 6,                  # per route; a sweep without improvement ends it earlier
     "max_species_swaps": 999,
     "swap_candidates": 4,
@@ -865,6 +867,14 @@ class AutoMode(OptimizeMode):
                 if jobs is not None:
                     return jobs
                 continue
+            if ph == "final" and not st.get("bring_done") and self._bring_wanted():
+                st["phase"] = "bring"
+                continue
+            if ph == "bring":
+                jobs = self._bring()
+                if jobs is not None:
+                    return jobs
+                continue
             if ph == "final":
                 jobs = self._final()
                 if jobs is not None:
@@ -1089,12 +1099,164 @@ class AutoMode(OptimizeMode):
         st, s = self.s.state, self.s
         champ = st.get("champion") or st.get("incumbent")
         for k in ("result", "final_planned", "final_started", "stopped_by_time", "challenger",
-                  "neighbours"):
+                  "neighbours", "bring", "bring_plan", "bring_done"):
             st.pop(k, None)
         st.update(incumbent=champ, champion=champ, route=int(st.get("route", 0)) + 1,
                   phase="init", sweep=0, slot=0, improved=False, routes_without_gain=0)
         s.event("reopen", {"settings": self.p.get("settings")})
         s.log("[auto] continuing from the best team with the new settings")
+
+    # ------------------------------------------------------- bring N of 6
+    def _bring_wanted(self) -> bool:
+        """Team preview formats where only some Pokémon are brought (VGC 4 of 6, BSS 3 of 6)."""
+        pick = int(self.K.meta.get("pickedTeamSize") or 0)
+        champ = self.s.state.get("champion") or self.s.state.get("incumbent")
+        if not pick or not champ or self.p.get("bring_off"):
+            return False
+        return pick < len(species_of_export(self.s.candidate_export(champ)))
+
+    def _base_engine(self) -> str:
+        return self.s.row.get("my_engine") or self.s.cfg.get("engines.my_seat") or "scripted"
+
+    def _planned_engine(self, cand: str, opp_export: str) -> str | None:
+        from . import bring as B
+        e = B.nearest_plan(self.s.state.get("bring_plan") or [], species_of_export(opp_export))
+        if not e:
+            return None
+        order = B.order_string(species_of_export(self.s.candidate_export(cand)), e["bring"], e["lead"])
+        return B.with_preview(self._base_engine(), order)
+
+    def _mon_info(self, sp: str, moves: list[str] | None = None) -> dict | None:
+        from . import bring as B
+        sps = self.K.species
+        info = sps.get(sp) or next((v for k, v in sps.items() if B.toid(k) == B.toid(sp)), None)
+        if not info:
+            return None
+        out = {"species": sp, "types": info.get("types") or [], "spe": (info.get("baseStats") or {}).get("spe", 0)}
+        if moves is not None:
+            mp = {B.toid(m["name"]): m for m in self.K.movepool(sp)} if moves else {}
+            out["moves"] = [mp[B.toid(m)] for m in moves if B.toid(m) in mp]
+            out["move_ids"] = [B.toid(m) for m in moves]
+        return out
+
+    def _arm_result(self, cand: str, opp: str, engine: str | None) -> tuple[int, int]:
+        r = self.s.con.execute(
+            "SELECT COALESCE(SUM(b.won),0), COUNT(*) FROM battles b JOIN session_jobs j ON j.job_id=b.job_id "
+            "WHERE j.session_id=? AND j.purpose='bring' AND j.candidate_key=? AND j.matchup_id=? "
+            "AND COALESCE(j.my_engine,'')=? AND j.epoch=? AND b.won IS NOT NULL",
+            (self.s.id, cand, opp, engine or "", self.s.row.get("epoch") or 0)).fetchone()
+        return int(r[0]), int(r[1])
+
+    def _bot_choice(self, cand: str, opp: str, pick: int, leads: int) -> dict | None:
+        """What the bot itself brought and led in its battles against `opp` (from the
+        simulator's input logs: ">p1 team 1, 2, 4, 5" in the bot's own team order)."""
+        from collections import Counter
+        team = species_of_export(self.s.candidate_export(cand))
+        seen = Counter()
+        for r in self.s.con.execute(
+                "SELECT b.log_path, b.my_username FROM battles b JOIN session_jobs j ON j.job_id=b.job_id "
+                "WHERE j.session_id=? AND j.purpose='bring' AND j.candidate_key=? AND j.matchup_id=? "
+                "AND COALESCE(j.my_engine,'')='' LIMIT 12", (self.s.id, cand, opp)):
+            try:
+                d = json.loads(Path(r["log_path"]).read_text("utf-8"))
+                lines = d.get("inputLog") or []
+                side = next(ln.split()[1] for ln in lines if ln.startswith(">player ") and
+                            f'"name":"{r["my_username"]}"' in ln.replace(" ", ""))
+                nums = next(ln.split(" team ", 1)[1] for ln in lines if ln.startswith(f">{side} team "))
+                idx = [int(x) - 1 for x in re.findall(r"\d+", nums)][:pick]
+                chosen = [team[i] for i in idx]
+                seen[(tuple(chosen[:leads]), tuple(sorted(chosen)))] += 1
+            except (OSError, ValueError, StopIteration, IndexError, TypeError):
+                continue
+        if not seen:
+            return None
+        (lead, bring), _ = seen.most_common(1)[0]
+        return {"bring": [*lead, *[x for x in bring if x not in lead]], "lead": list(lead)}
+
+    def _bring(self):
+        """Choose what to bring and lead against each common opponent, with real battles.
+
+        Round 1: the bot's own choice and the most promising choices by type matchup.
+        Round 2: the two best and the bot's own choice again. A choice is kept only
+        when it beats the bot's own choice clearly (one-sided p below bring_p)."""
+        from . import bring as B
+        st, s = self.s.state, self.s
+        b = st.get("bring")
+        champ = st.get("champion") or st.get("incumbent")
+        if not b or b.get("champion") != champ:
+            pick = int(self.K.meta.get("pickedTeamSize"))
+            leads = 2 if self.K.doubles else 1
+            teams, _ = s.opponents(False)
+            n_opp = int(self.p["bring_opponents"]) if not st.get("stopped_by_time") else 3
+            opps = [o for o in sorted(self.w, key=lambda o: (-self.w[o], o)) if o in teams][:n_opp]
+            my_sets = self.sd.import_text(s.candidate_export(champ))
+            mine = [x for x in (self._mon_info(z["species"], z.get("moves") or []) for z in my_sets) if x]
+            chart = B.type_chart()
+            entries = []
+            for o in opps:
+                osp = species_of_export(teams[o].export)
+                oinfo = [x for x in (self._mon_info(sp) for sp in osp) if x]
+                opts = B.options(mine, oinfo, pick, leads, chart, top=int(self.p["bring_arms"]))
+                arms = [{"label": "auto", "engine": None}] + [
+                    {"label": "+".join(x["lead"]) + " | " + "+".join(x["bring"]), "bring": x["bring"],
+                     "lead": x["lead"], "score": x["score"],
+                     "engine": B.with_preview(self._base_engine(),
+                                              B.order_string([z["species"] for z in my_sets], x["bring"], x["lead"]))}
+                    for x in opts]
+                entries.append({"opp": o, "weight": round(self.w[o], 4), "opp_species": osp, "arms": arms})
+            b = st["bring"] = {"champion": champ, "round": 1, "entries": entries, "pick": pick, "leads": leads}
+            s.log(f"[auto] choosing which {pick} to bring" + (" and which two lead" if leads == 2 else " and the lead")
+                  + f" against the {len(entries)} most common opponents")
+            k = int(self.p["bring_k1"])
+            return [{"purpose": "bring", "cand": champ, "opp": e["opp"], "k": k, "group": uuid.uuid4().hex[:10],
+                     "my_engine": a["engine"]} for e in entries for a in e["arms"]]
+
+        def scored(e):
+            for a in e["arms"]:
+                a["w"], a["n"] = self._arm_result(champ, e["opp"], a["engine"])
+            return sorted(e["arms"], key=lambda a: -(a["w"] + 1) / (a["n"] + 2))
+
+        if b["round"] == 1:
+            b["round"] = 2
+            k = int(self.p["bring_k2"])
+            jobs = []
+            for e in b["entries"]:
+                ranked = [a for a in scored(e) if a["label"] != "auto"][:2]
+                e["finalists"] = ["auto"] + [a["label"] for a in ranked]
+                jobs += [{"purpose": "bring", "cand": champ, "opp": e["opp"], "k": k,
+                          "group": uuid.uuid4().hex[:10], "my_engine": a["engine"]}
+                         for a in e["arms"] if a["label"] in e["finalists"]]
+            return jobs
+
+        plan, kept = [], 0
+        for e in b["entries"]:
+            ranked = scored(e)
+            auto = next(a for a in e["arms"] if a["label"] == "auto")
+            best = next((a for a in ranked if a["label"] in e.get("finalists", [])), ranked[0])
+            p = B.one_sided_p(best["w"], best["n"], auto["w"], auto["n"]) if best is not auto else 1.0
+            adopted = best is not auto and p < float(self.p["bring_p"])
+            kept += adopted
+            # What to tell a player: the clear winner, else the best-scoring choice tested
+            # (the bot's own pick when that did best), marked as not clearly better.
+            bot = self._bot_choice(champ, e["opp"], b["pick"], b["leads"])
+            rec = best if best is not auto else (bot or next((a for a in ranked if a is not auto), None))
+            plan.append({"opp": e["opp"], "weight": e["weight"], "opp_species": e["opp_species"],
+                         "bring": best.get("bring") if adopted else None,
+                         "lead": best.get("lead") if adopted else None, "adopted": adopted,
+                         "recommend": {"bring": (rec or {}).get("bring"), "lead": (rec or {}).get("lead"),
+                                       "source": "tested" if best is not auto else "bot",
+                                       "clear": adopted} if rec else None,
+                         "bot": bot,
+                         "rate": [best["w"], best["n"]], "auto": [auto["w"], auto["n"]], "p": round(p, 4),
+                         "tested": [{"bring": a.get("bring"), "lead": a.get("lead"), "w": a["w"], "n": a["n"],
+                                     "auto": a["label"] == "auto"} for a in ranked]})
+        st["bring_plan"] = plan
+        st["bring_done"] = True
+        st["phase"] = "final"
+        s.event("bring", {"plan": plan})
+        s.log(f"[auto] team preview: a chosen bring beats the bot's own choice against {kept} of "
+              f"{len(plan)} opponents; against the others the bot keeps choosing")
+        return None
 
     # --------------------------------------------------------------- final
     def _final(self):
@@ -1108,11 +1270,18 @@ class AutoMode(OptimizeMode):
         if not st.get("final_planned"):
             st["final_planned"] = True
             st["final_started"] = st["step"]
-            jobs = []
+            jobs, planned = [], 0
             for o in sorted(hw):
                 g = uuid.uuid4().hex[:10]
                 for cand in arms:
-                    jobs.append({"purpose": "final", "cand": cand, "opp": o, "k": k, "group": g})
+                    j = {"purpose": "final", "cand": cand, "opp": o, "k": k, "group": g}
+                    if cand == st["champion"]:     # the trained team plays with its bring plan
+                        eng = self._planned_engine(cand, hold[o].export)
+                        if eng:
+                            j["my_engine"] = eng
+                            planned += 1
+                    jobs.append(j)
+            st["final_bring_used"] = planned
             return jobs
         res = {}
         for cand in arms:                       # the headline is the plain win rate
@@ -1127,6 +1296,7 @@ class AutoMode(OptimizeMode):
             "routes_without_gain": st.get("routes_without_gain", 0),
             "stopped_by_time": bool(st.get("stopped_by_time")),
             "settings": self.p.get("settings"),
+            "bring_plan_used": st.get("final_bring_used", 0) if st.get("bring_plan") else None,
             "effect": float(self.p["sprt"]["delta1"]),
             "accepted_changes": s.con.execute(
                 "SELECT COUNT(*) FROM session_candidates WHERE session_id=? AND status='accepted'",
@@ -1164,6 +1334,8 @@ def progress(s) -> dict:
         stage, frac = "Done", 1.0
     elif ph == "final":
         stage, frac = "Final check on fresh battles", 0.93
+    elif ph == "bring":
+        stage, frac = "Choosing what to bring against each opponent", 0.88
     else:
         sweep = int(st.get("sweep", 0))
         slot = int(st.get("slot", 0))

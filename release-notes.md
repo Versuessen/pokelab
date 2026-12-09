@@ -1,15 +1,4 @@
-- App · No more dark empty screens: if a screen ever runs into a problem, it now shows what went wrong with Try again, Back to Train and Copy details, and the rest of the app keeps working. The details are also saved to logs/ui-errors.log in the data folder.
-- Icons · Pokémon and item icons now reach the window through the app's own connection instead of a file link, which failed on some Windows setups. A failed icon download is retried in the background, a half-finished download never replaces working icons, and Settings shows the icon status with Try again.
-- Train · The first training of a new format no longer reads up to a thousand replays before it starts: it stops at 150, and the Preparing card shows what it is doing and how many replays are read. A training that is still preparing now shows up under Your trainings.
-- Train · Trainings no longer stop with an error when they try a Pokémon seen in replays only in its Mega form (for example Metagross-Mega): it becomes Metagross with its Mega Stone. A single change that cannot be built is skipped instead of ending the whole training.
-- Train · A training whose process ended (closed app, crash) no longer shows as Training… for up to 15 minutes, and a training stopped by an error says so on its page, with the error and Continue training.
-- Train · Pasting a Showdown team, Clear and removing a Pokémon work again (the team could jump back to its previous state).
-- Train · Custom-game formats show six team slots instead of twenty-four.
-- Library · Tournament teams are labelled as tournament teams, the detail shows their best placings, and Refresh reloads the list. Old tournament names in fancy letters and "#None" placings are cleaned up.
-- Library · The library and a training of the same format no longer read the same replays twice at the same time.
-- Formats · Searching formats matches the start of words, so "OU" finds the OU formats instead of every Doubles format, and the formats keep Showdown's own order with Featured Tiers first.
-- My teams · Delete asks for a second press, saving shows an error if it fails, and teams show the format name.
-- Dialogs · Every dialog has a close button, and Escape closes it even when nothing inside is selected.
-- Windows · The lab engine runs in UTF-8 mode, so names with accents (Pokémon, Flabébé) and tournament names read and write correctly.
-- Speed · The window no longer redraws everything every second and a half while nothing changes, and finished tasks are no longer asked for news forever.
-- Sidebar · Tooltips only appear when the sidebar is collapsed; with labels visible they covered the next item.
+- Train · What to bring: in formats where you bring only part of your team (VGC: 4 of 6 with two leads; Battle Stadium: 3 of 6), the training now tests which Pokémon to bring and which to lead against each of the most common opponent teams, with real battles. A choice that wins more often than the bot's own pick in testing is used from then on, including in the final check.
+- Results · A new "What to bring" card shows, for each common opponent, which Pokémon to lead and which to bring along, with how they did in testing. Switch between a table and cards; the app remembers your choice.
+- Teams · Regulation watch: after Showdown changes a format (a new regulation, a ban, a retired format), PokeLab checks your saved teams and the best team of every training. Teams that are no longer legal get a notice on the Train screen and a Not legal badge.
+- Teams · Repair saves a legal copy of such a team in My teams, changing only what the new rules require; the original stays as it was. From there, Train this team starts a new training with it.

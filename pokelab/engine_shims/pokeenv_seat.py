@@ -30,6 +30,8 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--team-file", required=True)
     ap.add_argument("--kind", default="heuristic",
                     choices=["random", "maxbp", "heuristic", "heuristic_stock"])
+    ap.add_argument("--preview", default="",
+                    help="team order at team preview, e.g. 341256 (first ones are brought, first lead)")
     a = ap.parse_args(argv)
 
     from poke_env import AccountConfiguration, ServerConfiguration
@@ -44,6 +46,7 @@ def main(argv: list[str]) -> int:
     player = cls(account_configuration=AccountConfiguration(a.ps_username, None),
                  server_configuration=server, battle_format=a.pokemon_format,
                  team=team, max_concurrent_battles=1, start_timer_on_battle_start=False)
+    player.forced_preview = a.preview or None
 
     async def go():
         # Do not await player.ps_client.logged_in here: it belongs to

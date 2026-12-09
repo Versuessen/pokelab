@@ -1,3 +1,4 @@
+import { IllegalChip } from "../components/Legality.jsx";
 import { useEffect, useState } from "react";
 import { Play, Plus, Save, Trash2 } from "lucide-react";
 import { api } from "../lib/api.js";
@@ -73,6 +74,7 @@ export default function Teams() {
                 <button type="button" className="list-btn listrow" onClick={() => setEdit({ ...t, sets: (t.sets || []).concat(emptyTeam()).slice(0, 6) })}>
                   <TeamStrip species={(t.sets || []).filter(Boolean).map((s) => s.species)} />
                   <span className="listrow__main"><span>{t.name}</span><span className="muted small">{formatLabel(t.format_name || t.formatName || t.format)}</span></span>
+                  <IllegalChip kind="team" id={t.id} />
                 </button>
                 <Button variant="ghost" icon={Play} onClick={() => train(t)}>Train</Button>
                 <Button variant={armed === t.id ? "danger" : "ghost"} icon={Trash2} aria-label={armed === t.id ? `Press again to delete ${t.name}` : `Delete ${t.name}`}

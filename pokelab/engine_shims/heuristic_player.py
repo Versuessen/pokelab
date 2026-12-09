@@ -65,10 +65,24 @@ class GimmickHeuristicsPlayer(SimpleHeuristicsPlayer):
         minus how well their types hit it, plus a speed edge; the best ones
         are brought and the best leads.
         """
+        forced = self._forced_order(battle)
+        if forced:
+            return forced
         try:
             return self._matchup_teampreview(battle)
         except Exception:
             return self.random_teampreview(battle)
+
+    def _forced_order(self, battle):
+        """A team order chosen by training (bring these, lead those), when this seat has one."""
+        order = "".join(ch for ch in str(getattr(self, "forced_preview", None) or "") if ch.isdigit())
+        mine = list(battle.team.values())
+        if not order or not mine or sorted(order) != [str(i + 1) for i in range(len(mine))]:
+            return None
+        n = battle.max_team_size or len(mine)
+        for ch in order[:n]:
+            mine[int(ch) - 1]._selected_in_teampreview = True
+        return "/team " + order
 
     @staticmethod
     def matchup_score(mon, opps) -> float:

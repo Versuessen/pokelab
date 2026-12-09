@@ -37,6 +37,10 @@ Rewards change what the training counts as a good battle; training settings chan
 
 Whatever the settings, the **result** is always the plain win rate against the held-out opponents, so trainings with different settings can be compared directly. Lower certainty makes progress faster but keeps more changes that were only lucky; the final check on fresh battles shows whether they held up.
 
+## What to bring (4 of 6, 3 of 6)
+
+In formats where you bring only part of your team, the training ends with a test of which Pokémon to bring and lead against each of the most common opponent teams. Each choice is played against that team in real battles, next to the bot's own pick. "Better in testing" means it won more often than the bot's own pick with less than a 20% chance that this was luck. That bar is deliberately low: with six opponents, about one such choice may be luck, which costs little because the alternatives were about as good. Those choices are used from then on, also in the final check. "About as good" means no tested choice stood out: the one shown did best or is what the bot picked, and either is a fine choice. The win counts come from 12 to 36 battles per choice, so treat close differences as ties.
+
 ## The team library
 
 The library holds teams from public Showdown replays (the ones players chose to save), Smogon sample teams and, for VGC formats, the open team sheets of recent online tournaments (Limitless) with each player's record. Showdown publishes no list of every team played. "Played" counts public replays, "won" counts their results, and "best rating" is the highest ladder rating among those replays. A replay shows all six Pokémon at team preview but only the moves, items and abilities that came up in that battle; formats with open team sheets show complete sets. For a format too new to have Smogon's monthly statistics, the same replays tell PokeLab how the format is played.

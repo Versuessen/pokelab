@@ -3,9 +3,9 @@ import { BookMarked, ChevronDown, ClipboardCopy, Map, Pause, Play, RotateCcw } f
 import { api } from "../lib/api.js";
 import { emptyTeam, formatLabel } from "../lib/dex.js";
 import { useApp } from "../state/store.jsx";
-import { MonCard, PokeIcon, setDiff } from "../components/poke.jsx";
+import { MonCard, PokeIcon, setDiff, TeamStrip } from "../components/poke.jsx";
 import { Interval, pct, ReportFrame, TaskLog } from "../components/lab.jsx";
-import { Button, Card, ICON, Notice, Spinner } from "../components/ui.jsx";
+import { Button, Card, ICON, Notice, Segmented, Spinner } from "../components/ui.jsx";
 import { changedCount, TrainingSettings, useSettingDefs } from "../components/TrainingSettings.jsx";
 
 /** The most telling line of a failed task's output (the exception, not the traceback). */
@@ -195,6 +195,7 @@ function TrainingView({ id }) {
 
       <SettingsCard id={id} d={d} running={running} done={done} />
 
+      {d.bring?.plan?.length > 0 && <BringPlan bring={d.bring} />}
       {done && <HowToPlay id={id} format={session.format} />}
 
       <Advanced d={d} live={live || crashed} />
@@ -233,6 +234,66 @@ function SettingsCard({ id, d, running, done }) {
   );
 }
 
+/** Bring N of 6: what to bring and lead against each common opponent, as a table or as cards. */
+function BringPlan({ bring }) {
+  const [view, setView] = useState(() => { try { return localStorage.getItem("pokelab.bringView") || "table"; } catch { return "table"; } });
+  const pickView = (v) => { setView(v); try { localStorage.setItem("pokelab.bringView", v); } catch { /* */ } };
+  const plan = bring.plan.filter((e) => e.recommend?.bring?.length);
+  const leads = bring.leads || 2;
+  const pick = bring.pick || 4;
+  const clear = plan.filter((e) => e.recommend.clear).length;
+  const rate = (wn) => (wn && wn[1] ? `${wn[0]} of ${wn[1]}` : "–");
+  const verdict = (e) => e.recommend.clear
+    ? <span className="chip chip--pos">Better in testing</span>
+    : <span className="chip">About as good</span>;
+  const why = (e) => e.recommend.clear
+    ? `Won ${rate(e.rate)} test battles; the bot's own pick won ${rate(e.auto)}.`
+    : e.recommend.source === "bot"
+      ? `This is what the bot picked itself; no tested alternative did clearly better (${rate(e.auto)} won).`
+      : `Did best in testing (${rate(e.rate)} won) but not clearly better than the bot's own pick (${rate(e.auto)}).`;
+  const icons = (list) => (list || []).map((sp) => <PokeIcon key={sp} species={sp} title={sp} />);
+  const rest = (e) => e.recommend.bring.filter((x) => !e.recommend.lead.includes(x));
+  return (
+    <Card title={`What to bring (${pick} of 6)`} actions={
+      <Segmented small label="Show as" value={view} onChange={pickView} options={[["table", "Table"], ["cards", "Cards"]]} />}>
+      <p className="muted small" style={{ marginTop: 0 }}>
+        Against the {plan.length} opponent teams the training met most often, it tested which {pick} to bring and which {leads === 2 ? "two lead" : "one leads"}, with real battles.
+        {" "}{clear ? `${clear} choice${clear === 1 ? "" : "s"} won more often than the bot's own pick (less than a 20% chance of luck) and ${clear === 1 ? "is" : "are"} used from now on; the others are good choices rather than proven best ones.` : "No choice beat the bot's own pick clearly, so these are good choices rather than proven best ones."}
+      </p>
+      {view === "table" ? (
+        <div className="scroll">
+          <table className="table bringtable">
+            <thead><tr><th>Opponent</th><th>Lead</th><th>Also bring</th><th>Test result</th></tr></thead>
+            <tbody>
+              {plan.map((e) => (
+                <tr key={e.opp}>
+                  <td><TeamStrip species={e.opp_species} /></td>
+                  <td><span className="bring__icons">{icons(e.recommend.lead)}</span><div className="small">{e.recommend.lead.join(" + ")}</div></td>
+                  <td><span className="bring__icons">{icons(rest(e))}</span><div className="small">{rest(e).join(", ")}</div></td>
+                  <td>{verdict(e)}<div className="muted small">{why(e)}</div></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <div className="bringcards">
+          {plan.map((e) => (
+            <div key={e.opp} className="bringcard">
+              <div className="muted small">Against</div>
+              <TeamStrip species={e.opp_species} />
+              <div className="bringcard__row"><span className="muted small">Lead</span><span className="bring__icons">{icons(e.recommend.lead)}</span><span className="small">{e.recommend.lead.join(" + ")}</span></div>
+              <div className="bringcard__row"><span className="muted small">Also bring</span><span className="bring__icons">{icons(rest(e))}</span><span className="small">{rest(e).join(", ")}</span></div>
+              <div>{verdict(e)}</div>
+              <div className="muted small">{why(e)}</div>
+            </div>
+          ))}
+        </div>
+      )}
+    </Card>
+  );
+}
+
 function ResultCard({ d }) {
   const r = d.result;
   const e = r.champion_estimate;
@@ -257,6 +318,7 @@ function ResultCard({ d }) {
           ? "Training stopped at the time limit, so more time may still find improvements. "
           : `Training stopped by itself: from this team, no change it tested won ${Math.round(r.effect * 100)} or more points more often, and ${r.routes_without_gain} rebuilt team${r.routes_without_gain === 1 ? "" : "s"} in a row ended worse. `}
         It tested {r.tested_changes} versions and kept {r.accepted_changes} changes. This is the best team it found, not a proof that no better team exists.
+        {r.bring_plan_used > 0 && ` The final check used the trained bring choices against ${r.bring_plan_used} of these opponents that resemble the ones it trained against.`}
       </p>
     </Card>
   );

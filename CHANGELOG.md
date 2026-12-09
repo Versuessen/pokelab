@@ -1,5 +1,15 @@
 # Changelog
 
+## v2.3.0: what to bring, regulation watch (2026-12-09)
+
+Design notes: `docs/DECISIONS.md` D61–D62.
+
+### Added
+- **Bring N of 6.** Formats with `pickedTeamSize` below the team size get a `bring` phase between the search and the final measurement (`AutoMode._bring`). For the `bring_opponents` (6) most common training opponents: the bot's own choice plus the `bring_arms` (5) best choices by a type-matchup pre-score (`pokelab/bring.py`), `bring_k1` (12) battles each; the bot's choice and the two best go to a second round of `bring_k2` (24). A choice is adopted when a one-sided two-proportion test against the bot's own choice gives p < `bring_p` (0.2). The order reaches the bot as an engine policy option (`scripted@preview=341256`, `--preview` for subprocess seats; `_forced_order` in the heuristic player), so it is stored with every job and battle. The final measurement plays the champion with the adopted choice of the most similar training opponent (at least all but two Pokémon shared). The bot's own picks are read from the simulator's input logs so every opponent gets a concrete recommendation.
+- `training_view` returns `bring` (plan, pick, leads); the result card says how many hold-out teams used a plan.
+- **Regulation watch** (`pokelab/legality.py`): validates My teams and every training's best team; cached by format+team hash and Showdown commit in `data/app/legality.json`, re-checked after a Showdown update or every 6 hours. Unfinished saved teams are not flagged. `GET /api/legality`, `POST /api/legality/check|repair|dismiss`. Repair drops Pokémon not allowed any more, re-completes illegal sets (`Knowledge.repair`), fills the team back up (`fill_team`) and saves a new My team.
+- UI: `LegalityProvider`, notice on Train, Not legal chips in My teams and Your trainings, repair dialog with Train this team; What to bring card (table / cards).
+
 ## v2.2.x: bug-fix pass (2026-12-09)
 
 Design notes: `docs/DECISIONS.md` D59–D60.
