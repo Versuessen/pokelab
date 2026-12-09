@@ -19,7 +19,7 @@ export function TeamEditor({ format, team, setTeam, locks, setLocks }) {
   const [edit, setEdit] = useState(null);           // slot index being edited
   const [paste, setPaste] = useState(false);
   const [problems, setProblems] = useState([]);
-  const size = pool?.format?.maxTeamSize || 6;
+  const size = Math.min(6, pool?.format?.maxTeamSize || 6);
 
   useEffect(() => {
     const sets = team.filter(Boolean);

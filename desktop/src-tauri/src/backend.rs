@@ -277,6 +277,9 @@ fn spawn_api(app: &AppHandle, home: &Path, generation: u64) -> Result<(), String
         .current_dir(home)
         .env("PYTHONUNBUFFERED", "1")
         .env("PYTHONIOENCODING", "utf-8")
+        // UTF-8 for every file and pipe, also on Windows (default there: the
+        // ANSI code page, which breaks "Pokémon" and tournament names).
+        .env("PYTHONUTF8", "1")
         .env("POKELAB_DESKTOP", "1")
         .env("UV_PYTHON_INSTALL_DIR", home.join("runtime").join("python"))
         .env("UV_CACHE_DIR", home.join("runtime").join("uv-cache"))

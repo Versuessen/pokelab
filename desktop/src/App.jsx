@@ -6,21 +6,22 @@ import { Button, ICON, Spinner } from "./components/ui.jsx";
 import { UpdateNotice } from "./components/UpdateNotice.jsx";
 import { IconProvider } from "./lib/dex.js";
 import TrainHome from "./screens/TrainHome.jsx";
+import { ErrorBoundary, lazyRetry } from "./components/ErrorBoundary.jsx";
 
 const SCREENS = {
-  training: lazy(() => import("./screens/Training.jsx")),
-  teams: lazy(() => import("./screens/Teams.jsx")),
-  library: lazy(() => import("./screens/Library.jsx")),
-  review: lazy(() => import("./screens/Review.jsx")),
-  help: lazy(() => import("./screens/Help.jsx")),
-  settings: lazy(() => import("./screens/Settings.jsx")),
+  training: lazy(lazyRetry(() => import("./screens/Training.jsx"))),
+  teams: lazy(lazyRetry(() => import("./screens/Teams.jsx"))),
+  library: lazy(lazyRetry(() => import("./screens/Library.jsx"))),
+  review: lazy(lazyRetry(() => import("./screens/Review.jsx"))),
+  help: lazy(lazyRetry(() => import("./screens/Help.jsx"))),
+  settings: lazy(lazyRetry(() => import("./screens/Settings.jsx"))),
   // expert tools
-  xtrain: lazy(() => import("./screens/Train.jsx")),
-  sessions: lazy(() => import("./screens/Sessions.jsx")),
-  plan: lazy(() => import("./screens/Plan.jsx")),
-  activity: lazy(() => import("./screens/Activity.jsx")),
-  setup: lazy(() => import("./screens/Setup.jsx")),
-  team: lazy(() => import("./screens/Team.jsx")),
+  xtrain: lazy(lazyRetry(() => import("./screens/Train.jsx"))),
+  sessions: lazy(lazyRetry(() => import("./screens/Sessions.jsx"))),
+  plan: lazy(lazyRetry(() => import("./screens/Plan.jsx"))),
+  activity: lazy(lazyRetry(() => import("./screens/Activity.jsx"))),
+  setup: lazy(lazyRetry(() => import("./screens/Setup.jsx"))),
+  team: lazy(lazyRetry(() => import("./screens/Team.jsx"))),
 };
 
 /** The lab engine itself is starting (first start: its own Python). */
@@ -79,7 +80,7 @@ function SetupScreen() {
 }
 
 function Shell() {
-  const { screen, engineUp, setup } = useApp();
+  const { screen, params, engineUp, setup, setScreen, backend } = useApp();
   const narrow = useNarrow();
   const [collapsed, setCollapsed] = useState(() => { try { return localStorage.getItem("pokelab.sidebar") === "collapsed"; } catch { return false; } });
   useEffect(() => { try { localStorage.setItem("pokelab.sidebar", collapsed ? "collapsed" : "open"); } catch { /* */ } }, [collapsed]);
@@ -93,9 +94,12 @@ function Shell() {
           <Topbar />
           <div className="content" id="content" tabIndex={-1}>
             {!engineUp ? <Boot /> : !ready ? <SetupScreen /> : (
-              <Suspense fallback={<div className="page"><Spinner /></div>}>
-                {S ? <S key={screen + JSON.stringify(screen === "training" ? {} : {})} /> : <TrainHome />}
-              </Suspense>
+              <ErrorBoundary screen={screen} resetKey={screen + JSON.stringify(params)} version={backend.version}
+                onHome={screen === "home" ? null : () => setScreen("home")}>
+                <Suspense fallback={<div className="page"><Spinner /></div>}>
+                  {S ? <S key={screen} /> : <TrainHome />}
+                </Suspense>
+              </ErrorBoundary>
             )}
           </div>
         </main>
@@ -107,5 +111,9 @@ function Shell() {
 }
 
 export default function App() {
-  return <AppProvider><Shell /></AppProvider>;
+  return (
+    <ErrorBoundary variant="root" screen="app">
+      <AppProvider><Shell /></AppProvider>
+    </ErrorBoundary>
+  );
 }

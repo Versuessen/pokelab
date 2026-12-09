@@ -6,6 +6,9 @@ import "./styles/layout.css";
 import "./styles/components.css";
 import "./styles/pokelab.css";
 import App from "./App.jsx";
+import { installGlobalErrorLog } from "./components/ErrorBoundary.jsx";
+
+installGlobalErrorLog();
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>

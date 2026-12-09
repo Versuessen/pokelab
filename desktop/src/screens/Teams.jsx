@@ -14,20 +14,29 @@ export default function Teams() {
   const [teams, setTeams] = useState(null);
   const [edit, setEdit] = useState(null);
   const [pickFmt, setPickFmt] = useState(false);
-  const load = () => api("GET", "/api/myteams").then(setTeams).catch(() => setTeams([]));
+  const [armed, setArmed] = useState(null);            // team id whose delete button was pressed once
+  const load = () => api("GET", "/api/myteams").then((t) => setTeams(Array.isArray(t) ? t : [])).catch(() => setTeams([]));
   useEffect(() => { load(); }, []);
 
   const save = async () => {
-    const t = await api("PUT", "/api/myteams", edit);
-    setEdit({ ...edit, id: t.id });
-    toast("Team saved", "positive");
-    load();
+    try {
+      const t = await api("PUT", "/api/myteams", edit);
+      setEdit({ ...edit, id: t.id });
+      toast("Team saved", "positive");
+      load();
+    } catch (e) { toast(`The team was not saved: ${e.message}`, "negative", 8000); }
   };
   const train = (t) => {
     setDraft({ ...(draft || {}), format: t.format, team: (t.sets || []).concat(emptyTeam()).slice(0, 6), locks: t.locks || {}, opponents: { kind: "meta", keys: [] }, time: (draft || {}).time || "done" });
     setScreen("home");
   };
-  const del = async (t) => { await api("DELETE", `/api/myteams/${t.id}`); load(); };
+  const del = async (t) => {
+    if (armed !== t.id) { setArmed(t.id); setTimeout(() => setArmed((a) => (a === t.id ? null : a)), 4000); return; }
+    setArmed(null);
+    try { await api("DELETE", `/api/myteams/${t.id}`); toast(`Deleted ${t.name}`, "neutral"); }
+    catch (e) { toast(e.message, "negative"); }
+    load();
+  };
 
   if (edit) {
     return (
@@ -55,7 +64,7 @@ export default function Teams() {
   return (
     <div className="page">
       <Card title="My teams" actions={<Button variant="primary" icon={Plus} onClick={() => setPickFmt(true)}>New team</Button>} flush>
-        {teams && !teams.length ? (
+        {!teams ? <p className="muted" style={{ padding: 16 }}>Loading…</p> : !teams.length ? (
           <EmptyState title="No saved teams yet" center>Build a team here, or save one from the library or from a finished training.</EmptyState>
         ) : (
           <ul className="plainlist">
@@ -63,10 +72,11 @@ export default function Teams() {
               <li key={t.id} className="listrow listrow--actions">
                 <button type="button" className="list-btn listrow" onClick={() => setEdit({ ...t, sets: (t.sets || []).concat(emptyTeam()).slice(0, 6) })}>
                   <TeamStrip species={(t.sets || []).filter(Boolean).map((s) => s.species)} />
-                  <span className="listrow__main"><span>{t.name}</span><span className="muted small">{t.format}</span></span>
+                  <span className="listrow__main"><span>{t.name}</span><span className="muted small">{formatLabel(t.format_name || t.formatName || t.format)}</span></span>
                 </button>
                 <Button variant="ghost" icon={Play} onClick={() => train(t)}>Train</Button>
-                <Button variant="ghost" icon={Trash2} aria-label={`Delete ${t.name}`} onClick={() => del(t)} />
+                <Button variant={armed === t.id ? "danger" : "ghost"} icon={Trash2} aria-label={armed === t.id ? `Press again to delete ${t.name}` : `Delete ${t.name}`}
+                  onClick={() => del(t)}>{armed === t.id ? "Press again to delete" : null}</Button>
               </li>
             ))}
           </ul>

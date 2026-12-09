@@ -239,3 +239,22 @@
 
 .listrow .chip, .fmtpick .chip { font-family: var(--font-sans); letter-spacing: 0; }
 .tsrow.is-changed .tsrow__title { color: inherit; }
+
+/* ---- error boundary ------------------------------------------------------ */
+.crash--root { min-height: 100vh; display: grid; place-items: center; padding: 32px; background: var(--bg-app); }
+.crash__card { max-width: 720px; display: grid; gap: 10px; }
+.crash__msg { padding: 8px 10px; border-radius: 8px; background: var(--surface-2, rgba(127,127,127,.12)); overflow-wrap: anywhere; }
+.crash__details pre { max-height: 260px; overflow: auto; white-space: pre-wrap; }
+
+/* hints are prose for end users, not code */
+.field__hint { font-family: inherit; font-size: var(--fs-small); line-height: 1.4; }
+.form-grid { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.field .segmented { flex-wrap: nowrap; width: max-content; }
+
+/* every dialog can be closed with a visible button (and Escape) */
+.dialog { position: relative; }
+.dialog__content { display: contents; }
+.dialog__close { position: absolute; top: 12px; right: 12px; z-index: 2; }
+.dialog > .dialog__title { padding-right: 36px; }
+.dialog:focus { outline: none; }
+.sloted__head { padding-right: 40px; }

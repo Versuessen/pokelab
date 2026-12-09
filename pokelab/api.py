@@ -58,7 +58,7 @@ class Task:
         self.session: str | None = None
         self.outputs: list[str] = []
         self.lock = threading.Lock()
-        env = dict(os.environ, PYTHONUNBUFFERED="1", PYTHONIOENCODING="utf-8")
+        env = dict(os.environ, PYTHONUNBUFFERED="1", PYTHONIOENCODING="utf-8", PYTHONUTF8="1")
         kw = ({"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP | 0x08000000}
               if IS_WIN else {"start_new_session": True})
         self.proc = subprocess.Popen([sys.executable, str(ROOT / "pokelab.py"), *argv],
@@ -257,8 +257,16 @@ def _mark_stale(d: dict, max_age_s: float = 900) -> dict:
         age = (datetime.now(timezone.utc) - datetime.fromisoformat(d["updated_at"])).total_seconds()
     except (KeyError, TypeError, ValueError):
         age = 0
-    if d.get("status") == "running" and age > max_age_s:
-        d["status"] = "stale"
+    if d.get("status") == "running":
+        sid = d.get("session_id") or d.get("id")
+        cur = CURRENT
+        mine = [t for t in (cur.tasks.values() if cur is not None else [])
+                if t.session == sid or (sid and sid in t.argv)]
+        owned = any(t.proc.poll() is None for t in mine)
+        # Its process ended here (stopped, crashed): interrupted now. Not run by this app
+        # (closed, restarted): interrupted after 5 min without news.
+        if age > max_age_s or (cur is not None and not owned and (mine or age > 300)):
+            d["status"] = "stale"
     return d
 
 

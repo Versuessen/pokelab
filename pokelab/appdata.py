@@ -14,6 +14,7 @@ import json
 import re
 import threading
 import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -186,9 +187,23 @@ def export(sets: list[dict]) -> str:
 
 # --------------------------------------------------------------------- icons
 def _get(url: str, timeout: float = 60) -> bytes:
-    req = urllib.request.Request(url, headers={"User-Agent": "PokeLab (local team lab)"})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return r.read()
+    """GET with the system's certificates, falling back to certifi's bundle
+    (some Python builds cannot read the operating system's store)."""
+    import ssl
+    req = urllib.request.Request(url, headers={"User-Agent": "PokeLab (local team lab; +https://github.com/Versuessen/pokelab)"})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.read()
+    except (ssl.SSLError, urllib.error.URLError) as exc:
+        if not isinstance(exc, ssl.SSLError) and not isinstance(getattr(exc, "reason", None), ssl.SSLError):
+            raise
+        try:
+            import certifi
+        except ImportError:
+            raise exc from None
+        ctx = ssl.create_default_context(cafile=certifi.where())
+        with urllib.request.urlopen(req, timeout=timeout, context=ctx) as r:
+            return r.read()
 
 
 def parse_icon_index(js: str) -> dict[str, int]:
@@ -231,7 +246,30 @@ def icon_map() -> dict:
 
 
 def icons_ready() -> bool:
-    return all((ICON_DIR / f).exists() for f in (ICON_SHEET, ITEM_SHEET, "icon-index.json"))
+    return all((ICON_DIR / f).exists() and (ICON_DIR / f).stat().st_size > 0
+               for f in (ICON_SHEET, ITEM_SHEET, "icon-index.json"))
+
+
+ICON_STATE: dict = {"error": None, "tried_at": 0.0, "running": False}
+
+
+def ensure_icons_async(min_gap_s: float = 90) -> None:
+    """Retry a failed icon download in the background (at most every `min_gap_s`)."""
+    if icons_ready() or ICON_STATE["running"] or time.time() - ICON_STATE["tried_at"] < min_gap_s:
+        return
+
+    def run():
+        try:
+            ensure_icons(log=lambda m: None)
+        except Exception:  # noqa: BLE001  (recorded in ICON_STATE)
+            pass
+    threading.Thread(target=run, daemon=True, name="icons").start()
+
+
+def icon_sheet(name: str) -> bytes:
+    if name not in (ICON_SHEET, ITEM_SHEET):
+        raise ValueError("unknown icon sheet")
+    return (ICON_DIR / name).read_bytes()
 
 
 def ensure_icons(log=print, max_age_days: float = 30) -> None:
@@ -243,13 +281,31 @@ def ensure_icons(log=print, max_age_days: float = 30) -> None:
     if fresh:
         return
     log("downloading Pokémon and item icons from Showdown")
-    for name in (ICON_SHEET, ITEM_SHEET):
-        data = _get(SPRITES + name)
-        if not data.startswith(b"\x89PNG"):
-            raise ValueError(f"{name}: not a PNG")
-        (ICON_DIR / name).write_bytes(data)
-    idx = parse_icon_index(_get(DEX_DATA_JS).decode("utf-8", "replace"))
-    idx_p.write_text(json.dumps(idx), "utf-8")
+    ICON_STATE.update(running=True, tried_at=time.time())
+    try:
+        got = {}
+        for name in (ICON_SHEET, ITEM_SHEET):
+            data = _get(SPRITES + name)
+            if not data.startswith(b"\x89PNG") or b"IEND" not in data[-64:]:
+                raise ValueError(f"{name}: incomplete or not a PNG ({len(data)} bytes)")
+            got[name] = data
+        idx = parse_icon_index(_get(DEX_DATA_JS).decode("utf-8", "replace"))
+        for name, data in got.items():          # all or nothing, never a half-written sheet
+            tmp = ICON_DIR / (name + ".part")
+            tmp.write_bytes(data)
+            tmp.replace(ICON_DIR / name)
+        tmp = ICON_DIR / "icon-index.json.part"
+        tmp.write_text(json.dumps(idx), "utf-8")
+        tmp.replace(idx_p)
+        ICON_STATE["error"] = None
+    except Exception as exc:  # noqa: BLE001
+        ICON_STATE["error"] = f"{type(exc).__name__}: {exc}"
+        if icons_ready():                       # old icons still there: keep using them
+            log(f"icon refresh failed ({exc}); keeping the previous icons")
+            return
+        raise
+    finally:
+        ICON_STATE["running"] = False
     # pools carry icon numbers: recompute them with the new index
     for p in (APP_DIR / "pools").glob("*/*.json"):
         p.unlink()

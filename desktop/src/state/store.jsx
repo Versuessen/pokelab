@@ -58,9 +58,16 @@ export function AppProvider({ children }) {
   useEffect(() => {
     let un = () => {};
     let alive = true;
-    backendInfo().then((b) => alive && setBackend(b));
-    onBackendEvent((b) => setBackend(b)).then((f) => { un = f; });
-    const iv = setInterval(() => backendInfo().then((b) => alive && setBackend(b)), 3000);
+    // Only re-render when something the window shows changed (not on every poll).
+    const take = (b) => alive && b && setBackend((old) => {
+      const same = old.phase === b.phase && old.port === b.port && old.error === b.error &&
+        (old.log?.length || 0) === (b.log?.length || 0) && old.version === b.version;
+      return same ? old : b;
+    });
+    const poll = () => backendInfo().then(take).catch(() => {});
+    poll();
+    onBackendEvent(take).then((f) => { un = f; }).catch(() => {});
+    const iv = setInterval(poll, 3000);
     return () => { alive = false; un(); clearInterval(iv); };
   }, []);
   const engineUp = backend.phase === "running";
@@ -105,19 +112,23 @@ export function AppProvider({ children }) {
       // pick up tasks started elsewhere (another window, before a reload)
       try {
         const all = await api("GET", "/api/tasks");
-        setTasks((m) => {
-          const n = { ...m };
-          for (const t of all) if (!n[t.id]) n[t.id] = { ...t, lines: [] };
-          return n;
-        });
+        if (Array.isArray(all) && all.some((t) => !tasksRef.current[t.id])) {
+          setTasks((m) => {
+            const n = { ...m };
+            for (const t of all) if (!n[t.id]) n[t.id] = { ...t, lines: [] };
+            return n;
+          });
+        }
       } catch { /* ignore */ }
       for (const t of Object.values(tasksRef.current)) {
-        if (!["running", "stopping"].includes(t.status) && t.lines?.length && t.fetched) continue;
+        if (!["running", "stopping"].includes(t.status) && t.fetched) continue;   // finished and read once
         try {
           const u = await api("GET", `/api/tasks/${t.id}?since=${t.seq_seen || 0}`);
+          const unchanged = t.fetched && !(u.lines || []).length && u.status === t.status && u.session === t.session;
+          if (unchanged) continue;
           setTasks((m) => {
             const old = m[t.id] || t;
-            const lines = [...(old.lines || []), ...u.lines].slice(-3000);
+            const lines = [...(old.lines || []), ...(u.lines || [])].slice(-3000);
             if (old.status === "running" && u.status !== "running" && u.status !== "stopping") {
               toast(`${u.title}: ${u.status === "done" ? "finished" : u.status}`,
                 u.status === "done" ? "positive" : u.status === "stopped" ? "neutral" : "negative", 6000);

@@ -107,6 +107,23 @@ def trainings_view() -> list[dict]:
     return out
 
 
+def log_client_error(b: dict) -> dict:
+    """A crash in the app window, appended to data/logs/ui-errors.log (kept small)."""
+    import datetime
+    from pathlib import Path
+    d = Path(__file__).resolve().parent.parent / "data" / "logs"
+    d.mkdir(parents=True, exist_ok=True)
+    p = d / "ui-errors.log"
+    if p.exists() and p.stat().st_size > 512_000:
+        p.replace(d / "ui-errors.old.log")
+    fields = {k: str(b.get(k) or "")[:4000] for k in ("kind", "screen", "message", "stack", "component", "agent")}
+    with p.open("a", encoding="utf-8") as f:
+        f.write(f"--- {datetime.datetime.now().isoformat(timespec='seconds')} {fields['kind']} "
+                f"screen={fields['screen']}\n{fields['message']}\n{fields['stack']}\n{fields['component']}\n"
+                f"{fields['agent']}\n")
+    return {"logged": str(p)}
+
+
 def training_view(sid: str, since_event: int = 0) -> dict:
     from . import appdata, autotrain
     from . import session as sm
@@ -239,6 +256,16 @@ def myteams_list(fmt: str | None = None) -> list[dict]:
         if fmt and d.get("format") != fmt:
             continue
         out.append({"id": p.stem, **d})
+    names = {}
+    for t in out:
+        f = t.get("format") or ""
+        if f not in names:
+            try:
+                from . import appdata
+                names[f] = appdata.format_meta(f)["name"]
+            except Exception:  # noqa: BLE001  (unknown or retired format: show its id)
+                names[f] = f
+        t["format_name"] = names[f]
     return out
 
 
@@ -273,9 +300,23 @@ def route(method: str, path: str, q: dict, body) -> tuple[int, object] | None:
         return 200, bootstrap.start(force=True)
     if method == "GET" and path == "/api/formats":
         return 200, formats_view()
+    if method == "POST" and path == "/api/client-error":
+        return 200, log_client_error(body() or {})
     if method == "GET" and path == "/api/iconmap":
-        return 200, {**appdata.icon_map(), "ready": appdata.icons_ready(),
-                     "dir": str(appdata.ICON_DIR)}
+        appdata.ensure_icons_async()
+        ready = appdata.icons_ready()
+        ver = int((appdata.ICON_DIR / appdata.ICON_SHEET).stat().st_mtime) if ready else 0
+        return 200, {**appdata.icon_map(), "ready": ready, "version": ver,
+                     "error": None if ready else appdata.ICON_STATE["error"],
+                     "downloading": appdata.ICON_STATE["running"]}
+    if method == "GET" and path.startswith("/api/icon-sheet/"):
+        import base64
+        name = path.rsplit("/", 1)[1]
+        return 200, {"name": name, "png": base64.b64encode(appdata.icon_sheet(name)).decode("ascii")}
+    if method == "POST" and path == "/api/icons/retry":
+        appdata.ICON_STATE["tried_at"] = 0
+        appdata.ensure_icons_async()
+        return 200, {"started": True}
     if method == "GET" and path == "/api/pool":
         return 200, appdata.pool(arg("format"))
     if method == "GET" and path == "/api/movepool":

@@ -11,14 +11,31 @@ import { useApi, pct } from "../components/lab.jsx";
 import { Button, Card, Dialog, ICON, Notice, Segmented } from "../components/ui.jsx";
 import { changedCount, TrainingSettings, useSettingDefs } from "../components/TrainingSettings.jsx";
 
+const DEFAULT_DRAFT = { format: "gen9championsbssregmd", team: emptyTeam(), locks: {}, opponents: { kind: "meta", keys: [] }, time: "done", settings: null };
+
+/** A draft saved by this or an older version, with every field present and of the right shape. */
+function normalizeDraft(draft) {
+  const d = { ...DEFAULT_DRAFT, ...(draft && typeof draft === "object" ? draft : {}) };
+  if (typeof d.format !== "string" || !d.format) d.format = DEFAULT_DRAFT.format;
+  d.team = Array.isArray(d.team) ? d.team.map((x) => (x && typeof x === "object" && x.species ? x : null)) : emptyTeam();
+  if (!d.team.length) d.team = emptyTeam();
+  d.locks = d.locks && typeof d.locks === "object" ? d.locks : {};
+  const o = d.opponents && typeof d.opponents === "object" ? d.opponents : {};
+  d.opponents = { kind: o.kind === "teams" ? "teams" : "meta", keys: Array.isArray(o.keys) ? o.keys : [] };
+  if (!["done", "1h", "8h"].includes(d.time)) d.time = "done";
+  if (d.settings && typeof d.settings !== "object") d.settings = null;
+  return d;
+}
+
 const TIME = [["done", "Until it's done"], ["1h", "About 1 hour"], ["8h", "Overnight (8 h)"]];
 const TIME_S = { done: 12 * 3600, "1h": 3600, "8h": 8 * 3600 };
 
 export default function TrainHome() {
   const { draft, setDraft, startTask, setScreen, toast } = useApp();
-  const d = draft || { format: "gen9championsbssregmd", team: emptyTeam(), locks: {}, opponents: { kind: "meta", keys: [] }, time: "done" };
-  const set = (k, v) => setDraft({ ...d, [k]: typeof v === "function" ? v(d[k]) : v });
-  const { pool } = usePool(d.format);
+  const d = normalizeDraft(draft);
+  // Functional update: several fields may change in one click (team and locks), each on the latest draft.
+  const set = (k, v) => setDraft((old) => { const cur = normalizeDraft(old); return { ...cur, [k]: typeof v === "function" ? v(cur[k]) : v }; });
+  const { pool, error: poolError, retry: retryPool } = usePool(d.format);
   const [step, setStep] = useState(d.format ? 2 : 1);
   const [libOpen, setLibOpen] = useState(false);
   const [mineOpen, setMineOpen] = useState(false);
@@ -27,7 +44,7 @@ export default function TrainHome() {
   const [showSettings, setShowSettings] = useState(false);
   const defs = useSettingDefs();
   const nChanged = changedCount(defs, d.settings);
-  const size = pool?.format?.maxTeamSize || 6;
+  const size = Math.min(6, pool?.format?.maxTeamSize || 6);
   const filled = d.team.filter(Boolean).length;
 
   const start = async () => {
@@ -59,7 +76,9 @@ export default function TrainHome() {
               <Button icon={Library} onClick={() => setLibOpen(true)}>Start from a library team</Button>
               <Button icon={BookMarked} onClick={() => setMineOpen(true)}>Start from my teams</Button>
             </div>
-            {pool && <TeamEditor format={d.format} team={d.team} setTeam={(f) => set("team", f)} locks={d.locks} setLocks={(f) => set("locks", f)} />}
+            {pool ? <TeamEditor format={d.format} team={d.team} setTeam={(f) => set("team", f)} locks={d.locks} setLocks={(f) => set("locks", f)} />
+              : poolError ? <Notice tone="warn">The Pokémon of this format could not be loaded ({poolError}). <button type="button" className="linkbtn" onClick={retryPool}>Try again</button></Notice>
+                : <p className="muted">Loading the Pokémon of this format…</p>}
             <div className="actions" style={{ marginTop: 14 }}><Button variant="primary" onClick={() => setStep(3)}>Next</Button></div>
           </Step>
           <Step n={3} title="Opponents and time" open={step === 3} onOpen={() => setStep(3)}
@@ -151,8 +170,9 @@ function MyTeamsDialog({ open, format, onClose, onPick }) {
 function Trainings() {
   const { setScreen, running } = useApp();
   const { data } = useApi("/api/trainings", [running.length], { every: 5000 });
-  const list = data || [];
-  if (!list.length) {
+  const list = Array.isArray(data) ? data : [];
+  const preparing = running.filter((t) => t.kind === "auto" && !t.session);
+  if (!list.length && !preparing.length) {
     return (
       <div className="hero">
         <Sparkles {...ICON} size={22} aria-hidden="true" />
@@ -166,13 +186,26 @@ function Trainings() {
   return (
     <Card title="Your trainings" flush>
       <ul className="plainlist">
+        {preparing.map((t) => (
+          <li key={t.id}>
+            <button type="button" className="list-btn listrow" onClick={() => setScreen("training", { task: t.id })}>
+              <TeamStrip species={[]} />
+              <span className="listrow__main">
+                <span>New training</span>
+                <span className="muted small">Preparing: reading the format and choosing opponents</span>
+              </span>
+              <span className="chip chip--info">Preparing…</span>
+              <span className="num listrow__wr" />
+            </button>
+          </li>
+        ))}
         {list.slice(0, 8).map((t) => (
           <li key={t.session_id}>
             <button type="button" className="list-btn listrow" onClick={() => setScreen("training", { id: t.session_id })}>
-              <TeamStrip species={t.species} />
+              <TeamStrip species={t.species || []} />
               <span className="listrow__main">
                 <span>{t.format_name ? formatLabel(t.format_name) : t.format}</span>
-                <span className="muted small">{new Date(t.created_at).toLocaleString()}</span>
+                <span className="muted small">{t.created_at ? new Date(t.created_at).toLocaleString() : ""}</span>
               </span>
               <span className={`chip chip--${t.status === "done" ? "pos" : t.status === "running" ? "info" : "neutral"}`}>
                 {t.status === "done" ? "Finished" : t.status === "running" ? "Training…" : t.status === "stale" ? "Interrupted" : "Paused"}

@@ -1,10 +1,9 @@
 // Pokédex data and pixel icons for the team builder, library and results.
 //
 // Icons are Showdown's own menu sprites, downloaded by the backend into the
-// data folder on first start. In the app they are read through Tauri's asset
-// protocol (no network); in a browser dev session through the local API.
+// data folder on first start (and retried in the background if that failed).
 import { createContext, createElement, useContext, useEffect, useState } from "react";
-import { api, inTauri } from "./api.js";
+import { api } from "./api.js";
 
 export const toID = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
 
@@ -18,36 +17,46 @@ export const TYPE_COLOR = {
   Dark: "#624d4e", Steel: "#60a1b8", Fairy: "#ef70ef", Stellar: "#40b5a5",
 };
 
-const qs = typeof location !== "undefined" ? new URLSearchParams(location.search) : new URLSearchParams();
-
-async function fileUrl(dir, name) {
-  if (inTauri) {
-    const { convertFileSrc } = await import("@tauri-apps/api/core");
-    return convertFileSrc(`${dir}/${name}`);
-  }
-  return `http://127.0.0.1:${qs.get("api")}/files/icons/${name}?token=${qs.get("token")}`;
+// Icon sheets come through the same channel as all other data (no file paths,
+// no asset protocol) and are kept as in-memory blob: URLs.
+async function sheetUrl(name) {
+  const r = await api("GET", `/api/icon-sheet/${name}`);
+  const bin = atob(r.png);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return URL.createObjectURL(new Blob([bytes], { type: "image/png" }));
 }
 
-const IconCtx = createContext({ species: {}, items: {}, sheet: null, itemSheet: null });
+const EMPTY_ICONS = { species: {}, items: {}, sheet: null, itemSheet: null, error: null, downloading: false };
+const IconCtx = createContext(EMPTY_ICONS);
 export const useIcons = () => useContext(IconCtx);
 
-/** Loads the icon map once the backend is ready (and again when icons arrive). */
+/** Loads the icon map once the backend is ready, and keeps asking while the
+ *  icons are still downloading (the backend retries a failed download). */
 export function IconProvider({ ready, children }) {
-  const [v, setV] = useState({ species: {}, items: {}, sheet: null, itemSheet: null });
+  const [v, setV] = useState(EMPTY_ICONS);
   useEffect(() => {
     if (!ready) return;
-    let stop = false;
+    let stop = false, timer, version = -1, urls = [];
     const load = async () => {
       try {
         const m = await api("GET", "/api/iconmap");
-        const sheet = m.ready ? await fileUrl(m.dir, "pokemonicons-sheet.png") : null;
-        const itemSheet = m.ready ? await fileUrl(m.dir, "itemicons-sheet.png") : null;
-        if (!stop) setV({ species: m.species || {}, items: m.items || {}, sheet, itemSheet });
-        if (!m.ready && !stop) setTimeout(load, 5000);
-      } catch { if (!stop) setTimeout(load, 4000); }
+        if (stop) return;
+        if (m.ready && m.version !== version) {
+          const [sheet, itemSheet] = await Promise.all([sheetUrl("pokemonicons-sheet.png"), sheetUrl("itemicons-sheet.png")]);
+          if (stop) { URL.revokeObjectURL(sheet); URL.revokeObjectURL(itemSheet); return; }
+          urls.forEach((u) => URL.revokeObjectURL(u));
+          urls = [sheet, itemSheet];
+          version = m.version;
+          setV({ species: m.species || {}, items: m.items || {}, sheet, itemSheet, error: null, downloading: false });
+        } else if (!m.ready) {
+          setV((o) => ({ ...o, species: m.species || {}, items: m.items || {}, error: m.error || null, downloading: !!m.downloading }));
+        }
+        timer = setTimeout(load, m.ready ? 10 * 60_000 : 6000);
+      } catch { if (!stop) timer = setTimeout(load, 5000); }
     };
     load();
-    return () => { stop = true; };
+    return () => { stop = true; clearTimeout(timer); urls.forEach((u) => URL.revokeObjectURL(u)); };
   }, [ready]);
   return createElement(IconCtx.Provider, { value: v }, children);
 }
@@ -67,23 +76,25 @@ const movepools = new Map();
 export function usePool(format) {
   const [pool, setPool] = useState(() => pools.get(format) || null);
   const [error, setError] = useState(null);
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     if (!format) return;
-    if (pools.has(format)) { setPool(pools.get(format)); return; }
+    if (pools.has(format)) { setPool(pools.get(format)); setError(null); return; }
     let stop = false;
     setPool(null);
+    setError(null);
     api("GET", `/api/pool?format=${encodeURIComponent(format)}`)
       .then((p) => {
-        const bySpecies = Object.fromEntries(p.species.map((s) => [s.name, s]));
-        const byItem = Object.fromEntries(p.items.map((i) => [i.name, i]));
-        const v = { ...p, bySpecies, byItem };
+        const bySpecies = Object.fromEntries((p.species || []).map((s) => [s.name, s]));
+        const byItem = Object.fromEntries((p.items || []).map((i) => [i.name, i]));
+        const v = { species: [], items: [], natures: [], types: [], ...p, format: p.format || {}, bySpecies, byItem };
         pools.set(format, v);
         if (!stop) setPool(v);
       })
       .catch((e) => !stop && setError(e.message));
     return () => { stop = true; };
-  }, [format]);
-  return { pool, error };
+  }, [format, attempt]);
+  return { pool, error, retry: () => setAttempt((n) => n + 1) };
 }
 
 export async function getMovepool(format, species) {

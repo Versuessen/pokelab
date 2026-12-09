@@ -25,6 +25,7 @@ import re
 import sqlite3
 import threading
 import time
+import unicodedata
 import urllib.parse
 import urllib.request
 from collections import Counter, defaultdict
@@ -73,7 +74,26 @@ def connect() -> sqlite3.Connection:
     con.row_factory = sqlite3.Row
     con.execute("PRAGMA journal_mode=WAL")
     con.executescript(SCHEMA)
+    _migrate(con)
     return con
+
+
+def _migrate(con: sqlite3.Connection) -> None:
+    """One-time fixes of rows written by older versions (tracked by user_version)."""
+    v = con.execute("PRAGMA user_version").fetchone()[0]
+    if v < 1:
+        # tournament team names: plain letters (NFKC) and no "#None" placing
+        for key, name in con.execute("SELECT team_key, name FROM teams WHERE name IS NOT NULL "
+                                     "AND source LIKE '%tournament%'").fetchall():
+            new = unicodedata.normalize("NFKC", name).replace(", #None", "")
+            if new != name:
+                con.execute("UPDATE teams SET name=? WHERE team_key=?", (new, key))
+        for tid, name in con.execute("SELECT id, name FROM tournaments").fetchall():
+            new = unicodedata.normalize("NFKC", name or "")
+            if new != name:
+                con.execute("UPDATE tournaments SET name=? WHERE id=?", (new, tid))
+        con.execute("PRAGMA user_version=1")
+        con.commit()
 
 
 def team_key(fmt: str, species: list[str]) -> str:
@@ -392,7 +412,7 @@ def store_tournaments(con, fmt: str, fmt_name: str, log=print, get=None,
                 "ELSE teams.source || '+tournament' END",
                 (key, fmt, json.dumps(sorted(species)), "tournament",
                  f"{r.get('name') or r.get('player')}: {rec.get('wins', 0)}-{rec.get('losses', 0)}"
-                 + (f", #{r['placing']}" if r.get("placing") else "") + f" at {tname}",
+                 + (f", #{r['placing']}" if str(r.get("placing") or "").isdigit() else "") + f" at {tname}",
                  r.get("player") or "", json.dumps(sets),
                  date, date))
             con.execute("INSERT OR REPLACE INTO results VALUES (?,?,?,?,?,?,?)",
@@ -423,6 +443,16 @@ def _source_done(con, fmt: str, source: str) -> None:
 
 
 # --------------------------------------------------------------------- crawl
+def crawl_active(fmt: str, within_s: float = 90) -> bool:
+    """True while some process (the app's library or a training) is reading
+    replays of this format: it touches a heartbeat after every replay."""
+    con = connect()
+    try:
+        return not _source_due(con, fmt, "crawl-heartbeat", within_s)
+    finally:
+        con.close()
+
+
 _crawling: dict[str, threading.Thread] = {}
 _status_lock = threading.Lock()
 
@@ -446,6 +476,7 @@ def crawl(fmt: str, target: int = TARGET_REPLAYS, log=print, stop: threading.Eve
     added = 0
     try:
         _set_status(con, fmt, status="running", error=None)
+        _source_done(con, fmt, "crawl-heartbeat")
         row = con.execute("SELECT samples_at FROM crawl WHERE format=?", (fmt,)).fetchone()
         if not row or not row["samples_at"] or time.time() - row["samples_at"] > 86400:
             store_samples(con, fmt, log=log)
@@ -465,11 +496,15 @@ def crawl(fmt: str, target: int = TARGET_REPLAYS, log=print, stop: threading.Eve
         def count():
             return con.execute("SELECT COUNT(*) FROM replays WHERE format=?", (fmt,)).fetchone()[0]
 
+        start_count = count()
+
         def take(page) -> tuple[int, bool]:
             nonlocal added
             hit_known = False
             for meta in page:
                 if stop is not None and stop.is_set():
+                    return added, True
+                if start_count < target <= count():   # first index of a format: stop at the target
                     return added, True
                 if meta.get("private") or meta.get("password"):
                     continue
@@ -486,7 +521,11 @@ def crawl(fmt: str, target: int = TARGET_REPLAYS, log=print, stop: threading.Eve
                                 (meta["id"], fmt, int(meta.get("uploadtime") or 0), meta.get("rating")))
                     log(f"[library] {meta['id']}: {exc}")
                 con.commit()
-                _set_status(con, fmt, replays=count())
+                n = count()
+                _set_status(con, fmt, replays=n)
+                _source_done(con, fmt, "crawl-heartbeat")
+                if added % 10 == 0:
+                    log(f"[library] read {min(n, target)} of {target} replays")
                 time.sleep(PAUSE_S)
             return added, hit_known
 
@@ -497,7 +536,7 @@ def crawl(fmt: str, target: int = TARGET_REPLAYS, log=print, stop: threading.Eve
             if not page:
                 break
             _, known = take(page)
-            if known or (stop is not None and stop.is_set()):
+            if known or (stop is not None and stop.is_set()) or start_count < target <= count():
                 break
             before = min(int(m["uploadtime"]) for m in page)
             time.sleep(PAUSE_S)
@@ -517,8 +556,12 @@ def crawl(fmt: str, target: int = TARGET_REPLAYS, log=print, stop: threading.Eve
                           (fmt,)).fetchone()
         _set_status(con, fmt, status="done", last_run=int(time.time()), replays=count(),
                     oldest=rng[0] or 0, newest=rng[1] or 0)
+        con.execute("DELETE FROM sources WHERE format=? AND source='crawl-heartbeat'", (fmt,))
+        con.commit()
     except Exception as exc:
         _set_status(con, fmt, status="failed", error=str(exc)[:300], last_run=int(time.time()))
+        con.execute("DELETE FROM sources WHERE format=? AND source='crawl-heartbeat'", (fmt,))
+        con.commit()
         log(f"[library] crawl {fmt} failed: {exc}")
     finally:
         con.close()
@@ -530,7 +573,7 @@ def ensure(fmt: str, log=print, force: bool = False) -> dict:
     st = crawl_status(fmt)
     with _status_lock:
         t = _crawling.get(fmt)
-        if t and t.is_alive():
+        if (t and t.is_alive()) or crawl_active(fmt):      # here, or in a training's process
             return {**st, "status": "running"}
         if st.get("status") == "running" and time.time() - int(st.get("last_run") or 0) > 3600:
             st["status"] = "interrupted"          # a crawl in a process that ended

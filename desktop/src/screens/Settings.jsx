@@ -5,6 +5,7 @@ import { useApp } from "../state/store.jsx";
 import { Button, Card, Checkbox, Field, Input, Segmented, Select } from "../components/ui.jsx";
 import { PageHeader } from "../components/Shell.jsx";
 import { useApi } from "../components/lab.jsx";
+import { useIcons } from "../lib/dex.js";
 
 const POLICY_HINT = "engine[:agent][@key=value]: scripted, foulplay, metamon:Abra, metamon:Kakuna@temperature=0.8";
 
@@ -27,7 +28,8 @@ export default function Settings() {
             <Field label="Theme"><Segmented value={theme} onChange={setTheme} options={[["system", "System"], ["dark", "Dark"], ["light", "Light"]]} /></Field>
             <Field label="Updates" hint="PokeLab also checks on every start"><Button icon={RefreshCw} onClick={() => window.dispatchEvent(new Event("pokelab:check-updates"))}>Check for updates</Button></Field>
             <Field label="Data folder" hint="Teams, trainings, reports">
-              <Button icon={FolderOpen} onClick={() => status && openPath(status.root)}>Open folder</Button></Field>
+              <Button icon={FolderOpen} disabled={!status?.root} onClick={() => openPath(status.root).catch((e) => toast(`Could not open the folder: ${e?.message || e}`, "negative"))}>Open folder</Button></Field>
+            <Field label="Pokémon icons" hint="Showdown's pixel icons, downloaded once and refreshed monthly"><IconStatus /></Field>
             <Field label="Battle simulator" hint="Pokémon Showdown, kept up to date automatically so new formats appear">
               <span className="small">{(setup?.steps || []).find((x) => x.name === "showdown")?.detail || "–"}{setup?.update ? ` · update ${setup.update.commit} ready (applies at next start)` : ""}</span></Field>
           </div>
@@ -58,5 +60,18 @@ export default function Settings() {
         </>}
       </div>
     </div>
+  );
+}
+
+function IconStatus() {
+  const { sheet, error, downloading } = useIcons();
+  const [asked, setAsked] = useState(false);
+  if (sheet) return <span className="small">Ready</span>;
+  const retry = () => { setAsked(true); setTimeout(() => setAsked(false), 10000); api("POST", "/api/icons/retry").catch(() => {}); };
+  return (
+    <span className="small">
+      {downloading || asked ? "Downloading…" : error ? <>Not downloaded yet ({error}). </> : "Not downloaded yet. "}
+      {!downloading && !asked && <button type="button" className="linkbtn" onClick={retry}>Try again</button>}
+    </span>
   );
 }

@@ -1,8 +1,15 @@
-- Formats · Doubles are here: every Showdown doubles format can now be trained, including Pokémon Champions VGC Reg M-D, older VGC regulations and 2v2 Doubles. Bring-6-pick-4 works like in the real game.
-- Bots · A new doubles brain for the bots. It aims spread moves without hitting its partner, focuses fire to knock Pokémon out, protects when threatened, uses Fake Out on the first turn, sets up Tailwind or Trick Room when it helps, backs a strong partner with Helping Hand and redirects attacks with Follow Me. Against the same opponents it is as strong in doubles as the singles bot is in singles, and just as fast.
-- Game plan · In doubles, How to play it now recommends a lead pair (for example Incineroar + Sneasler) for each common opponent instead of a single Pokémon.
-- Train · Training settings with simple − and + buttons and a bar for each setting. Rewards decide what counts as a good result: winning, clean wins, fast wins, popular opponents and hard matchups. Training settings decide how it searches: certainty, small improvements, unusual options, patience and keeping your Pokémon. Every setting has an ⓘ that explains what more or less of it does, and Reset (press twice) brings back the defaults.
-- Train · Not happy with a finished team? Change the settings on the training's page and press Continue training with these settings: it carries on from the best team. A running training applies new settings after its current battles.
-- Results · The headline win rate stays the plain win rate against opponents the training never used, whatever the reward settings, so results stay comparable.
-- Library · Tournament teams for VGC formats: complete open team sheets of every player in recent online tournaments (Limitless), with their record and placing, next to public replays and Smogon sample teams. Pick Tournament teams to see only those.
-- Library · Formats that just started (like Reg M-D) learn even more about how they are played, because tournament team sheets show complete sets.
+- App · No more dark empty screens: if a screen ever runs into a problem, it now shows what went wrong with Try again, Back to Train and Copy details, and the rest of the app keeps working. The details are also saved to logs/ui-errors.log in the data folder.
+- Icons · Pokémon and item icons now reach the window through the app's own connection instead of a file link, which failed on some Windows setups. A failed icon download is retried in the background, a half-finished download never replaces working icons, and Settings shows the icon status with Try again.
+- Train · The first training of a new format no longer reads up to a thousand replays before it starts: it stops at 150, and the Preparing card shows what it is doing and how many replays are read. A training that is still preparing now shows up under Your trainings.
+- Train · Trainings no longer stop with an error when they try a Pokémon seen in replays only in its Mega form (for example Metagross-Mega): it becomes Metagross with its Mega Stone. A single change that cannot be built is skipped instead of ending the whole training.
+- Train · A training whose process ended (closed app, crash) no longer shows as Training… for up to 15 minutes, and a training stopped by an error says so on its page, with the error and Continue training.
+- Train · Pasting a Showdown team, Clear and removing a Pokémon work again (the team could jump back to its previous state).
+- Train · Custom-game formats show six team slots instead of twenty-four.
+- Library · Tournament teams are labelled as tournament teams, the detail shows their best placings, and Refresh reloads the list. Old tournament names in fancy letters and "#None" placings are cleaned up.
+- Library · The library and a training of the same format no longer read the same replays twice at the same time.
+- Formats · Searching formats matches the start of words, so "OU" finds the OU formats instead of every Doubles format, and the formats keep Showdown's own order with Featured Tiers first.
+- My teams · Delete asks for a second press, saving shows an error if it fails, and teams show the format name.
+- Dialogs · Every dialog has a close button, and Escape closes it even when nothing inside is selected.
+- Windows · The lab engine runs in UTF-8 mode, so names with accents (Pokémon, Flabébé) and tournament names read and write correctly.
+- Speed · The window no longer redraws everything every second and a half while nothing changes, and finished tasks are no longer asked for news forever.
+- Sidebar · Tooltips only appear when the sidebar is collapsed; with labels visible they covered the next item.

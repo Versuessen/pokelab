@@ -36,6 +36,7 @@ import json
 import math
 import random
 import re
+import time
 import uuid
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
@@ -307,6 +308,28 @@ class Knowledge:
         return out
 
     # ------------------------------------------------------------ completion
+    def team_forme(self, sp: str) -> tuple[str | None, str | None]:
+        """A battle-only forme seen in replays ("Metagross-Mega", "Charizard-Mega-X",
+        "Groudon-Primal") -> (the species a team lists, the item that changes it)."""
+        parts = str(sp or "").split("-")
+        for cut in range(len(parts) - 1, 0, -1):
+            base = "-".join(parts[:cut])
+            legal = next((n for n in self.species if toid(n) == toid(base)), None)
+            if not legal:
+                continue
+            rest = [x.lower() for x in parts[cut:]]
+            stone = None
+            if rest and rest[0] in ("mega", "primal"):
+                stones = [i["name"] for i in self.pool.get("items", [])
+                          if legal in (i.get("megaStone") or []) and not i.get("banned")]
+                suffix = rest[1].upper() if len(rest) > 1 else ""
+                stones.sort(key=lambda n: (not (suffix and n.upper().endswith(" " + suffix)), n))
+                stone = stones[0] if stones else None
+                if not stone:
+                    return None, None          # that Mega is not available in this format
+            return legal, stone
+        return None, None
+
     def complete(self, s: dict, taken_items: set[str] | None = None) -> dict:
         """Fill everything that is missing in one set (keeps what is there)."""
         s = copy.deepcopy(s or {})
@@ -314,7 +337,12 @@ class Knowledge:
         if sp not in self.species:
             match = next((n for n in self.species if toid(n) == toid(sp)), None)
             if not match:
-                raise ValueError(f"{sp} is not legal in {self.meta['name']}")
+                base, stone = self.team_forme(sp)
+                if not base:
+                    raise ValueError(f"{sp} is not legal in {self.meta['name']}")
+                match = base
+                if stone and not s.get("item"):
+                    s["item"] = stone          # "Metagross-Mega" is Metagross holding Metagrossite
             sp = s["species"] = match
         info = self.species[sp]
         u = self.usage if self.usage is not None and sp in self.usage.data else None
@@ -669,7 +697,20 @@ def start(cfg, fmt: str, sets: list[dict | None], locks: dict | None = None,
     st = library.crawl_status(fmt)
     if int(st.get("replays") or 0) < 60:
         log("[auto] reading recent public replays of this format (first time only)")
-        library.crawl(fmt, target=150, log=log)
+        if library.crawl_active(fmt):
+            # the app's library is already reading this format: wait for it instead of a second crawl
+            waited, last = 0, -1
+            while library.crawl_active(fmt) and waited < 900:
+                n = int(library.crawl_status(fmt).get("replays") or 0)
+                if n >= 150:
+                    break
+                if n != last:
+                    log(f"[library] read {n} of 150 replays")
+                    last = n
+                time.sleep(3)
+                waited += 3
+        if int(library.crawl_status(fmt).get("replays") or 0) < 150:
+            library.crawl(fmt, target=150, log=log)
     size = int(meta.get("maxTeamSize") or 6)
     with ShowdownTools(cfg) as sd:
         K = Knowledge(cfg, fmt, sd, log)
@@ -862,24 +903,37 @@ class AutoMode(OptimizeMode):
         if slot >= len(sets) or self._locked_slot(sets, slot):
             return False
         from .neighbours import neighbours
-        raw = neighbours(sets, slot, usage=self._usage(), sd=self.sd, fmt=s.row["format"],
-                         space={}, max_n=int(self.p["max_neighbours"]),
-                         threshold=float(self.p["candidate_threshold"]))
+
+        def safe(make, what):
+            # A problem with one kind of change skips it for this slot, never ends the training.
+            try:
+                return make()
+            except Exception as exc:  # noqa: BLE001
+                s.log(f"[auto] slot {slot + 1}: {what} skipped ({type(exc).__name__}: {exc})")
+                return []
+        raw = safe(lambda: neighbours(sets, slot, usage=self._usage(), sd=self.sd, fmt=s.row["format"],
+                                      space={}, max_n=int(self.p["max_neighbours"]),
+                                      threshold=float(self.p["candidate_threshold"])), "set changes")
         raw = raw[: int(self.p["max_neighbours"])]
-        explore = self.K.explore(sets, slot, int(st.get("sweep", 0)) + 3 * int(st.get("route", 0)),
-                                 int(self.p["explore_neighbours"]))
-        swaps = self._swap_neighbours(sets, slot)
+        explore = safe(lambda: self.K.explore(sets, slot, int(st.get("sweep", 0)) + 3 * int(st.get("route", 0)),
+                                              int(self.p["explore_neighbours"])), "unusual options")
+        swaps = safe(lambda: self._swap_neighbours(sets, slot), "other Pokémon")
         from .constraints import Constraints
         c = Constraints.from_dict(st.get("constraints") or {})
         keys, illegal = [], 0
         for new_sets, why in swaps + raw + explore:
-            new_sets = c.apply_locks(new_sets)
-            if c.check_locks(new_sets):
+            try:
+                new_sets = c.apply_locks(new_sets)
+                if c.check_locks(new_sets):
+                    continue
+                if self.sd.validate(s.row["format"], new_sets):
+                    illegal += 1
+                    continue
+                export = self.sd.export(new_sets)
+            except Exception as exc:  # noqa: BLE001
+                s.log(f"[auto] skipped {why}: {exc}")
                 continue
-            if self.sd.validate(s.row["format"], new_sets):
-                illegal += 1
-                continue
-            k = s.add_candidate(self.sd.export(new_sets), parent=inc, change=why, slot=slot)
+            k = s.add_candidate(export, parent=inc, change=why, slot=slot)
             if k != inc and k not in keys:
                 keys.append(k)
         s.event("slot", {"sweep": st["sweep"], "route": st.get("route", 0), "slot": slot,
@@ -897,7 +951,13 @@ class AutoMode(OptimizeMode):
         if self._usage() is None:
             return self._rule_swaps(sets, slot)
         out = super()._swap_neighbours(sets, slot)
-        return [(self.K.repair([self.K.complete(x) for x in new]), why) for new, why in out]
+        done = []
+        for new, why in out:
+            try:
+                done.append((self.K.repair([self.K.complete(x) for x in new]), why))
+            except ValueError as exc:          # one bad candidate must not end the training
+                self.s.log(f"[auto] skipped {why}: {exc}")
+        return done
 
     def _rule_swaps(self, sets, slot):
         from .constraints import Constraints

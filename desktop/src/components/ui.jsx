@@ -1,6 +1,6 @@
 import { forwardRef, useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
-import { AlertTriangle, CircleAlert, Info } from "lucide-react";
+import { AlertTriangle, CircleAlert, Info, X } from "lucide-react";
 
 export const ICON = { size: 16, strokeWidth: 1.5 };
 
@@ -218,18 +218,25 @@ export function Dialog({ open, onClose, title, text, children, footer, wide, cla
     const prev = document.activeElement;
     const el = ref.current;
     // data-autofocus lets a dialog pick its starting field (React's autoFocus leaves no attribute).
-    const first = el?.querySelector("[data-autofocus]") || el?.querySelector("[autofocus], input, select, textarea, button");
-    first?.focus();
+    const first = el?.querySelector("[data-autofocus]") || el?.querySelector("[autofocus], input, select, textarea, .dialog__content button, .dialog__foot button");
+    (first || el)?.focus();
+    const topmost = () => {
+      const all = document.querySelectorAll('[role="dialog"][aria-modal="true"]');
+      return all[all.length - 1] === el;
+    };
     const onKey = (e) => {
+      if (!topmost()) return;
       if (e.key === "Escape") {
         e.stopPropagation();
         closeRef.current?.();
+        return;
       }
       if (e.key === "Tab" && el) {
         const items = [...el.querySelectorAll("button, [href], input, select, textarea, [tabindex]:not([tabindex='-1'])")].filter((x) => !x.disabled);
-        if (!items.length) return;
+        if (!items.length) { e.preventDefault(); return; }
         const [a, b] = [items[0], items[items.length - 1]];
-        if (e.shiftKey && document.activeElement === a) {
+        if (!el.contains(document.activeElement)) { e.preventDefault(); a.focus(); }
+        else if (e.shiftKey && document.activeElement === a) {
           e.preventDefault();
           b.focus();
         } else if (!e.shiftKey && document.activeElement === b) {
@@ -238,9 +245,9 @@ export function Dialog({ open, onClose, title, text, children, footer, wide, cla
         }
       }
     };
-    el?.addEventListener("keydown", onKey);
+    document.addEventListener("keydown", onKey);
     return () => {
-      el?.removeEventListener("keydown", onKey);
+      document.removeEventListener("keydown", onKey);
       prev?.focus?.();
     };
   }, [open]);
@@ -253,14 +260,20 @@ export function Dialog({ open, onClose, title, text, children, footer, wide, cla
         role="dialog"
         aria-modal="true"
         aria-labelledby={labelledBy || (title ? titleId : undefined)}
+        tabIndex={-1}
       >
+        {onClose && (
+          <button type="button" className="btn btn--ghost btn--icon dialog__close" aria-label="Close" onClick={onClose}>
+            <X {...ICON} size={16} aria-hidden="true" />
+          </button>
+        )}
         {title && (
           <h2 className="dialog__title" id={titleId}>
             {title}
           </h2>
         )}
         {text && <p className="dialog__text">{text}</p>}
-        {children}
+        <div className="dialog__content">{children}</div>
         {footer && <div className="dialog__foot">{footer}</div>}
       </div>
     </div>,

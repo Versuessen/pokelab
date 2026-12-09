@@ -1,5 +1,22 @@
 # Changelog
 
+## v2.2.x: bug-fix pass (2026-12-09)
+
+Design notes: `docs/DECISIONS.md` D59–D60.
+
+### Fixed
+- **Blank screens.** Every screen is wrapped in an error boundary (plus one around the whole window); lazy screen chunks retry once. Errors are shown with details and written to `data/logs/ui-errors.log` via `POST /api/client-error`. The training view tolerates missing fields (no best team yet, no progress, sessions from older versions).
+- **Icons.** Served as base64 by `GET /api/icon-sheet/<name>` and shown from `blob:` URLs; the Tauri asset protocol (and its scope with Windows paths) is gone. Downloads are all-or-nothing (`.part` + replace, PNG end check), fall back to certifi on certificate errors, are retried in the background (`ensure_icons_async`) and report their error in `/api/iconmap`. Settings shows the status with Try again (`POST /api/icons/retry`).
+- **First crawl of a format** stopped only when it reached known replays (up to 20 pages); it now stops at the target (150 for a training). Crawls touch a heartbeat; a training waits for a crawl already running in the app instead of starting a second one, and the library does the same. Progress lines `[library] read N of M replays` feed the Preparing card.
+- **Trainings crashed** when a usage swap proposed a battle-only forme from replays ("Metagross-Mega is not legal"). `Knowledge.team_forme` maps it to the team species plus its Mega Stone / orb; neighbour generation is guarded per kind of change and per candidate, so one bad candidate is skipped and logged.
+- **Session status**: a `running` session whose task ended in this app is shown as interrupted at once; one not owned by this app after 5 minutes without an update (was 15). The training page shows the error of a failed task.
+- **Draft updates** in Train used a stale copy when two fields changed in one click (paste, Clear, remove slot); now functional updates. Saved drafts from older versions are normalised.
+- **Dialogs**: Escape works without focus inside, visible close button, Tab stays inside.
+- **Library**: source labels (replay / tournament / sample), Tournament teams tab, Refresh reloads, one-time clean-up of old tournament names (`PRAGMA user_version` 1).
+- **Store**: no state updates when backend info or tasks did not change; finished tasks are polled once.
+- **Windows**: backend and task processes run with `PYTHONUTF8=1`.
+- Format search matches word starts and keeps Showdown's section order; team editors cap at six slots; My teams delete confirms, save errors are shown; Settings layout and hint font.
+
 ## v2.2: doubles, training settings, tournament teams (2026-12-04)
 
 Design notes: `docs/DECISIONS.md` D55–D58.

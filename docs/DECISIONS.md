@@ -475,3 +475,12 @@ For VGC formats, Limitless' public API lists online tournaments with every playe
 ## D58. Battle telemetry per field position (v2.2)
 
 `telemetry.parse` keyed the active Pokémon by side. In doubles the second active's damage, faints and KOs were attributed to whichever Pokémon had switched in last. Keying by position (`p1a`/`p1b`) fixes doubles and changes nothing for singles: there is one position per side, and the existing tests pass unchanged.
+
+## D59. Icons through the API channel, not the asset protocol (v2.2.x)
+
+The window loaded the icon sheets with Tauri's asset protocol: a file path turned into an `asset://` URL and checked against a glob scope. That depends on the exact path string (Windows mixes `\` and `/`, `%LOCALAPPDATA%` can differ from the canonical path), and when it fails the icons are silently empty boxes. Every other piece of data already reaches the window through `api_request`, so the two sheets (about 0.5 MB) do too: base64 once per start, turned into `blob:` URLs. No file paths, no scope, one CSP entry (`img-src blob:`), and the `protocol-asset` feature is dropped. Downloads are all-or-nothing and retried in the background, so a flaky first start heals itself.
+
+## D60. Errors are shown and logged, never a dark window (v2.2.x)
+
+React unmounts the whole tree on an uncaught render error; in the desktop app that leaves only the dark background. An error boundary per screen (reset when the screen changes) and one around the window keep the sidebar and show the message with Try again / Back to Train / Copy details. The same details, plus uncaught errors and rejected promises, go to `data/logs/ui-errors.log` through the lab engine, because the window has no console the user can see. Screens also tolerate missing fields instead of assuming a complete training record.
+

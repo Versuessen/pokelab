@@ -8,6 +8,18 @@ import { Interval, pct, ReportFrame, TaskLog } from "../components/lab.jsx";
 import { Button, Card, ICON, Notice, Spinner } from "../components/ui.jsx";
 import { changedCount, TrainingSettings, useSettingDefs } from "../components/TrainingSettings.jsx";
 
+/** The most telling line of a failed task's output (the exception, not the traceback). */
+function lastError(task) {
+  const lines = (task?.lines || []).map((l) => String(l[1] || "")).filter(Boolean);
+  const exc = [...lines].reverse().find((l) => /^\w*(Error|Exception)\b/.test(l.trim()));
+  return (exc || lines[lines.length - 1] || "unknown error").trim().slice(0, 240);
+}
+
+function when(v) {
+  const t = new Date(v);
+  return Number.isNaN(t.getTime()) ? "–" : t.toLocaleString();
+}
+
 function dur(s) {
   if (!s) return "0 min";
   const h = Math.floor(s / 3600), m = Math.round((s % 3600) / 60);
@@ -24,13 +36,7 @@ export default function Training() {
       <div className="page">
         <Card title="Preparing the training">
           {failed ? <Notice tone="neg">The training could not start. {task.lines?.slice(-3).map((l) => l[1]).join(" ")}</Notice> : (
-            <div className="prep">
-              <Spinner />
-              <div>
-                <p>PokeLab is reading how this format is played, completing your team and choosing opponents.</p>
-                <p className="muted small">The first training of a format reads recent public replays first (about a minute).</p>
-              </div>
-            </div>
+            <Preparing task={task} />
           )}
           {task && <details style={{ marginTop: 12 }}><summary className="muted small">Details</summary><TaskLog task={task} height={200} /></details>}
           {failed && <Button style={{ marginTop: 12 }} onClick={() => setScreen("home")}>Back</Button>}
@@ -41,11 +47,50 @@ export default function Training() {
   return <TrainingView id={id} />;
 }
 
+/** What the training is doing before its first battle, from the task's own output. */
+function prepStage(lines) {
+  let stage = "Starting the battle simulator", replays = null;
+  for (const [, l] of lines || []) {
+    const m = /\[library\] read (\d+) of (\d+) replays/.exec(l);
+    if (m) { replays = [Number(m[1]), Number(m[2])]; stage = "Reading recent public replays of this format"; continue; }
+    if (/reading recent public replays/.test(l)) stage = "Reading recent public replays of this format";
+    else if (/sample teams|tournament/.test(l)) stage = "Collecting sample and tournament teams";
+    else if (/how this format is played/.test(l)) stage = "Completing your team";
+    else if (/opponents:/.test(l)) stage = "Choosing opponents";
+    else if (/session .* created/.test(l)) stage = "Starting the first battles";
+  }
+  return { stage, replays };
+}
+
+function Preparing({ task }) {
+  const { stage, replays } = prepStage(task?.lines);
+  const frac = replays ? Math.min(1, replays[0] / Math.max(1, replays[1])) : null;
+  return (
+    <div className="prep">
+      <Spinner />
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <p><b>{stage}…</b></p>
+        {frac != null && (
+          <>
+            <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={replays[1]} aria-valuenow={replays[0]} style={{ marginTop: 6 }}>
+              <span style={{ width: `${Math.max(3, frac * 100)}%` }} />
+            </div>
+            <p className="muted small">{replays[0]} of {replays[1]} replays</p>
+          </>
+        )}
+        <p className="muted small">PokeLab reads how this format is played, completes your team and chooses opponents. The first training of a format reads recent public replays first; this takes a few minutes once, later trainings of the same format start right away.</p>
+      </div>
+    </div>
+  );
+}
+
 function TrainingView({ id }) {
   const { tasks, startTask, stopTask, setScreen, setDraft, toast, draft } = useApp();
   const [d, setD] = useState(null);
   const [err, setErr] = useState(null);
-  const live = Object.values(tasks).find((t) => (t.session === id || t.argv?.includes(id)) && ["running", "stopping"].includes(t.status));
+  const mine = Object.values(tasks).filter((t) => t.session === id || t.argv?.includes(id)).sort((a, b) => (b.started || 0) - (a.started || 0));
+  const live = mine.find((t) => ["running", "stopping"].includes(t.status));
+  const crashed = !live && mine[0]?.status === "failed" ? mine[0] : null;
   const running = !!live || d?.session?.status === "running";
 
   useEffect(() => {
@@ -62,26 +107,33 @@ function TrainingView({ id }) {
   if (err && !d) return <div className="page"><Notice tone="neg">{err}</Notice></div>;
   if (!d) return <div className="page"><Spinner /></div>;
 
-  const status = d.session.status;
+  const session = d.session || {};
+  const status = session.status;
   const done = d.phase === "finished";
-  const p = d.progress;
+  const p = d.progress || { stage: "Working", fraction: 0 };
   const res = d.result;
-  const best = d.best;
+  const best = { sets: [], stats: [], ...(d.best || {}) };
   const locks = d.locks || {};
+  const startSets = (d.start_sets || []).filter(Boolean);
+  const accepted = d.accepted || [];
   const statsBy = Object.fromEntries((best.stats || []).filter(Boolean).map((s) => [s.species, s]));
-  const startBy = Object.fromEntries((d.start_sets || []).map((s) => [s.species, s]));
+  const startBy = Object.fromEntries(startSets.map((s) => [s.species, s]));
 
   const copy = async () => {
-    const r = await api("GET", `/api/trainings/${id}/export`);
-    await navigator.clipboard.writeText(r.export);
-    toast("Team copied in Showdown's format: paste it into Showdown's teambuilder (Import from text)", "positive", 7000);
+    try {
+      const r = await api("GET", `/api/trainings/${id}/export`);
+      await navigator.clipboard.writeText(r.export);
+      toast("Team copied in Showdown's format: paste it into Showdown's teambuilder (Import from text)", "positive", 7000);
+    } catch (e) { toast(`Could not copy the team: ${e.message}`, "negative", 8000); }
   };
   const save = async () => {
-    await api("PUT", "/api/myteams", { name: `${formatLabel(d.format_name)} (trained)`, format: d.session.format, sets: best.sets });
-    toast("Saved to My teams", "positive");
+    try {
+      await api("PUT", "/api/myteams", { name: `${formatLabel(d.format_name)} (trained)`, format: session.format, sets: best.sets });
+      toast("Saved to My teams", "positive");
+    } catch (e) { toast(`The team was not saved: ${e.message}`, "negative", 8000); }
   };
   const again = () => {
-    setDraft({ ...(draft || {}), format: d.session.format, team: best.sets.concat(emptyTeam()).slice(0, 6), locks: {}, opponents: { kind: "meta", keys: [] }, time: "done" });
+    setDraft({ ...(draft || {}), format: session.format, team: best.sets.concat(emptyTeam()).slice(0, 6), locks: {}, opponents: { kind: "meta", keys: [] }, time: "done" });
     setScreen("home");
   };
   const resume = async () => {
@@ -93,7 +145,7 @@ function TrainingView({ id }) {
       <div className="training__head">
         <div>
           <div className="training__fmt">{formatLabel(d.format_name)}</div>
-          <div className="muted small">Started {new Date(d.session.created_at).toLocaleString()} · {d.battles.toLocaleString()} battles · {dur(d.session.used_s)}</div>
+          <div className="muted small">Started {when(session.created_at)} · {Number(d.battles || 0).toLocaleString()} battles · {dur(session.used_s)}</div>
         </div>
         <div className="actions">
           {running && live && <Button icon={Pause} onClick={() => stopTask(live.id)}>{live.status === "stopping" ? "Stopping…" : "Pause"}</Button>}
@@ -104,14 +156,20 @@ function TrainingView({ id }) {
         </div>
       </div>
 
+      {crashed && !done && (
+        <Notice tone="neg">
+          The training stopped because of an error: {lastError(crashed)}. Continue training picks up from the last saved point; if it stops again, the details below help to find out why.
+        </Notice>
+      )}
+
       {!done && (
         <Card title={p.stage}>
-          <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(p.fraction * 100)}>
-            <span style={{ width: `${Math.max(2, p.fraction * 100)}%` }} />
+          <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round((p.fraction || 0) * 100)}>
+            <span style={{ width: `${Math.max(2, (p.fraction || 0) * 100)}%` }} />
           </div>
           <div className="progress__meta muted small">
-            <span>{running ? (d.rate?.per_min ? `${Math.round(d.rate.per_min)} battles per minute` : "Starting battles…") : status === "stale" ? "Interrupted (the app or computer was closed). Continue where it stopped." : "Paused."}</span>
-            <span>{d.tested} changes tested · {d.accepted.length} kept</span>
+            <span>{running ? (d.rate?.per_min ? `${Math.round(d.rate.per_min)} battles per minute` : "Starting battles…") : crashed ? "Stopped by an error." : status === "stale" ? "Interrupted (the app or computer was closed). Continue where it stopped." : "Paused."}</span>
+            <span>{d.tested || 0} change{d.tested === 1 ? "" : "s"} tested · {accepted.length} kept</span>
           </div>
           <p className="muted small" style={{ marginTop: 8 }}>
             PokeLab changes one thing at a time (a Pokémon, a move, an item, an ability, a nature, a spread), plays both versions against the same opponents, and keeps a change only when it clearly wins more.
@@ -127,18 +185,19 @@ function TrainingView({ id }) {
         <div className="monGrid">
           {best.sets.map((s, i) => (
             <MonCard key={i} set={s} stats={statsBy[s.species]} compact={!done}
-              locked={Object.entries(locks).some(([k, v]) => v && (d.start_sets[k]?.species === s.species))}
+              locked={Object.entries(locks).some(([k, v]) => v && (startSets[k]?.species === s.species))}
               changed={setDiff(startBy[s.species], s)} />
           ))}
         </div>
-        {d.start_sets.length > 0 && <Changes start={d.start_sets} best={best.sets} accepted={d.accepted} done={done} />}
+        {!best.sets.length && <p className="muted">The first team is being put together…</p>}
+        {startSets.length > 0 && <Changes start={startSets} best={best.sets} accepted={accepted} done={done} />}
       </Card>
 
       <SettingsCard id={id} d={d} running={running} done={done} />
 
-      {done && <HowToPlay id={id} format={d.session.format} />}
+      {done && <HowToPlay id={id} format={session.format} />}
 
-      <Advanced d={d} live={live} />
+      <Advanced d={d} live={live || crashed} />
     </div>
   );
 }
@@ -219,7 +278,7 @@ function Changes({ start, best, accepted, done }) {
     <details className="changes" open={accepted.length <= 8}>
       <summary>What training changed ({accepted.length})</summary>
       <ul>
-        {accepted.map((a, i) => <li key={i}>{a.change.replace(/\s*\(\d+%\)$/, "")}</li>)}
+        {accepted.map((a, i) => <li key={i}>{String(a.change || "a change").replace(/\s*\(\d+%\)$/, "")}</li>)}
       </ul>
       {lines.length > 0 && <p className="muted small">{lines.join(" · ")}</p>}
     </details>
@@ -237,11 +296,14 @@ function HowToPlay({ id, format }) {
       if (html) setPath(html);
     }
   }, [t]);
+  const { toast } = useApp();
   const build = async () => {
-    const r = await api("GET", `/api/trainings/${id}/export`);
-    const saved = await api("PUT", "/api/team", { path: `teams/trained/${id}.txt`, text: r.export });
-    const tk = await startTask("plan", { team: saved.saved, format });
-    setTaskId(tk.id);
+    try {
+      const r = await api("GET", `/api/trainings/${id}/export`);
+      const saved = await api("PUT", "/api/team", { path: `teams/trained/${id}.txt`, text: r.export });
+      const tk = await startTask("plan", { team: saved.saved, format });
+      setTaskId(tk.id);
+    } catch (e) { toast(`The game plan could not be started: ${e.message}`, "negative", 8000); }
   };
   return (
     <Card title="How to play it">
@@ -273,7 +335,7 @@ function Advanced({ d, live }) {
             <dt>Routes</dt><dd>{(d.routes || []).length ? d.routes.map((r) => `route ${r.route + 1}: ${r.sweeps} sweep(s)${r.estimate ? `, ${pct(r.estimate[0])}` : ""}`).join(" · ") : "first route running"}</dd>
           </dl>
           <ol className="timeline">
-            {d.events.map((e) => <Event key={e.id} e={e} />)}
+            {(d.events || []).map((e) => <Event key={e.id} e={e} />)}
           </ol>
           {live && <TaskLog task={live} height={240} />}
         </div>
@@ -283,7 +345,8 @@ function Advanced({ d, live }) {
 }
 
 function Event({ e }) {
-  const t = new Date(e.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  const at = new Date(e.at);
+  const t = Number.isNaN(at.getTime()) ? "" : at.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
   let text, tone = "";
   switch (e.kind) {
     case "accept": tone = "pos"; text = <>Kept: <b>{e.change}</b> ({e.cand_only_wins} vs {e.inc_only_wins} wins where results differed, {e.pairs} paired battles)</>; break;
@@ -295,7 +358,7 @@ function Event({ e }) {
     case "route_duel": tone = e.decision === "accept" ? "pos" : ""; text = <>Route {(e.route ?? 0) + 1} vs best team: {e.challenger_only_wins} vs {e.champion_only_wins} → {e.decision === "accept" ? "new best team" : "kept the best team"}</>; break;
     case "result": tone = "pos"; text = <>Final check finished</>; break;
     case "created": text = <>Training started</>; break;
-    default: text = e.kind;
+    default: text = String(e.kind);
   }
   return (
     <li className={`timeline__item${tone ? ` timeline__item--${tone}` : ""}`}>

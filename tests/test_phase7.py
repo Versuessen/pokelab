@@ -103,6 +103,18 @@ def test_crawl_is_incremental_and_search_sorts(libdb, monkeypatch):
     assert winner["wins"] == 5 and winner["decided"] == 5
 
 
+def test_first_crawl_stops_at_target_then_refresh_adds_new(libdb, monkeypatch):
+    many = [[{"id": f"y-{p}-{i}", "uploadtime": 2_000_000_000 - p * 100 - i} for i in range(50)] for p in range(5)]
+    monkeypatch.setattr(L, "_search_page", _fake_search(many))
+    fetched = []
+    fetch = lambda rid: fetched.append(rid) or {"log": LOG}
+    assert L.crawl("gen9big", target=30, fetch=fetch, log=lambda *_: None) == 30   # not all 250 newest
+    newer = [[{"id": f"z-{i}", "uploadtime": 2_100_000_000 - i} for i in range(3)]] + many
+    monkeypatch.setattr(L, "_search_page", _fake_search(newer))
+    # refresh: the 3 new ones plus the rest of the page the first crawl stopped in, no older pages
+    assert L.crawl("gen9big", target=30, fetch=fetch, log=lambda *_: None) == 23
+
+
 def test_private_replays_are_skipped(libdb, monkeypatch):
     monkeypatch.setattr(L, "_search_page", _fake_search([[{"id": "p-1", "uploadtime": 5, "private": 1}]]))
     assert L.crawl("gen9test", target=1, fetch=lambda rid: pytest.fail("fetched a private replay"),

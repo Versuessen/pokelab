@@ -18,7 +18,7 @@ export function useNarrow(query = RAIL_QUERY) {
   return m;
 }
 
-function NavList({ items, label }) {
+function NavList({ items, label, collapsed }) {
   const { screen, setScreen, running } = useApp();
   const meta = { running: running.length ? String(running.length) : null };
   return (
@@ -31,7 +31,7 @@ function NavList({ items, label }) {
           return (
             <li key={n.id}>
               <button type="button" className="nav-item" aria-current={active ? "page" : undefined}
-                title={n.label} onClick={() => setScreen(n.id)}>
+                title={collapsed ? n.label : undefined} aria-label={collapsed ? n.label : undefined} onClick={() => setScreen(n.id)}>
                 <Icon {...ICON} aria-hidden="true" />
                 <span className="nav-item__label">{n.label}</span>
                 {m != null && <span className="nav-item__meta">{m}</span>}
@@ -60,11 +60,11 @@ export function Sidebar({ collapsed, narrow, onToggle }) {
       </div>
       <div className="sidebar__divider" />
       <div className="sidebar__scroll">
-        <NavList items={NAV} label="Screens" />
+        <NavList items={NAV} label="Screens" collapsed={collapsed} />
         <div className="sidebar__divider" />
         <div className="nav-heading">More</div>
-        <NavList items={NAV_LOWER} label="More" />
-        {expert && (<><div className="sidebar__divider" /><div className="nav-heading">Expert tools</div><NavList items={NAV_EXPERT} label="Expert tools" /></>)}
+        <NavList items={NAV_LOWER} label="More" collapsed={collapsed} />
+        {expert && (<><div className="sidebar__divider" /><div className="nav-heading">Expert tools</div><NavList items={NAV_EXPERT} label="Expert tools" collapsed={collapsed} /></>)}
       </div>
     </aside>
   );
