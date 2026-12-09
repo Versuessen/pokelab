@@ -64,7 +64,8 @@ def auto_spec(params: dict) -> Path:
     budget = None if budget in (None, "", 0) else max(300.0, min(float(budget), 7 * 86400.0))
     spec = {"format": fmt, "sets": clean, "locks": locks,
             "opponents": {"kind": opp["kind"], "keys": keys} if keys else {"kind": "meta"},
-            "budget_s": budget, "name": str(params.get("name") or "")[:80], "settings": settings}
+            "budget_s": budget, "name": str(params.get("name") or "")[:80], "settings": settings,
+            "bots": params.get("bots") if params.get("bots") in ("fast", "smart", "mix") else "fast"}
     SPECS.mkdir(parents=True, exist_ok=True)
     p = SPECS / f"{time.strftime('%Y%m%d-%H%M%S')}-{uuid.uuid4().hex[:6]}.json"
     p.write_text(json.dumps(spec, indent=1), "utf-8")
@@ -173,6 +174,7 @@ def training_view(sid: str, since_event: int = 0) -> dict:
     return {"session": row, "format_name": st.get("format_name") or fmt,
             "settings": clean_settings(s.params.get("settings")),
             "game_type": st.get("game_type"),
+            "bots": _bots_of(s.row.get("opp_engine")),
             "progress": autotrain.progress(s), "phase": st.get("phase"),
             "battles": s.battles_played(), "rate": _rate(s),
             "best": {"key": best, "sets": best_sets, "stats": stats, "estimate": est},
@@ -182,6 +184,11 @@ def training_view(sid: str, since_event: int = 0) -> dict:
                        "leads": (st.get("bring") or {}).get("leads")} if st.get("bring_plan") else None),
             "routes": st.get("routes") or [], "tested": tested, "accepted": accepted,
             "events": events, "field": f}
+
+
+def _bots_of(policy) -> str:
+    m = re.search(r"brain=(\w+)", str(policy or ""))
+    return m.group(1) if m else "fast"
 
 
 def _brief(kind: str, p: dict) -> dict:
@@ -302,6 +309,17 @@ def route(method: str, path: str, q: dict, body) -> tuple[int, object] | None:
         return 200, bootstrap.start(force=True)
     if method == "GET" and path == "/api/formats":
         return 200, formats_view()
+    if method == "GET" and path == "/api/meta":
+        days = max(1, min(365, int(arg("days", "30") or 30)))
+        fmt = arg("format", "")
+        out = library.meta_overview(fmt, days=days)
+        try:
+            if appdata.format_meta(fmt).get("tera") is False:      # e.g. Champions: no Terastallization
+                for v in out["sets"].values():
+                    v["tera"] = []
+        except Exception:  # noqa: BLE001
+            pass
+        return 200, out
     if path.startswith("/api/legality"):
         from . import legality
         if method == "GET" and path == "/api/legality":
@@ -373,6 +391,12 @@ def route(method: str, path: str, q: dict, body) -> tuple[int, object] | None:
     m = re.fullmatch(r"/api/trainings/([\w.-]+)", path)
     if method == "GET" and m:
         return 200, training_view(m.group(1), int(arg("since", 0)))
+    m = re.fullmatch(r"/api/trainings/([\w.-]+)/behaviour", path)
+    if method == "GET" and m:
+        from . import behaviour, session as sm
+        sid = m.group(1)
+        s = sm.Session.open(_cfg(), sid, log=lambda x: None)
+        return 200, behaviour.compare(_cfg(), sid, s.row["format"])
     m = re.fullmatch(r"/api/trainings/([\w.-]+)/export", path)
     if method == "GET" and m:
         return 200, training_team_export(m.group(1))

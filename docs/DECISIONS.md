@@ -492,3 +492,19 @@ In VGC each player brings 4 of 6 and leads with 2, chosen after seeing the oppon
 
 Showdown changes formats without warning; a team that was legal last month can fail at team preview. After each simulator update (and every 6 hours) every saved team and every training's best team is validated, cached by a hash of format and team so unchanged teams cost nothing. Unfinished saved teams are not reported: "must bring 6" is not a rule change. Repair never edits the original: it saves a legal copy with the smallest changes that make it legal (replace banned Pokémon, re-complete sets the validator names) and offers to train it, because "legal" is not "good", and a new training finds the best replacement.
 
+## D63. Smart bots only where they measurably help (v2.4)
+
+"Smart" must mean stronger, so every variant was played against the fast bot with identical teams on both sides. A one-turn lookahead for singles (speed order, knock-outs before the reply, damage taken, switch-ins) won 57.3% of 480 games at the same speed, and ships. Five doubles variants on top of the pair search (who moves first, damage taken, first-strike knock-outs, Protect prediction) scored 45–50% in 160–240 games each, within noise of or below the fast brain, so doubles keep the fast brain and the app says so instead of offering a label without substance. The choice applies to both seats: a team trained against smart opponents but piloted by a fast bot would be measured with a handicap.
+
+## D64. "How human" is a behaviour profile, not move matching (v2.4)
+
+Replays do not contain the information a bot needs to decide (the request with its own options), so asking the bot what it would have done at each human decision would need a reconstruction that is itself a guess. Instead the same counts are taken from both sets of logs: switching, Protect, non-damaging moves, gimmick timing, game length. The similarity is a plain average of per-metric ratios, shown with the table so the gaps (bots switch about half as often as people) are visible.
+
+## D65. VGCPastes over Pikalytics; best-of-3 as the tournament signal (v2.4)
+
+The VGCPastes repository is a public sheet of full PokéPaste teams with player, event and placing; its tab list and CSV export are readable without an account, so it is imported like the tournament lists. Showdown replays carry no tournament marker; unrated best-of-3 games are the closest honest signal (tournament rounds, scrims), so those are tagged and counted twice rather than called "tournament replays".
+
+## D66. Smogon statistics are blended, not preferred (v2.4)
+
+Smogon's monthly statistics cover far more games than public replays but lag behind a new regulation by a month or more; the replay library is current but thin. A per-species mixture with a weight that falls as the month ages keeps both strengths. The 1630 cutoff (upper ladder) was the user's choice.
+

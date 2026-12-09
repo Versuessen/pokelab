@@ -94,6 +94,13 @@ def _migrate(con: sqlite3.Connection) -> None:
                 con.execute("UPDATE tournaments SET name=? WHERE id=?", (new, tid))
         con.execute("PRAGMA user_version=1")
         con.commit()
+        v = 1
+    if v < 2:
+        cols = {r[1] for r in con.execute("PRAGMA table_info(replays)")}
+        if "match" not in cols:
+            con.execute("ALTER TABLE replays ADD COLUMN match INTEGER DEFAULT 0")
+        con.execute("PRAGMA user_version=2")
+        con.commit()
 
 
 def team_key(fmt: str, species: list[str]) -> str:
@@ -263,6 +270,7 @@ def store_replay(con, fmt: str, meta: dict, log: str) -> int:
     """Parse one replay into the library. Returns the number of teams stored."""
     parsed = parse_log(log)
     up, rating = int(meta.get("uploadtime") or 0), meta.get("rating")
+    match = is_match(log)
     n = 0
     for sd, info in parsed["sides"].items():
         species = [s for s in info["species"] if s and not s.endswith("-*")]
@@ -274,9 +282,11 @@ def store_replay(con, fmt: str, meta: dict, log: str) -> int:
             "INSERT INTO teams (team_key, format, species, source, sets, first_seen, last_seen) "
             "VALUES (?,?,?,?,?,?,?) ON CONFLICT(team_key) DO UPDATE SET "
             "last_seen=max(last_seen, excluded.last_seen), first_seen=min(first_seen, "
-            "excluded.first_seen), sets=coalesce(teams.sets, excluded.sets)",
-            (key, fmt, json.dumps(sorted(species)), "replay",
-             json.dumps(sets) if sets else None, up, up))
+            "excluded.first_seen), sets=coalesce(teams.sets, excluded.sets), "
+            "source=CASE WHEN ? AND teams.source NOT LIKE '%match%' THEN teams.source || '+match' "
+            "ELSE teams.source END",
+            (key, fmt, json.dumps(sorted(species)), "replay+match" if match else "replay",
+             json.dumps(sets) if sets else None, up, up, int(match)))
         won = None if not parsed["winner"] else int(parsed["winner"] == info["player"])
         con.execute("INSERT OR IGNORE INTO appear VALUES (?,?,?,?,?,?,?)",
                     (meta["id"], sd, key, info["player"], won, rating, up))
@@ -289,9 +299,15 @@ def store_replay(con, fmt: str, meta: dict, log: str) -> int:
         if sets:
             _store_sets_obs(con, key, sets)
         n += 1
-    con.execute("INSERT OR REPLACE INTO replays VALUES (?,?,?,?,1)",
-                (meta["id"], fmt, up, rating))
+    con.execute("INSERT OR REPLACE INTO replays (id, format, uploadtime, rating, ok, match) VALUES (?,?,?,?,1,?)",
+                (meta["id"], fmt, up, rating, int(match)))
     return n
+
+
+def is_match(log: str) -> bool:
+    """An organised match (tournament, scrim): unrated and best of 3 or 5. Showdown
+    marks no tournament in replays; ladder games carry |rated|."""
+    return "\n|rated|" not in log and bool(re.search(r"Best of = [35]\b", log))
 
 
 def store_samples(con, fmt: str, log=print) -> int:
@@ -432,6 +448,127 @@ def store_tournaments(con, fmt: str, fmt_name: str, log=print, get=None,
     return n
 
 
+# ------------------------------------------------------------- VGCPastes repository
+VGCPASTES = "1axlwmzPA49rYkqXh7zHvAtSP-TKbM0ijGYBPRflLSWw"      # tinyurl.com/vgcpastes2026
+PASTES_PER_RUN = 60
+
+
+def _get_text(url: str, timeout: float = 60) -> str:
+    req = urllib.request.Request(url, headers={"User-Agent": "PokeLab (local team lab)"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.read().decode("utf-8", "replace")
+
+
+def paste_tabs(html: str) -> list[tuple[str, str]]:
+    """(tab name, gid) of every tab in the sheet's HTML view."""
+    out = []
+    for m in re.finditer(r'name: "((?:[^"\\]|\\.)*)", pageUrl: "[^"]*?gid=(\d+)', html):
+        name = m.group(1).replace('\\"', '"')
+        out.append((name, m.group(2)))
+    return out
+
+
+def pick_paste_tabs(tabs: list[tuple[str, str]], fmt: str, fmt_name: str) -> list[tuple[str, str]]:
+    """Tabs for this format's regulation: Champions formats only take Champions tabs."""
+    tag = format_regulation(fmt_name)
+    if not tag:
+        return []
+    champions = "champions" in fmt or "champions" in (fmt_name or "").lower()
+    return [(n, g) for n, g in tabs if regulation_tag(n) == tag and (("champions" in n.lower()) == champions)]
+
+
+def parse_paste_sheet(text: str) -> list[dict]:
+    """Rows of a repository tab: {id, description, player, url, date, event, rank, species}."""
+    import csv
+    import io
+    rows = list(csv.reader(io.StringIO(text)))
+    head_i = next((i for i, r in enumerate(rows[:10]) if "Pokepaste" in r), None)
+    if head_i is None:
+        return []
+    h = rows[head_i]
+    col = {name: h.index(name) for name in ("Team ID", "Team Description", "Full Name", "Pokepaste",
+                                            "Date Shared", "Tournament / Event", "Rank") if name in h}
+    if "Pokepaste" not in col:
+        return []
+    sp_start = next((i for i, c in enumerate(h) if c.startswith("Pokemon Text")), None)
+    out = []
+    for r in rows[head_i + 1:]:
+        get = lambda k: (r[col[k]].strip() if k in col and col[k] < len(r) else "")
+        url = get("Pokepaste")
+        if not re.match(r"https?://pokepast\.es/[0-9a-f]+", url):
+            continue
+        species = [c.strip() for c in r[sp_start:sp_start + 6]] if sp_start is not None else []
+        out.append({"id": get("Team ID"), "description": get("Team Description"), "player": get("Full Name"),
+                    "url": url.split("?")[0].rstrip("/"), "date": get("Date Shared"),
+                    "event": "" if get("Tournament / Event") in ("-", "") else get("Tournament / Event"),
+                    "rank": "" if get("Rank") in ("-", "") else get("Rank"),
+                    "species": [x for x in species if x]})
+    return out
+
+
+def _paste_date(s: str) -> int:
+    for f in ("%d %b %Y", "%d %B %Y", "%m/%d/%Y", "%Y-%m-%d"):
+        try:
+            return int(time.mktime(time.strptime(s.strip(), f)))
+        except ValueError:
+            continue
+    return int(time.time())
+
+
+def store_pastes(con, fmt: str, fmt_name: str, log=print, get=None, parse=None,
+                 max_new: int = PASTES_PER_RUN) -> int:
+    """Import full teams from the community VGCPastes repository (Google Sheet of
+    PokéPaste links with player, event and placing) for this format's regulation."""
+    get = get or _get_text
+    tabs = pick_paste_tabs(paste_tabs(get(f"https://docs.google.com/spreadsheets/d/{VGCPASTES}/htmlview")),
+                           fmt, fmt_name)
+    if not tabs:
+        return 0
+    if parse is None:
+        from . import appdata
+        parse = lambda text: appdata.call(op="import", text=text)["sets"]
+    n = 0
+    for name, gid in tabs:
+        rows = parse_paste_sheet(get(f"https://docs.google.com/spreadsheets/d/{VGCPASTES}/export?format=csv&gid={gid}"))
+        for row in rows:
+            rid = f"vp:{row['id'] or row['url'].rsplit('/', 1)[-1]}"
+            if con.execute("SELECT 1 FROM appear WHERE replay_id=?", (rid,)).fetchone():
+                continue
+            if n >= max_new:
+                break
+            try:
+                sets = [x for x in parse(get(row["url"] + "/raw")) if x.get("species")]
+            except Exception as exc:  # noqa: BLE001
+                log(f"[library] paste {row['url']}: {exc}")
+                continue
+            species = [x["species"] for x in sets]
+            if len(species) < 2:
+                continue
+            key = team_key(fmt, species)
+            date = _paste_date(row["date"])
+            label = row["description"] or f"{row['player']}'s team"
+            if row["event"]:
+                label += f" ({row['event']}{', ' + row['rank'] if row['rank'] else ''})"
+            con.execute(
+                "INSERT INTO teams (team_key, format, species, source, name, author, sets, first_seen, "
+                "last_seen) VALUES (?,?,?,?,?,?,?,?,?) ON CONFLICT(team_key) DO UPDATE SET "
+                "sets=coalesce(teams.sets, excluded.sets), last_seen=max(teams.last_seen, excluded.last_seen), "
+                "name=coalesce(teams.name, excluded.name), author=coalesce(teams.author, excluded.author), "
+                "source=CASE WHEN teams.source LIKE '%paste%' THEN teams.source "
+                "ELSE teams.source || '+paste' END",
+                (key, fmt, json.dumps(sorted(species)), "paste", unicodedata.normalize("NFKC", label)[:120],
+                 row["player"], json.dumps(sets), date, date))
+            con.execute("INSERT OR IGNORE INTO appear VALUES (?,?,?,?,?,?,?)",
+                        (rid, "p", key, row["player"], None, None, date))
+            _store_sets_obs(con, key, sets)
+            con.commit()
+            n += 1
+            time.sleep(PAUSE_S)
+    if n:
+        log(f"[library] {n} teams from the VGCPastes repository for {fmt}")
+    return n
+
+
 def _source_due(con, fmt: str, source: str, every_s: float) -> bool:
     r = con.execute("SELECT at FROM sources WHERE format=? AND source=?", (fmt, source)).fetchone()
     return not r or time.time() - (r[0] or 0) > every_s
@@ -489,6 +626,17 @@ def crawl(fmt: str, target: int = TARGET_REPLAYS, log=print, stop: threading.Eve
                 name = ""
             store_tournaments(con, fmt, name, log=log)
             _source_done(con, fmt, "tournaments")
+        if _source_due(con, fmt, "pastes", TOURNAMENT_REFRESH_S):
+            try:
+                from . import appdata
+                name = appdata.format_meta(fmt)["name"]
+            except Exception:
+                name = ""
+            try:
+                store_pastes(con, fmt, name, log=log)
+            except Exception as exc:  # noqa: BLE001  (an outside source must not stop the crawl)
+                log(f"[library] team pastes unavailable ({exc})")
+            _source_done(con, fmt, "pastes")
 
         def have(rid):
             return con.execute("SELECT 1 FROM replays WHERE id=?", (rid,)).fetchone()
@@ -517,7 +665,7 @@ def crawl(fmt: str, target: int = TARGET_REPLAYS, log=print, stop: threading.Eve
                                                        if data.get(k)}}, data.get("log") or "")
                     added += 1
                 except Exception as exc:
-                    con.execute("INSERT OR REPLACE INTO replays VALUES (?,?,?,?,0)",
+                    con.execute("INSERT OR REPLACE INTO replays (id, format, uploadtime, rating, ok) VALUES (?,?,?,?,0)",
                                 (meta["id"], fmt, int(meta.get("uploadtime") or 0), meta.get("rating")))
                     log(f"[library] {meta['id']}: {exc}")
                 con.commit()
@@ -621,7 +769,7 @@ def search(fmt: str, sort: str = "played", days: int = 30, species: list[str] = 
                 where.append("EXISTS (SELECT 1 FROM obs o WHERE o.team_key=t.team_key AND "
                              "o.kind=? AND o.value=?)")
                 args += [kind, v]
-        if source in ("sample", "replay", "tournament"):
+        if source in ("sample", "replay", "tournament", "paste", "match"):
             where.append(f"t.source LIKE '%{source}%'")
         order = SORTS.get(sort, SORTS["played"])
         sql = f"""
@@ -705,5 +853,95 @@ def team(key: str) -> dict:
             "SELECT r.player, r.placing, r.wins, r.losses, r.ties, t.name, t.players, t.date FROM results r "
             "JOIN tournaments t ON t.id=r.tournament WHERE r.team_key=? ORDER BY t.date DESC LIMIT 8", (key,))]
         return d
+    finally:
+        con.close()
+
+
+# ------------------------------------------------------------------ meta overview
+def meta_overview(fmt: str, days: int = 30, top: int = 40, now: float | None = None) -> dict:
+    """Usage, trends, common sets and cores of a format from the library's own data.
+
+    Counts team appearances (each side of a public replay, and each tournament entry)
+    in the last `days`. Trend: share in the last 7 days minus the share before that,
+    shown only when both parts have at least 20 appearances."""
+    import itertools
+    now = now or time.time()
+    since, recent = now - days * 86400, now - 7 * 86400
+    con = connect()
+    try:
+        rows = con.execute(
+            "SELECT a.team_key, a.won, a.uploadtime, t.species FROM appear a JOIN teams t ON t.team_key=a.team_key "
+            "WHERE t.format=? AND a.uploadtime>=?", (fmt, int(since))).fetchall()
+        keys = {r["team_key"] for r in rows}
+        obs = defaultdict(lambda: defaultdict(Counter))
+        if keys:
+            for r in con.execute("SELECT o.team_key, o.species, o.kind, o.value FROM obs o JOIN teams t "
+                                 "ON t.team_key=o.team_key WHERE t.format=?", (fmt,)):
+                if r["team_key"] in keys:
+                    obs[r["team_key"]][(r["species"], r["kind"])][r["value"]] += 1
+    finally:
+        con.close()
+    total = len(rows)
+    n_recent = sum(1 for r in rows if r["uploadtime"] >= recent)
+    n_before = total - n_recent
+    use, won, dec, use_recent, pairs = Counter(), Counter(), Counter(), Counter(), Counter()
+    sets = defaultdict(lambda: defaultdict(Counter))       # species -> kind -> value -> appearances
+    seen_kind = defaultdict(Counter)                         # species -> kind -> appearances with info
+    for r in rows:
+        sps = json.loads(r["species"] or "[]")
+        for sp in sps:
+            use[sp] += 1
+            if r["uploadtime"] >= recent:
+                use_recent[sp] += 1
+            if r["won"] is not None:
+                dec[sp] += 1
+                won[sp] += int(r["won"])
+            o = obs.get(r["team_key"]) or {}
+            for kind in ("item", "ability", "move", "tera"):
+                vals = o.get((sp, kind))
+                if vals:
+                    seen_kind[sp][kind] += 1
+                    for v in (vals if kind == "move" else [vals.most_common(1)[0][0]]):
+                        sets[sp][kind][v] += 1
+        for a, b in itertools.combinations(sorted(set(sps)), 2):
+            pairs[(a, b)] += 1
+    trend_ok = n_recent >= 20 and n_before >= 20
+
+    def trend(sp):
+        if not trend_ok:
+            return None
+        return round(use_recent[sp] / n_recent - (use[sp] - use_recent[sp]) / n_before, 4)
+    species = [{"name": sp, "n": n, "usage": round(n / total, 4) if total else 0.0,
+                "winrate": round(won[sp] / dec[sp], 4) if dec[sp] >= 10 else None, "decided": dec[sp],
+                "trend": trend(sp)} for sp, n in use.most_common(top)]
+
+    def top_of(sp, kind, k):
+        c, base = sets[sp][kind], seen_kind[sp][kind]
+        return [[v, round(n / base, 3)] for v, n in c.most_common(k)] if base else []
+    out_sets = {s["name"]: {"items": top_of(s["name"], "item", 3), "abilities": top_of(s["name"], "ability", 2),
+                            "moves": top_of(s["name"], "move", 6), "tera": top_of(s["name"], "tera", 3),
+                            "seen": seen_kind[s["name"]]["move"]} for s in species[:24]}
+    cores = []
+    if total:
+        for (a, b), n in pairs.most_common(200):
+            if n < 5:
+                break
+            lift = (n / total) / ((use[a] / total) * (use[b] / total))
+            cores.append({"a": a, "b": b, "n": n, "usage": round(n / total, 4), "lift": round(lift, 2)})
+        cores = [c for c in cores if c["lift"] >= 1.1][:12]
+    rising = sorted((s for s in species if s["trend"] is not None and s["n"] >= 10),
+                    key=lambda s: -s["trend"])[:5]
+    return {"format": fmt, "days": days, "appearances": total, "recent": n_recent, "trend_ok": trend_ok,
+            "species": species, "sets": out_sets, "cores": cores,
+            "rising": [s for s in rising if s["trend"] > 0]}
+
+
+def match_counts(fmt: str) -> dict[str, int]:
+    """Appearances in organised matches (see is_match) per team of a format."""
+    con = connect()
+    try:
+        return {r[0]: r[1] for r in con.execute(
+            "SELECT a.team_key, COUNT(*) FROM appear a JOIN replays r ON r.id=a.replay_id "
+            "WHERE r.format=? AND r.match=1 GROUP BY a.team_key", (fmt,))}
     finally:
         con.close()

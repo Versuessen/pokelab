@@ -1,5 +1,17 @@
 # Changelog
 
+## v2.4.0: bots, meta overview, more sources (2026-12-09)
+
+Design notes: `docs/DECISIONS.md` D63–D66.
+
+### Added
+- **Smart bots** (`engine_shims/smart.py`): one-turn lookahead for singles on top of the heuristic bot (speed order incl. Trick Room, Tailwind, paralysis, Scarf and priority; knock-outs before the reply; damage taken; switch-ins). Policy option `brain=fast|smart|mix` (`--brain` for subprocess seats), set for both seats by `apply_bots` from the spec's `bots`. Benchmark vs fast, same teams both sides: 57.3% of 480 games (Champions BSS Reg M-D), 0.03 s per battle. A doubles lookahead layer was tried in five variants (45–50%) and dropped; doubles always use the fast pair search.
+- **Behaviour check** (`pokelab/behaviour.py`, `GET /api/trainings/<id>/behaviour`): switches per turn, Protect share, non-damaging move share, Mega/Tera share and turn, game length, for the training's battles and 40 recent public replays (cached a week), plus a similarity score.
+- **Meta overview** (`library.meta_overview`, `GET /api/meta?format&days`): usage share, win rate, 7-day trend, rising, sets per Pokémon from revealed items/abilities/moves/Tera (Tera hidden where the format has none), cores by lift ≥ 1.1.
+- **VGCPastes** (`library.store_pastes`): tabs found in the sheet's HTML view, matched by regulation tag (Champions tabs only for Champions formats), CSV rows with PokéPaste links imported as full teams (source `paste`, 60 per run, refreshed every 12 h).
+- **Best-of-3 matches**: replays without `|rated|` and with "Best of = 3/5" are tagged (`replays.match`, library schema v2, team source `+match`); their appearances count twice in a training's opponent weights.
+- **Smogon blend** (`usage.blend`): per-species mixture of Smogon chaos stats and the library, Smogon weight 0.6 for last month falling to 0.2 with age; cutoff default 1630. Opponent weights × √(relative Smogon usage), clipped to 0.5–2.
+
 ## v2.3.0: what to bring, regulation watch (2026-12-09)
 
 Design notes: `docs/DECISIONS.md` D61–D62.

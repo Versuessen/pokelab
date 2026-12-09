@@ -119,13 +119,22 @@ class GimmickHeuristicsPlayer(SimpleHeuristicsPlayer):
 
     def choose_move(self, battle):
         from poke_env.battle import DoubleBattle
-        if isinstance(battle, DoubleBattle):
+        try:
+            from . import smart
+        except ImportError:              # loaded as a top-level module by the subproc shim
+            import smart
+        if isinstance(battle, DoubleBattle):          # doubles: the fast pair search (see smart.py)
             try:
                 from .doubles import choose_doubles
-            except ImportError:          # loaded as a top-level module by the subproc shim
+            except ImportError:
                 from doubles import choose_doubles
             return choose_doubles(self, battle)
         order = super().choose_move(battle)
+        if smart.use_smart(self, battle):
+            try:
+                order = smart.singles_order(self, battle, order)
+            except Exception:
+                pass              # the fast choice is always a legal fallback
         try:
             return self._add_gimmick(battle, order)
         except Exception:

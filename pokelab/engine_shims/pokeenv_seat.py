@@ -32,6 +32,7 @@ def main(argv: list[str]) -> int:
                     choices=["random", "maxbp", "heuristic", "heuristic_stock"])
     ap.add_argument("--preview", default="",
                     help="team order at team preview, e.g. 341256 (first ones are brought, first lead)")
+    ap.add_argument("--brain", default="fast", help="fast | smart | mix (see smart.py)")
     a = ap.parse_args(argv)
 
     from poke_env import AccountConfiguration, ServerConfiguration
@@ -47,6 +48,7 @@ def main(argv: list[str]) -> int:
                  server_configuration=server, battle_format=a.pokemon_format,
                  team=team, max_concurrent_battles=1, start_timer_on_battle_start=False)
     player.forced_preview = a.preview or None
+    player.brain = a.brain
 
     async def go():
         # Do not await player.ps_client.logged_in here: it belongs to

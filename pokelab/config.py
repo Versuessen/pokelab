@@ -43,7 +43,7 @@ DEFAULTS: dict[str, Any] = {
         "use_holdout": False,     # True only for confirmation runs
     },
     "meta": {
-        "cutoff": 1500,           # Smogon rating cutoff for usage stats
+        "cutoff": 1630,           # Smogon rating cutoff for usage stats (upper ladder)
     },
     "engines": {
         "my_seat": "scripted",

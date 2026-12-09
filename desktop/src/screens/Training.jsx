@@ -197,6 +197,7 @@ function TrainingView({ id }) {
 
       {d.bring?.plan?.length > 0 && <BringPlan bring={d.bring} />}
       {done && <HowToPlay id={id} format={session.format} />}
+      {done && <BotBehaviour id={id} bots={d.bots} />}
 
       <Advanced d={d} live={live || crashed} />
     </div>
@@ -289,6 +290,60 @@ function BringPlan({ bring }) {
             </div>
           ))}
         </div>
+      )}
+    </Card>
+  );
+}
+
+const BEHAVIOUR = [
+  ["switches", "Switches per turn", (x) => x.toFixed(2)],
+  ["protect", "Moves that are Protect", (x) => pct(x, 0)],
+  ["status", "Moves that do no damage", (x) => pct(x, 0)],
+  ["gimmick_share", "Games with Mega or Tera", (x) => pct(x, 0)],
+  ["gimmick_turn", "First Mega or Tera on turn", (x) => x.toFixed(1)],
+  ["turns", "Game length (turns)", (x) => x.toFixed(1)],
+];
+
+/** How human the bots played: their battles next to recent public games of the format. */
+function BotBehaviour({ id, bots }) {
+  const [d, setD] = useState(null);
+  useEffect(() => {
+    let stop = false, t;
+    const load = () => api("GET", `/api/trainings/${id}/behaviour`).then((x) => {
+      if (stop) return;
+      setD(x);
+      if (x?.status === "working") t = setTimeout(load, 4000);
+    }).catch(() => {});
+    load();
+    return () => { stop = true; clearTimeout(t); };
+  }, [id]);
+  const b = d?.bots || {}, p = d?.players || {};
+  return (
+    <Card title="How human did the bots play?" className="behaviour">
+      {!d || d.status === "working" ? (
+        <div className="prep"><Spinner /><p className="muted small">Comparing the training's battles with recent public games of this format…</p></div>
+      ) : !b.n || !p.n ? (
+        <p className="muted small">Not enough games to compare{!p.n ? " (no public replays of this format could be read)" : ""}.</p>
+      ) : (
+        <>
+          <p style={{ marginTop: 0 }}>
+            <b>{pct(d.similarity, 0)} similar</b> to how players play this format, over {b.battles} of the training's battles
+            ({bots === "smart" ? "smart bots" : bots === "mix" ? "fast and smart bots" : "fast bots"}) and {p.replays} recent public games.
+          </p>
+          <div className="scroll">
+            <table className="table">
+              <thead><tr><th></th><th className="num">Players</th><th className="num">Bots</th></tr></thead>
+              <tbody>
+                {BEHAVIOUR.map(([k, label, f]) => (
+                  <tr key={k}><td>{label}</td>
+                    <td className="num">{p[k] == null ? "–" : f(p[k])}</td>
+                    <td className="num">{b[k] == null ? "–" : f(b[k])}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="muted small">The closer the bots play to people, the better a team trained against them holds up on the ladder. Large gaps show what the bots underrate (for example switching), so a team may need to cover that itself.</p>
+        </>
       )}
     </Card>
   );

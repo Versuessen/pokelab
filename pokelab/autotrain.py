@@ -194,15 +194,21 @@ class Knowledge:
     # ---------------------------------------------------------------- data
     def _load_usage(self):
         from . import usage as usage_mod
+        smog = None
         try:
-            u = usage_mod.load(self.fmt, int(self.cfg.get("meta.cutoff", 1500) or 1500),
-                               log=self.log)
-            return u, f"Smogon usage stats {u.key} ({u.battles:,} battles)"
+            smog = usage_mod.load(self.fmt, int(self.cfg.get("meta.cutoff", 1630) or 1630), log=self.log)
         except Exception as exc:
             self.log(f"[auto] no Smogon usage stats for {self.fmt} ({exc})")
-        u = library_usage(self.fmt)
-        if u is not None:
-            return u, f"team library ({u.battles} team appearances in public replays)"
+        lib = library_usage(self.fmt)
+        if smog is not None and lib is not None:
+            w = usage_mod.smogon_weight(smog.month)
+            return (usage_mod.blend(smog, lib, w),
+                    f"Smogon usage stats {smog.key} ({smog.battles:,} battles, {round(w * 100)}%) blended with "
+                    f"the team library ({lib.battles} team appearances in public replays)")
+        if smog is not None:
+            return smog, f"Smogon usage stats {smog.key} ({smog.battles:,} battles)"
+        if lib is not None:
+            return lib, f"team library ({lib.battles} team appearances in public replays)"
         return None, "rules only (no usage data yet)"
 
     def movepool(self, sp: str) -> list[dict]:
@@ -600,11 +606,27 @@ def build_field(cfg, fmt: str, K: Knowledge, opponents: dict, log=print):
         res = library.search(fmt, sort="played", limit=60)
         rows = [library.team(t["team_key"]) for t in res["teams"]]
         weights = {r["team_key"]: max(1, int(r.get("n") or 0)) for r in rows}
-        samples = [r for r in rows if "sample" in (r.get("source") or "")]
+        try:      # games in organised best-of-3 matches count twice: closer to tournament play
+            mc = library.match_counts(fmt)
+            for k in weights:
+                weights[k] += mc.get(k, 0)
+        except Exception:  # noqa: BLE001
+            pass
+        # curated full teams (Smogon samples, VGCPastes) appear once each: give them a typical weight
+        samples = [r for r in rows if any(x in (r.get("source") or "") for x in ("sample", "paste"))]
         if samples:
             med = sorted(weights.values())[len(weights) // 2]
             for r in samples:
                 weights[r["team_key"]] = max(weights[r["team_key"]], med)
+    u = K.usage
+    if not picked and u is not None and "Smogon" in (K.usage_source or ""):
+        # Smogon's ladder usage nudges the replay counts: teams of widely used
+        # Pokémon count more (factor 0.5-2, square root of the relative usage).
+        mean = lambda sps: sum(u.usage(x) for x in sps) / max(1, len(sps))
+        base = sum(mean(r["species"]) for r in rows) / max(1, len(rows)) or 1e-9
+        for r in rows:
+            f = (mean(r["species"]) / base) ** 0.5 if base > 0 else 1.0
+            weights[r["team_key"]] *= max(0.5, min(2.0, f))
     teams = []
     for r in rows:
         try:
@@ -1391,6 +1413,17 @@ def tune_workers(cfg) -> None:
             cfg.set(seat, "subproc")          # the doubles brain lives in the heuristic bots
 
 
+def apply_bots(cfg, bots: str) -> None:
+    """Battle bots for both seats: fast (default), smart (one turn ahead, singles) or
+    mix (smart in half of the battles). Doubles always use the fast pair search."""
+    if bots not in ("smart", "mix"):
+        return
+    for seat in ("engines.my_seat", "engines.opp_seat"):
+        cur = str(cfg.get(seat) or "")
+        if cur.split(":")[0].split("@")[0] in ("subproc", "scripted") and "brain=" not in cur:
+            cfg.set(seat, cur + ("," if "@" in cur else "@") + f"brain={bots}")
+
+
 def cli_main(cfg, argv: list[str]) -> int:
     """pokelab auto --spec spec.json
 
@@ -1407,6 +1440,7 @@ def cli_main(cfg, argv: list[str]) -> int:
     from .cli import _server
     cfg.set("battle_format", spec["format"])
     tune_workers(cfg)
+    apply_bots(cfg, spec.get("bots") or "fast")
     srv = _server(cfg)
     try:
         s = start(cfg, spec["format"], spec.get("sets") or [], spec.get("locks"),

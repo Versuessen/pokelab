@@ -12,7 +12,7 @@ import { useApi, pct } from "../components/lab.jsx";
 import { Button, Card, Dialog, ICON, Notice, Segmented } from "../components/ui.jsx";
 import { changedCount, TrainingSettings, useSettingDefs } from "../components/TrainingSettings.jsx";
 
-const DEFAULT_DRAFT = { format: "gen9championsbssregmd", team: emptyTeam(), locks: {}, opponents: { kind: "meta", keys: [] }, time: "done", settings: null };
+const DEFAULT_DRAFT = { format: "gen9championsbssregmd", team: emptyTeam(), locks: {}, opponents: { kind: "meta", keys: [] }, time: "done", settings: null, bots: "fast" };
 
 /** A draft saved by this or an older version, with every field present and of the right shape. */
 function normalizeDraft(draft) {
@@ -24,10 +24,17 @@ function normalizeDraft(draft) {
   const o = d.opponents && typeof d.opponents === "object" ? d.opponents : {};
   d.opponents = { kind: o.kind === "teams" ? "teams" : "meta", keys: Array.isArray(o.keys) ? o.keys : [] };
   if (!["done", "1h", "8h"].includes(d.time)) d.time = "done";
+  if (!["fast", "smart", "mix"].includes(d.bots)) d.bots = "fast";
   if (d.settings && typeof d.settings !== "object") d.settings = null;
   return d;
 }
 
+const BOTS = [["fast", "Fast"], ["smart", "Smart"], ["mix", "Mix"]];
+const BOTS_HINT = {
+  fast: "Both sides play by quick rules. Most battles per minute.",
+  smart: "Both sides think one turn ahead (who moves first, knock-outs, switches). Won 57% against the fast bots in testing, at about the same speed.",
+  mix: "Half of the battles fast, half smart: a team must work against both styles.",
+};
 const TIME = [["done", "Until it's done"], ["1h", "About 1 hour"], ["8h", "Overnight (8 h)"]];
 const TIME_S = { done: 12 * 3600, "1h": 3600, "8h": 8 * 3600 };
 
@@ -54,6 +61,7 @@ export default function TrainHome() {
       const t = await startTask("auto", {
         format: d.format, sets: d.team.slice(0, size), locks: d.locks,
         opponents: d.opponents, budget_s: TIME_S[d.time] || null, settings: d.settings || null,
+        bots: pool?.format?.gameType === "doubles" ? "fast" : d.bots,
         name: `${formatLabel(pool?.format?.name || d.format)}`,
       });
       setScreen("training", { task: t.id });
@@ -84,7 +92,7 @@ export default function TrainHome() {
             <div className="actions" style={{ marginTop: 14 }}><Button variant="primary" onClick={() => setStep(3)}>Next</Button></div>
           </Step>
           <Step n={3} title="Opponents and time" open={step === 3} onOpen={() => setStep(3)}
-            summary={`${d.opponents.kind === "teams" ? `${d.opponents.keys.length} chosen teams` : "Current meta"} · ${TIME.find((t) => t[0] === d.time)?.[1]}${nChanged ? ` · ${nChanged} settings changed` : ""}`}>
+            summary={`${d.opponents.kind === "teams" ? `${d.opponents.keys.length} chosen teams` : "Current meta"} · ${TIME.find((t) => t[0] === d.time)?.[1]}${d.bots !== "fast" && pool?.format?.gameType !== "doubles" ? ` · ${d.bots} bots` : ""}${nChanged ? ` · ${nChanged} settings changed` : ""}`}>
             <div className="field-row">
               <span className="field-row__label">Train against</span>
               <Segmented value={d.opponents.kind} onChange={(k) => { set("opponents", { ...d.opponents, kind: k }); if (k === "teams") setOppOpen(true); }}
@@ -103,6 +111,15 @@ export default function TrainHome() {
               {d.time === "done" ? "Training stops by itself when nothing it tries improves the team any more (usually a few hours; at most 12)." : "Training stops at the time limit and shows the best team found so far."}
               {" "}You can stop it at any time and continue later.
             </p>
+            <div className="field-row">
+              <span className="field-row__label">Battle bots</span>
+              {pool?.format?.gameType === "doubles" ? (
+                <span className="muted small">Fast: in doubles the fast bots are the strongest PokeLab has (a smarter version tested no better).</span>
+              ) : (
+                <Segmented value={d.bots} onChange={(v) => set("bots", v)} options={BOTS} label="Battle bots" />
+              )}
+            </div>
+            {pool?.format?.gameType !== "doubles" && <p className="muted small">{BOTS_HINT[d.bots]}</p>}
             {d.opponents.kind === "teams" && !d.opponents.keys.length && <Notice tone="warn">Choose at least one team to train against.</Notice>}
             <div className="field-row">
               <span className="field-row__label">Training settings</span>

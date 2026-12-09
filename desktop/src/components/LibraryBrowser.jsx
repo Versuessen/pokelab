@@ -6,8 +6,8 @@ import { ItemIcon, PokeIcon, TeamStrip } from "./poke.jsx";
 import { SearchSelect } from "./pick.jsx";
 import { Button, Dialog, EmptyState, ICON, Segmented, Spinner, Tabs } from "./ui.jsx";
 
-const SORTS = [["played", "Most played"], ["popular", "Trending"], ["rating", "Highest rated"], ["recent", "Newest"], ["tournament", "Tournament teams"], ["sample", "Sample teams"]];
-const SOURCE_TABS = { sample: "sample", tournament: "tournament" };
+const SORTS = [["played", "Most played"], ["popular", "Trending"], ["rating", "Highest rated"], ["recent", "Newest"], ["tournament", "Tournament teams"], ["match", "Best-of-3 matches"], ["paste", "Shared teams"], ["sample", "Sample teams"]];
+const SOURCE_TABS = { sample: "sample", tournament: "tournament", paste: "paste", match: "match" };
 
 /** One line about where a team comes from and how it did. */
 function teamStats(t, sort, days) {
@@ -19,6 +19,8 @@ function teamStats(t, sort, days) {
     if (t.decided >= 3) parts.push(`won ${Math.round((100 * t.wins) / t.decided)}%`);
   }
   if (src.includes("tournament")) parts.push("tournament team");
+  if (src.includes("paste")) parts.push("shared on VGCPastes");
+  if (src.includes("match")) parts.push("played in best-of-3 matches");
   if (src.includes("sample")) parts.push("sample team");
   if (t.complete) parts.push("full sets");
   return parts.join(" · ");
@@ -117,6 +119,8 @@ export function LibraryBrowser({ format, onUse, useLabel = "Use this team", pick
           {filters.species.length + filters.moves.length + filters.items.length ? "No team matches these filters."
             : sort === "tournament" ? "No tournament teams for this format (tournament lists are read for VGC formats)."
               : sort === "sample" ? "Smogon has no sample teams for this format."
+                : sort === "match" ? "No best-of-3 matches (unrated games like tournament rounds) were found in this format's public replays yet."
+                : sort === "paste" ? "The VGCPastes repository has no teams for this format (it covers VGC regulations)."
                 : "No public replays of this format were found yet."}
         </EmptyState>
       )}
@@ -144,7 +148,7 @@ export function LibraryBrowser({ format, onUse, useLabel = "Use this team", pick
         <div style={{ textAlign: "center", marginTop: 8 }}><Button variant="ghost" onClick={() => setLimit((l) => l + 40)}>Show more</Button></div>
       )}
       <p className="muted small" style={{ marginTop: 12 }}>
-        Showdown has no public list of every team played. These are the teams in replays players saved publicly, Smogon sample teams and, for VGC, teams from tournaments with their results (Limitless).
+        Showdown has no public list of every team played. These are the teams in replays players saved publicly, Smogon sample teams and, for VGC, teams from tournaments with their results (Limitless) and teams players shared in the VGCPastes repository.
         Replays show the whole team at team preview and every move, item and ability used in the battle; open-team-sheet formats show complete sets.
       </p>
       {open && <TeamDetail id={open} onClose={() => setOpen(null)} onUse={onUse && ((d) => { setOpen(null); onUse(d); })} useLabel={useLabel} />}

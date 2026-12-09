@@ -195,3 +195,48 @@ def fetch_sample_teams(fmt: str, cache_dir: Path | None = None, max_age_h: float
 
 def _mtime(p: Path) -> str:
     return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(p.stat().st_mtime))
+
+
+DIST_KEYS = ("Abilities", "Items", "Moves", "Tera Types", "Teammates")
+
+
+def blend(smogon: UsageStats, library: UsageStats, w_smogon: float) -> UsageStats:
+    """One UsageStats from Smogon's monthly statistics and the replay library.
+
+    Each species' usage and each distribution (abilities, items, moves, Tera
+    types, teammates) is a mixture: w_smogon of Smogon's, the rest from the
+    library; a species only one source knows keeps that source's numbers.
+    Spreads and checks come from Smogon (replays do not show them)."""
+    out = {}
+    w = max(0.0, min(1.0, float(w_smogon)))
+    for sp in set(smogon.data) | set(library.data):
+        in_s, in_l = sp in smogon.data, sp in library.data
+        ws = w if (in_s and in_l) else (1.0 if in_s else 0.0)
+        d = {"usage": ws * smogon.usage(sp) + (1 - ws) * library.usage(sp)}
+        for key in DIST_KEYS:
+            ds = smogon.dist(sp, key) if in_s else {}
+            dl = library.dist(sp, key) if in_l else {}
+            ks, kl = (ws if ds else 0.0), ((1 - ws) if dl else 0.0)
+            tot = ks + kl or 1.0
+            mix = {k: (ks * ds.get(k, 0.0) + kl * dl.get(k, 0.0)) / tot for k in set(ds) | set(dl)}
+            d[key] = {k: v * 1000.0 for k, v in mix.items() if v > 0}
+        if not d["Abilities"]:
+            d["Abilities"] = {"__unknown__": 1000.0}
+        src = smogon.data.get(sp) or {}
+        d["Spreads"] = dict(src.get("Spreads") or {})
+        d["Checks and Counters"] = dict(src.get("Checks and Counters") or {})
+        out[sp] = d
+    return UsageStats(format=smogon.format, month=f"{smogon.month}+library", cutoff=smogon.cutoff,
+                      battles=smogon.battles + library.battles, data=out)
+
+
+def smogon_weight(month: str, today: str | None = None) -> float:
+    """How much Smogon's month counts next to fresh replays: 0.6 for last month's
+    statistics, less as they age (a new regulation makes old months misleading)."""
+    try:
+        y, m = (int(x) for x in month.split("-")[:2])
+        ty, tm = (int(x) for x in (today or time.strftime("%Y-%m")).split("-")[:2])
+        age = (ty - y) * 12 + (tm - m)
+    except ValueError:
+        return 0.5
+    return max(0.2, min(0.6, 0.6 - 0.1 * max(0, age - 1)))
