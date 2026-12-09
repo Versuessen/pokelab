@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { BookMarked, Library, Play, Sparkles, Swords, Users } from "lucide-react";
 import { api } from "../lib/api.js";
 import { emptyTeam, formatLabel, usePool } from "../lib/dex.js";
+import { useDiscord } from "../lib/discord.js";
 import { useApp } from "../state/store.jsx";
 import { FormatPicker } from "../components/FormatPicker.jsx";
 import { LibraryBrowser, libraryToSets } from "../components/LibraryBrowser.jsx";
@@ -54,6 +55,7 @@ export default function TrainHome() {
   const nChanged = changedCount(defs, d.settings);
   const size = Math.min(6, pool?.format?.maxTeamSize || 6);
   const filled = d.team.filter(Boolean).length;
+  useDiscord({ kind: step === 2 && filled ? "build" : "home", format_name: pool ? formatLabel(pool.format.name) : null });
 
   const start = async () => {
     setBusy(true);

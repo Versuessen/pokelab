@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { BookMarked, ChevronDown, ClipboardCopy, Map, Pause, Play, RotateCcw } from "lucide-react";
 import { api } from "../lib/api.js";
+import { useDiscord } from "../lib/discord.js";
 import { emptyTeam, formatLabel } from "../lib/dex.js";
 import { useApp } from "../state/store.jsx";
 import { MonCard, PokeIcon, setDiff, TeamStrip } from "../components/poke.jsx";
@@ -47,6 +48,28 @@ export default function Training() {
   return <TrainingView id={id} />;
 }
 
+/** Discord status for a training: a stable start time (active time so far, so
+ *  Discord's "elapsed" matches the training clock) and the rotating details. */
+function useTrainingPresence(d, running, crashed) {
+  const startRef = useRef(null);
+  const used = d?.session?.used_s || 0;
+  const want = Date.now() - used * 1000;
+  if (!running) startRef.current = null;
+  else if (startRef.current == null || Math.abs(startRef.current - want) > 90000) startRef.current = want;
+  const name = d?.team_name || {};
+  const pr = d?.presence || {};
+  const est = d?.best?.estimate;
+  const fin = d?.result?.champion_estimate;
+  useDiscord(d ? {
+    kind: "training", status: running ? "running" : crashed ? "failed" : d.session?.status,
+    phase: d.phase, route: d.progress?.route || 0, stage: d.progress?.stage,
+    battles: d.battles || 0, estimate: est ? est[0] : null, final: fin ? fin[0] : null,
+    team_name: name.name || null, sprite: name.sprite || null, format_name: formatLabel(d.format_name),
+    tuning: pr.tuning || null, opponents: pr.opponents || null, struggling: pr.struggling || null,
+    mvp: pr.mvp || null, start: startRef.current,
+  } : null);
+}
+
 /** What the training is doing before its first battle, from the task's own output. */
 function prepStage(lines) {
   let stage = "Starting the battle simulator", replays = null;
@@ -64,6 +87,7 @@ function prepStage(lines) {
 
 function Preparing({ task }) {
   const { stage, replays } = prepStage(task?.lines);
+  useDiscord({ kind: "preparing", stage, replays });
   const frac = replays ? Math.min(1, replays[0] / Math.max(1, replays[1])) : null;
   return (
     <div className="prep">
@@ -103,6 +127,8 @@ function TrainingView({ id }) {
     load();
     return () => { stop = true; clearTimeout(timer); };
   }, [id, running]);
+
+  useTrainingPresence(d, running, crashed);
 
   if (err && !d) return <div className="page"><Notice tone="neg">{err}</Notice></div>;
   if (!d) return <div className="page"><Spinner /></div>;

@@ -508,3 +508,11 @@ The VGCPastes repository is a public sheet of full PokéPaste teams with player,
 
 Smogon's monthly statistics cover far more games than public replays but lag behind a new regulation by a month or more; the replay library is current but thin. A per-species mixture with a weight that falls as the month ages keeps both strengths. The 1630 cutoff (upper ladder) was the user's choice.
 
+
+## D67. Discord status: local IPC, named teams, slow rotation (v2.5)
+
+- **Local only.** Rich presence goes over Discord's own IPC pipe on the same PC, through the Rust shell (`discord-rich-presence`). PokeLab opens no connection; Discord's client fetches the Showdown sprite it is pointed at. Without an application ID the feature is inert, so a build without one behaves exactly as before.
+- **On by default, one switch off**, plus "Only the format" for people who do not want to show their team. That mode drops every line that names a Pokémon or another team.
+- **Rotation every 15 s, not 3 s.** Discord accepts about 5 activity updates per 20 s and other clients refresh roughly every 15 s; a 3 s rotation would be throttled and look frozen. The elapsed timer is Discord's own and costs no update. The shell sends at most one update per 4 s and always the newest wish.
+- **Line set.** Battle count, win rate (after 50 battles), the phase or the Pokémon being polished, the number of opponents, the weakest opponent group and the MVP. "Changes kept" was dropped as meaningless outside the app; detailed numbers (slot n of 6, minutes left) were dropped for charm.
+- **Team names are a model, not a lookup.** Roles come from what the set does in the simulator's data (forme after Mega Evolution, move effects, how rare a move or ability is), scored with team context. Meta teams only break near-ties for the key Pokémon (5 of 6 shared, within 2.5 points), so the name follows the team the training is actually building. Names are heuristics, like the role tags in reports.

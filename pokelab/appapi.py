@@ -99,6 +99,8 @@ def trainings_view() -> list[dict]:
             row = con.execute("SELECT export FROM session_candidates WHERE session_id=? AND key=?",
                               (d["session_id"], best)).fetchone()
             export = row[0] if row else ""
+        d["team_name"] = (_team_name(d["format"], _sets(export), st.get("game_type")) or {}).get("name") \
+            if export and d.get("status") in ("running", "paused", "queued") else None
         d.update(format_name=st.get("format_name") or d["format"],
                  species=[l.split(" @ ")[0].split(" (")[0].strip()
                           for l in export.split("\n\n") if l.strip()][:6] if export else [],
@@ -175,6 +177,8 @@ def training_view(sid: str, since_event: int = 0) -> dict:
             "settings": clean_settings(s.params.get("settings")),
             "game_type": st.get("game_type"),
             "bots": _bots_of(s.row.get("opp_engine")),
+            "team_name": _team_name(fmt, best_sets or start_sets, st.get("game_type")),
+            "presence": _presence_info(s, best, best_sets, w, st.get("game_type")),
             "progress": autotrain.progress(s), "phase": st.get("phase"),
             "battles": s.battles_played(), "rate": _rate(s),
             "best": {"key": best, "sets": best_sets, "stats": stats, "estimate": est},
@@ -184,6 +188,73 @@ def training_view(sid: str, since_event: int = 0) -> dict:
                        "leads": (st.get("bring") or {}).get("leads")} if st.get("bring_plan") else None),
             "routes": st.get("routes") or [], "tested": tested, "accepted": accepted,
             "events": events, "field": f}
+
+
+WEATHER_WORDS = {"Drizzle": "Rain", "Drought": "Sun", "Sand Stream": "Sand", "Snow Warning": "Snow",
+                 "Orichalcum Pulse": "Sun", "Rain Dance": "Rain", "Sunny Day": "Sun",
+                 "Sandstorm": "Sand", "Snowscape": "Snow", "Trick Room": "Trick Room"}
+_presence_cache: dict = {}
+
+
+def _archetype_word(r: dict | None) -> str | None:
+    """'Rain', 'Trick Room' or the Pokémon a team is built around."""
+    if not r or not r.get("name"):
+        return None
+    if r.get("role") == "Setter" and r.get("signature") in WEATHER_WORDS:
+        return WEATHER_WORDS[r["signature"]]
+    return r.get("species")
+
+
+def _presence_info(s, best: str | None, best_sets: list[dict], weights: dict, game_type) -> dict:
+    """Extra lines for the Discord status: which Pokémon is being tuned, the
+    matchup that hurts most, and the team's most valuable Pokémon so far.
+    Recomputed every 25 battles (cheap, but not every poll)."""
+    if not best:
+        return {}
+    from . import teamname
+    n = s.battles_played()
+    ck = (s.id, best, n // 25)
+    if ck in _presence_cache:
+        return _presence_cache[ck]
+    out: dict = {"opponents": len(weights)}
+    st = s.state
+    if st.get("phase") in ("slot_start", "screen", "challenge") and best_sets:
+        i = int(st.get("slot", 0))
+        if 0 <= i < len(best_sets):
+            out["tuning"] = best_sets[i].get("species")
+    try:
+        recs = s.records(best)
+        teams, _ = s.opponents(False)
+        groups: dict[str, list[int]] = {}
+        for oid, r in recs.items():
+            t = teams.get(oid)
+            if not t or not r.n:
+                continue
+            word = _archetype_word(teamname.team_name(s.row["format"], _sets(t.export), game_type))
+            if word:
+                g = groups.setdefault(word, [0, 0])
+                g[0] += r.wins
+                g[1] += r.n
+        worst = min(((w / max(1, n_), k) for k, (w, n_) in groups.items() if n_ >= 20), default=None)
+        if worst and worst[0] < 0.5:
+            out["struggling"] = worst[1]
+    except Exception:
+        pass
+    try:
+        rows = s.con.execute(
+            "SELECT m.species, COUNT(*) n, AVG(m.kos) k, AVG(m.dmg_dealt_pct) d FROM mon_battle m "
+            "JOIN battles b ON b.battle_id=m.battle_id JOIN session_jobs j ON j.job_id=b.job_id "
+            "WHERE j.session_id=? AND j.candidate_key=? AND m.side='me' AND m.brought=1 "
+            "GROUP BY m.species", (s.id, best)).fetchall()
+        scored = [((r["k"] or 0) + (r["d"] or 0) / 150, r["species"]) for r in rows if r["n"] >= 30]
+        if scored:
+            out["mvp"] = max(scored)[1]
+    except Exception:
+        pass
+    if len(_presence_cache) > 200:
+        _presence_cache.clear()
+    _presence_cache[ck] = out
+    return out
 
 
 def _bots_of(policy) -> str:
@@ -298,10 +369,18 @@ def myteam_delete(tid: str) -> dict:
 
 
 # ---------------------------------------------------------------------- router
+def _team_name(fmt: str, sets: list[dict], game_type=None) -> dict | None:
+    from . import teamname
+    try:
+        return teamname.team_name(fmt, sets, game_type) if sets else None
+    except Exception:
+        return None
+
+
 def route(method: str, path: str, q: dict, body) -> tuple[int, object] | None:
     """Returns (status, payload) for app routes, or None if not ours.
     `body` is a callable returning the parsed JSON body."""
-    from . import appdata, bootstrap, library
+    from . import appdata, bootstrap, library, teamname
     arg = lambda k, d=None: (q.get(k) or [d])[0]
     if method == "GET" and path == "/api/setup":
         return 200, bootstrap.state()
@@ -361,6 +440,10 @@ def route(method: str, path: str, q: dict, body) -> tuple[int, object] | None:
         return 200, {"problems": appdata.validate(b["format"], b.get("sets") or [])}
     if method == "POST" and path == "/api/import":
         return 200, {"sets": appdata.import_text(body().get("text") or "")}
+    if method == "POST" and path == "/api/team-name":
+        b = body()
+        sets = b.get("sets") or appdata.import_text(b.get("text") or "")
+        return 200, teamname.team_name(b["format"], sets, b.get("game_type"))
     if method == "POST" and path == "/api/export":
         return 200, {"text": appdata.export(body().get("sets") or [])}
     if method == "GET" and path == "/api/library":
@@ -372,6 +455,14 @@ def route(method: str, path: str, q: dict, body) -> tuple[int, object] | None:
                              limit=int(arg("limit", 60)), offset=int(arg("offset", 0)))
         if ens.get("status") == "running":          # a crawl is starting or under way
             res["crawl"] = {**res["crawl"], "status": "running"}
+        else:
+            teamname.name_library_async(fmt)        # names for new meta teams (skips named ones)
+        try:
+            names = teamname.library_names(fmt, [t["team_key"] for t in res["teams"]])
+            for t in res["teams"]:
+                t["name"] = names.get(t["team_key"])
+        except Exception:
+            pass
         return 200, res
     if method == "GET" and path == "/api/library/facets":
         return 200, {"values": library.facets(arg("format"), arg("kind", "species"))}

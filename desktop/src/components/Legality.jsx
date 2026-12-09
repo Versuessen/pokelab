@@ -1,6 +1,7 @@
 import { createContext, createElement, useCallback, useContext, useEffect, useState } from "react";
 import { ShieldAlert, Wrench } from "lucide-react";
 import { api } from "../lib/api.js";
+import { useDiscord } from "../lib/discord.js";
 import { useApp } from "../state/store.jsx";
 import { formatLabel } from "../lib/dex.js";
 import { TeamStrip } from "./poke.jsx";
@@ -42,6 +43,7 @@ export function useRepair() {
   const { toast, setDraft, setScreen } = useApp();
   const { reload } = useLegality();
   const [state, setState] = useState(null);       // {busy} | {result, item}
+  useDiscord(state ? { kind: "repair" } : null);
   const repair = async (item) => {
     setState({ busy: `${item.kind}:${item.id}` });
     try {

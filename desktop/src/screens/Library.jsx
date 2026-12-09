@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { emptyTeam } from "../lib/dex.js";
+import { emptyTeam, formatLabel } from "../lib/dex.js";
+import { useDiscord } from "../lib/discord.js";
 import { useApp } from "../state/store.jsx";
 import { FormatPicker, formatName } from "../components/FormatPicker.jsx";
 import { LibraryBrowser, libraryToSets } from "../components/LibraryBrowser.jsx";
@@ -15,6 +16,7 @@ export default function Library() {
   const [tab, setTabRaw] = useState(() => { try { return localStorage.getItem("pokelab.libraryTab") || "teams"; } catch { return "teams"; } });
   const setTab = (t) => { setTabRaw(t); try { localStorage.setItem("pokelab.libraryTab", t); } catch { /* */ } };
   const { data } = useApi("/api/formats");
+  useDiscord({ kind: tab === "meta" ? "meta" : "library", format_name: formatLabel(formatName(data?.formats, format)) });
   return (
     <div className="page">
       <Card title={formatName(data?.formats, format)} actions={<Button variant="ghost" onClick={() => setPick(true)}>Change format</Button>}>

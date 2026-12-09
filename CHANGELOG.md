@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased: Discord status (v2.5 in progress)
+
+Design notes: `docs/DECISIONS.md` D67.
+
+### Added
+- **Team names** (`pokelab/teamname.py`, `POST /api/team-name`): `<key Pokémon> <signature> <role>`, e.g. "Incineroar Fake Out Pivot", "Mega Kangaskhan Parental Bond Sweeper", "Amoonguss Rage Powder Redirector". Facts come from the simulator (`teams_tool` op `namefacts`): the forme a set battles as (Mega Stone → Mega forme and ability), types, base stats, every move's category/power/target/priority/effects, how many species learn each move and hold each ability. Roles (Redirector, Setter, Trapper, Sweeper, Pivot, Wallbreaker, Scarfer, Spreader, Speed Control, Support, Wall, Attacker) are scored per Pokémon and adjusted by the team (slow teammates for Trick Room, weather abusers for setters, sweepers for redirectors); the key Pokémon is the best score plus a Mega bonus and raw offence. Signature: a move ≤ 3 species learn, a move working with its own ability or the team's weather/terrain, a defining ability, or the role's own move. Cached by set.
+- **Meta names**: the library's most played 300 teams per format are named in the background (`team_names` table); `/api/library` returns them. A team sharing 5 of 6 Pokémon with named meta teams uses their key Pokémon unless its own pick scores 2.5+ higher; role and signature always come from the team's own set.
+- **Discord status** (`desktop/src-tauri/src/presence.rs`, `desktop/src/lib/discord.js`): local IPC via `discord-rich-presence`; latest wish wins, at most one update per 4 s, reconnect every 20 s while Discord is closed, silent without an application ID (`POKELAB_DISCORD_APP_ID`). Screens publish hints (`useDiscord`, a stack so dialogs cover their screen). During a training the second line rotates every 15 s; `training_view.presence` adds the slot being tuned, the weakest opponent group (weather word, Trick Room or key Pokémon, ≥ 20 battles, < 50%) and the MVP (KOs + damage dealt, ≥ 30 battles), refreshed every 25 battles. Settings: on by default; "Only the format" hides team name, artwork, tuned Pokémon, weakest matchup and MVP. Art assets in `desktop/discord-assets/`.
+
 ## v2.4.0: bots, meta overview, more sources (2026-12-09)
 
 Design notes: `docs/DECISIONS.md` D63–D66.

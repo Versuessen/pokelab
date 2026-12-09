@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { ClipboardCopy, ClipboardPaste, Plus, Search, Trash2, X } from "lucide-react";
 import { api } from "../lib/api.js";
+import { useDiscord } from "../lib/discord.js";
 import { STAT_LABEL, STATS, toID, usePool, useMovepool } from "../lib/dex.js";
 import { useApp } from "../state/store.jsx";
 import { ItemIcon, LockToggle, PokeIcon, TypeBadge } from "./poke.jsx";
@@ -20,6 +21,7 @@ export function TeamEditor({ format, team, setTeam, locks, setLocks }) {
   const [paste, setPaste] = useState(false);
   const [problems, setProblems] = useState([]);
   const size = Math.min(6, pool?.format?.maxTeamSize || 6);
+  useDiscord(edit != null ? { kind: "edit", species: team[edit]?.species || null } : null);
 
   useEffect(() => {
     const sets = team.filter(Boolean);

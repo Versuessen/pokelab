@@ -63,6 +63,60 @@ function moves(fmt, list) {
   return out;
 }
 
+// Facts the team namer needs: the forme a set battles as (a Mega Stone turns
+// Kangaskhan into Kangaskhan-Mega with Parental Bond), its types and stats,
+// and what each move does.
+let _learners = null;
+function learners(dex) {
+  // How many species can learn each move: 1-3 means a signature move.
+  if (_learners) return _learners;
+  _learners = {abilities: {}};
+  for (const sp of Dex.species.all()) {
+    if (sp.isCosmeticForme) continue;
+    for (const k in sp.abilities) {
+      const a = sp.abilities[k];
+      _learners.abilities[a] = (_learners.abilities[a] || 0) + 1;
+    }
+    if (sp.battleOnly) continue;
+    const ls = Dex.species.getLearnsetData(sp.id);
+    if (!ls || !ls.learnset) continue;
+    for (const id in ls.learnset) _learners[id] = (_learners[id] || 0) + 1;
+  }
+  return _learners;
+}
+
+function namefacts(fmt, sets) {
+  const dex = dexOf(fmt);
+  const lc = learners(dex);
+  return (sets || []).map(set => {
+    let sp = dex.species.get(set.species);
+    if (!sp.exists) return null;
+    const item = dex.items.get(set.item || '');
+    let mega = false;
+    let ability = dex.abilities.get(set.ability || '').name || set.ability || '';
+    const ms = item.exists && item.megaStone;
+    const target = ms && (typeof ms === 'string' ? ms : ms[sp.baseSpecies] || ms[sp.name]);
+    if (target) {
+      const m = dex.species.get(target);
+      if (m.exists) { sp = m; mega = true; ability = m.abilities['0'] || ability; }
+    }
+    const mv = {};
+    for (const n of set.moves || []) {
+      const m = dex.moves.get(n);
+      if (m.exists) mv[m.id] = {name: m.name, category: m.category, basePower: m.basePower,
+        type: m.type, priority: m.priority, target: m.target, selfSwitch: !!m.selfSwitch,
+        boosts: m.boosts || null, selfBoost: (m.self && m.self.boosts) || null,
+        heal: !!(m.heal || m.flags.heal), weather: m.weather || null, terrain: m.terrain || null,
+        sideCondition: m.sideCondition || null, pseudoWeather: m.pseudoWeather || null,
+        learners: lc[m.id] || 0};
+    }
+    return {species: sp.name, baseSpecies: sp.baseSpecies, mega, types: sp.types,
+      abilityHolders: lc.abilities[ability] || 0,
+      baseStats: sp.baseStats, ability, item: item.exists ? item.name : (set.item || ''),
+      moves: mv};
+  });
+}
+
 // JSON sets from other tools (e.g. the pkmn teams API) omit default stats:
 // "ivs": {"atk": 0} means the other five are 31. Showdown's validator reads a
 // missing IV as not-perfect, so fill defaults before validating or packing.
@@ -238,6 +292,7 @@ function handle(req) {
   case 'pool': return pool(req.format);
   case 'movepool': return {moves: movepool(req.format, req.species)};
   case 'stats': return {stats: stats(req.format, req.sets || [])};
+  case 'namefacts': return {facts: namefacts(req.format, req.sets || [])};
   case 'rules': {
     const rt = Dex.formats.getRuleTable(Dex.formats.get(req.format));
     return {rules: [...rt.keys()]};

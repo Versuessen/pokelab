@@ -27,6 +27,8 @@ serde_json = "1"
 ureq = { version = "2", default-features = false }
 dirs = "6"
 uuid = { version = "1", features = ["v4"] }
+# Discord status over the local IPC pipe (no network, nothing leaves the PC).
+discord-rich-presence = "1"
 
 [dev-dependencies]
 tempfile = "3"

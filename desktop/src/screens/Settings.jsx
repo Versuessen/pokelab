@@ -6,6 +6,7 @@ import { Button, Card, Checkbox, Field, Input, Segmented, Select } from "../comp
 import { PageHeader } from "../components/Shell.jsx";
 import { useApi } from "../components/lab.jsx";
 import { useIcons } from "../lib/dex.js";
+import { useDiscordSettings } from "../lib/discord.js";
 
 const POLICY_HINT = "engine[:agent][@key=value]: scripted, foulplay, metamon:Abra, metamon:Kakuna@temperature=0.8";
 
@@ -34,6 +35,7 @@ export default function Settings() {
               <span className="small">{(setup?.steps || []).find((x) => x.name === "showdown")?.detail || "–"}{setup?.update ? ` · update ${setup.update.commit} ready (applies at next start)` : ""}</span></Field>
           </div>
         </Card>
+        <DiscordCard />
         <Card title="Expert tools" sub="The lab's full controls: engines, sessions, game plans, components. Not needed for training.">
           <Checkbox label="Show expert tools in the sidebar" checked={expert} onChange={setExpert} />
         </Card>
@@ -60,6 +62,21 @@ export default function Settings() {
         </>}
       </div>
     </div>
+  );
+}
+
+function DiscordCard() {
+  const [d, setD] = useDiscordSettings();
+  return (
+    <Card title="Discord status" sub="Shows what you are doing in PokeLab on your Discord profile, like a game does. Sent to the Discord app on this computer only, while it is running.">
+      <div className="stack">
+        <Checkbox label="Show my PokeLab activity on Discord" checked={d.on} onChange={(on) => setD({ on })} />
+        <Field label="Show" hint={d.privacy === "format" ? "e.g. Training · Champions VGC Reg M-D, without Pokémon" : "e.g. Training Incineroar Fake Out Pivot, with its artwork"}>
+          <Segmented value={d.privacy} onChange={(privacy) => setD({ privacy })}
+            options={[["team", "Team name and Pokémon"], ["format", "Only the format"]]} />
+        </Field>
+      </div>
+    </Card>
   );
 }
 
