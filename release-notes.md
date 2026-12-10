@@ -13,3 +13,4 @@
 - Settings · Self-check and support file: the self-check tests every part PokéLab needs and plays a test battle; the support file collects logs and settings (no teams) to send when asking for help.
 - Discord · Status: the training screen now always shows the training on Discord, also while it loads; the hover text adds the team's style.
 - App · Name: PokéLab is now written with its accent everywhere in the app.
+- Discord · Paused and running: the status now follows the training's live state, so a running training no longer shows as paused (and the other way round) on your profile.

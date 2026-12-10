@@ -53,18 +53,21 @@ export default function Training() {
  *  Discord's "elapsed" matches the training clock) and the rotating details. */
 const lastHint = {};          // per training: shown again at once when its screen reopens
 
-function useTrainingPresence(id, d, running, crashed) {
+function useTrainingPresence(id, d, running, crashed, tstate) {
   const startRef = useRef(null);
   const used = d?.session?.used_s || 0;
   const want = Date.now() - used * 1000;
-  if (!running) startRef.current = null;
+  if (!running || ["paused", "pausing"].includes(tstate)) startRef.current = null;
   else if (startRef.current == null || Math.abs(startRef.current - want) > 90000) startRef.current = want;
   const name = d?.team_name || {};
   const pr = d?.presence || {};
   const est = d?.best?.estimate;
   const fin = d?.result?.champion_estimate;
   const hint = d ? {
-    kind: "training", status: running ? "running" : crashed ? "failed" : d.session?.status,
+    // The task's live state first: the saved session status lags behind a pause or resume.
+    kind: "training",
+    status: ["paused", "pausing"].includes(tstate) ? "paused" : ["running", "resuming"].includes(tstate) ? "running"
+      : crashed ? "failed" : running ? "running" : d.session?.status === "running" ? "paused" : d.session?.status,
     phase: d.phase, route: d.progress?.route || 0, stage: d.progress?.stage,
     battles: d.battles || 0, estimate: est ? est[0] : null, final: fin ? fin[0] : null,
     team_name: name.name || null, sprite: name.sprite || null, format_name: formatLabel(d.format_name),
@@ -139,7 +142,7 @@ function TrainingView({ id }) {
     return () => { stop = true; clearTimeout(timer); };
   }, [id, running, tstate]);
 
-  useTrainingPresence(id, d, running, crashed);
+  useTrainingPresence(id, d, running, crashed, tstate);
 
   if (err && !d) return <div className="page"><Notice tone="neg">{err}</Notice></div>;
   if (!d) return <TrainingSkeleton />;
