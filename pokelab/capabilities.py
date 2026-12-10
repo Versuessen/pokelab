@@ -55,7 +55,7 @@ def run_warnings(cfg, con, engines: list[str]) -> list[str]:
     if not info.exists:
         return [f"{fmt} is not a format on this Showdown server"]
     if info.game_type not in ("singles", "doubles"):
-        out.append(f"{fmt} is {info.game_type}; PokeLab trains singles and doubles. Results "
+        out.append(f"{fmt} is {info.game_type}; PokéLab trains singles and doubles. Results "
                    "may not be meaningful.")
     elif info.game_type == "doubles" and any(e.split(":")[0].split("@")[0] in ("foulplay", "metamon")
                                               for e in engines):

@@ -85,7 +85,7 @@ function SlotCard({ set, lock, pool, onOpen, onLock, onClear }) {
       <button type="button" className="slot slot--empty" onClick={onOpen}>
         <Plus {...ICON} aria-hidden="true" />
         <span>Add a Pokémon</span>
-        <span className="muted small">or leave empty: PokeLab picks one</span>
+        <span className="muted small">or leave empty: PokéLab picks one</span>
       </button>
     );
   }

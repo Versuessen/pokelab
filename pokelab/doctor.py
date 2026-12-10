@@ -196,7 +196,7 @@ def all_checks(cfg=None) -> list[Check]:
 def run_doctor(verbose: bool = True, cfg=None) -> bool:
     checks = all_checks(cfg)
     if verbose:
-        print(f"\nPokeLab environment · {platform.system()} {platform.release()} "
+        print(f"\nPokéLab environment · {platform.system()} {platform.release()} "
               f"· {platform.machine()}\n" + "-" * 62)
         for c in checks:
             mark = "OK  " if c.ok else ("FAIL" if c.required else "warn")
@@ -209,7 +209,7 @@ def run_doctor(verbose: bool = True, cfg=None) -> bool:
 
 def diagnostics_text(cfg=None) -> str:
     """Copyable support blob."""
-    lines = ["PokeLab diagnostics",
+    lines = ["PokéLab diagnostics",
              f"platform: {platform.platform()}",
              f"python:   {sys.version.split()[0]} @ {sys.executable}",
              f"cwd:      {ROOT}",

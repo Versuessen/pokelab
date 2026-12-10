@@ -1,4 +1,4 @@
-# PokeLab — Setup Guide
+# PokéLab — Setup Guide
 
 Step-by-step manual installation, then training setup. Every step has a verify
 command. If a verify fails, stop there — later steps depend on it.
@@ -55,7 +55,7 @@ exec $SHELL -l && nvm install 22 && nvm use 22
 
 ---
 
-## 2. PokeLab itself
+## 2. PokéLab itself
 
 Unzip the project somewhere sensible, then:
 
@@ -107,7 +107,7 @@ Expected: `Worker 1 now listening on 0.0.0.0:8000`
 possible, and exactly why this must never be exposed beyond localhost.
 
 **Verify:** open `http://localhost:8000` — you get a response. Leave it running,
-or let PokeLab start it for you (Setup tab → Start server).
+or let PokéLab start it for you (Setup tab → Start server).
 
 ---
 
@@ -168,11 +168,11 @@ one generation.** Name them accordingly if you need several.
 
 **Verify:** `python -c "import poke_engine; print('ok')"`
 
-Then in PokeLab → Settings → *foul-play python*, set the full path:
+Then in PokéLab → Settings → *foul-play python*, set the full path:
 `<pokelab>/external/foul-play/.venv-foulplay/bin/python`
 (Windows: `...\.venv-foulplay\Scripts\python.exe`)
 
-Deactivate that venv (`deactivate`) before going back to PokeLab's own.
+Deactivate that venv (`deactivate`) before going back to PokéLab's own.
 
 ---
 
@@ -214,8 +214,8 @@ Metamon's CLI moves between releases. Before a long run, check:
    docstrings list each model and its strong/weak generations.
 
 > **Never mix venvs.** Metamon vendors its own fork of poke-env, incompatible
-> with the mainline version PokeLab uses. Three separate venvs by design:
-> PokeLab's `.venv`, foul-play's, Metamon's.
+> with the mainline version PokéLab uses. Three separate venvs by design:
+> PokéLab's `.venv`, foul-play's, Metamon's.
 
 ---
 
@@ -234,7 +234,7 @@ Bot *mechanic support* does not:
 | 9 | Terastallization | full | good, still improving | **Well supported** |
 
 In gens 6–8 you can build, validate and battle legal teams, but neither bot will
-use the era's signature mechanic. PokeLab shows a warning banner and stamps it on
+use the era's signature mechanic. PokéLab shows a warning banner and stamps it on
 the report rather than letting a silent gap look like a clean win rate.
 
 ---
@@ -335,7 +335,7 @@ optimized against — if a gain doesn't replicate there, it isn't real.
 | Symptom | Cause / fix |
 |---|---|
 | `tkinter is missing` | `sudo apt install python3-tk`. Or run headless: `python pokelab.py --cli run` |
-| `EADDRINUSE :8000` | Stale server. `pkill -f pokemon-showdown`, or let PokeLab auto-pick a free port. |
+| `EADDRINUSE :8000` | Stale server. `pkill -f pokemon-showdown`, or let PokéLab auto-pick a free port. |
 | Bot plays gen9 like it's 2007 | You have the **gen 4** poke-engine. Rebuild with `--force-reinstall --no-cache-dir` (§5). |
 | `error: can't find Rust compiler` | `source $HOME/.cargo/env`. Windows: install MSVC C++ build tools. |
 | `linker 'cc' not found` | `apt install build-essential` / `xcode-select --install` |

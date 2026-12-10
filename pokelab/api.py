@@ -45,6 +45,24 @@ def app_version() -> str:
 
 
 # ===================================================================== tasks
+CONTROL = ROOT / "data" / "app" / "control"
+
+
+def kill_tree(proc) -> None:
+    """Kill a task and everything it started (simulator, battle bots)."""
+    try:
+        if IS_WIN:
+            subprocess.run(["taskkill", "/T", "/F", "/PID", str(proc.pid)], capture_output=True,
+                           creationflags=0x08000000, timeout=20)
+        else:
+            os.killpg(proc.pid, signal.SIGKILL)
+    except (OSError, subprocess.SubprocessError):
+        try:
+            proc.kill()
+        except OSError:
+            pass
+
+
 class Task:
     def __init__(self, kind: str, argv: list[str], title: str):
         self.id = uuid.uuid4().hex[:10]
@@ -58,7 +76,12 @@ class Task:
         self.session: str | None = None
         self.outputs: list[str] = []
         self.lock = threading.Lock()
-        env = dict(os.environ, PYTHONUNBUFFERED="1", PYTHONIOENCODING="utf-8", PYTHONUTF8="1")
+        CONTROL.mkdir(parents=True, exist_ok=True)
+        self.control = CONTROL / self.id
+        for k in ("pause", "resume", "quit"):
+            Path(f"{self.control}.{k}").unlink(missing_ok=True)
+        env = dict(os.environ, PYTHONUNBUFFERED="1", PYTHONIOENCODING="utf-8", PYTHONUTF8="1",
+                   POKELAB_CONTROL=str(self.control))
         kw = ({"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP | 0x08000000}
               if IS_WIN else {"start_new_session": True})
         self.proc = subprocess.Popen([sys.executable, str(ROOT / "pokelab.py"), *argv],
@@ -76,6 +99,10 @@ class Task:
             m = re.search(r"\bsession (\S+) created\b", line)
             if m and not self.session:
                 self.session = m.group(1)
+            if line.startswith("[session] paused (warm"):
+                self.status = "paused"
+            elif line.startswith("[session] resumed") and self.status in ("resuming", "paused"):
+                self.status = "running"
             m = re.search(r"((?:/|[A-Za-z]:\\)\S+\.(?:html|md|pdf))\b", line)
             if m:
                 self.outputs.append(m.group(1))
@@ -84,33 +111,45 @@ class Task:
                 self.lines.append((self.seq, line))
         self.code = self.proc.wait()
         self.ended = time.time()
-        if self.status == "stopping":
+        if self.status in ("stopping", "pausing", "paused", "resuming"):
             self.status = "stopped"
         else:
             self.status = "done" if self.code == 0 else "failed"
+
+    def _signal(self, kind: str) -> None:
+        try:
+            Path(f"{self.control}.{kind}").write_text(str(time.time()), "utf-8")
+        except OSError:
+            pass
+
+    def pause(self):
+        """Stop battling now; the process waits warm and resumes instantly."""
+        if self.proc.poll() is not None or self.status not in ("running", "resuming"):
+            return
+        self.status = "pausing"
+        self._signal("pause")
+
+    def resume(self):
+        if self.proc.poll() is not None or self.status not in ("paused", "pausing"):
+            return
+        self.status = "resuming"
+        self._signal("resume")
 
     def stop(self):
         if self.proc.poll() is not None:
             return
         self.status = "stopping"
-        try:
-            if IS_WIN:
-                self.proc.send_signal(signal.CTRL_BREAK_EVENT)
-            else:
-                os.killpg(self.proc.pid, signal.SIGINT)    # finish current jobs, then pause
-        except OSError:
-            pass
+        self._signal("quit")              # works without a console (Windows)
+        if not IS_WIN:
+            try:
+                os.killpg(self.proc.pid, signal.SIGINT)
+            except OSError:
+                pass
 
         def hard():
-            time.sleep(90)
+            time.sleep(30)
             if self.proc.poll() is None:
-                try:
-                    if IS_WIN:
-                        self.proc.kill()
-                    else:
-                        os.killpg(self.proc.pid, signal.SIGKILL)
-                except OSError:
-                    pass
+                kill_tree(self.proc)
         threading.Thread(target=hard, daemon=True).start()
 
     def as_dict(self, since: int = 0, tail: int = 400) -> dict:
@@ -137,7 +176,7 @@ def _safe_rel(p: str | None, base: str = "") -> str | None:
         if root not in full.parents and full != root:
             raise ValueError(f"{p} is outside {base}/")
     elif ROOT.resolve() not in full.parents:
-        raise ValueError(f"{p} is outside the PokeLab folder")
+        raise ValueError(f"{p} is outside the PokéLab folder")
     return str(full)
 
 
@@ -585,6 +624,10 @@ def make_handler(api: API):
                 m = re.fullmatch(r"/api/tasks/(\w+)", path)
                 if method == "GET" and m and m.group(1) in api.tasks:
                     return self._send(200, api.tasks[m.group(1)].as_dict(int(arg("since", 0))))
+                m = re.fullmatch(r"/api/tasks/(\w+)/(pause|resume)", path)
+                if method == "POST" and m and m.group(1) in api.tasks:
+                    getattr(api.tasks[m.group(1)], m.group(2))()
+                    return self._send(200, api.tasks[m.group(1)].as_dict(tail=0))
                 m = re.fullmatch(r"/api/tasks/(\w+)/stop", path)
                 if method == "POST" and m and m.group(1) in api.tasks:
                     api.tasks[m.group(1)].stop()

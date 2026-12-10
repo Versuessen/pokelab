@@ -112,6 +112,9 @@ function namefacts(fmt, sets) {
     }
     return {species: sp.name, baseSpecies: sp.baseSpecies, mega, types: sp.types,
       abilityHolders: lc.abilities[ability] || 0,
+      minSpeed: (set.ivs && set.ivs.spe === 0) ||
+        (!!dex.natures.get(set.nature || '').minus && dex.natures.get(set.nature || '').minus === 'spe' &&
+         !((set.evs || {}).spe)),
       baseStats: sp.baseStats, ability, item: item.exists ? item.name : (set.item || ''),
       moves: mv};
   });

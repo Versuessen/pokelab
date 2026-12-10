@@ -338,10 +338,10 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def serve(port: int = 8770) -> None:
-    S.say("PokeLab browser interface starting")
-    httpd = ThreadingHTTPServer(("0.0.0.0", port), Handler)
+    S.say("PokéLab browser interface starting")
+    httpd = ThreadingHTTPServer(("127.0.0.1", port), Handler)
     print("\n" + "=" * 62)
-    print("  PokeLab is running.  Open this in your Windows browser:")
+    print("  PokéLab is running.  Open this in your Windows browser:")
     print(f"      http://localhost:{port}")
     print("=" * 62 + "\n  (Ctrl-C here to stop)\n")
     try:

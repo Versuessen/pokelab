@@ -307,7 +307,7 @@ def build(cfg, run_id: str | None = None, log=print) -> list[Path]:
 
 def _markdown(b: dict) -> str:
     t = b["totals"]
-    L = [f"# PokeLab datasheet — `{b['run_id']}`", "",
+    L = [f"# PokéLab datasheet — `{b['run_id']}`", "",
          f"*{b['generated']}*", "",
          "## Coverage", "",
          f"- battles recorded: **{t['battles']}**",

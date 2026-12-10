@@ -129,6 +129,9 @@ class Session:
         self.con = db.connect(cfg.path_of("storage.db"))
         self.lock = threading.RLock()
         self.stop_flag = threading.Event()
+        self.pause_flag = threading.Event()
+        self.resume_flag = threading.Event()
+        self.quit_flag = threading.Event()
         row = self.con.execute("SELECT * FROM sessions WHERE session_id=?",
                                (session_id,)).fetchone()
         if row is None:
@@ -424,36 +427,82 @@ class Session:
         status = "running"
         with ShowdownTools(self.cfg) as sd:
             mode.sd = sd
-            while not self.stop_flag.is_set():
-                jobs = self.pending_jobs()
-                if not jobs:
+            while True:
+                while not self.stop_flag.is_set():
+                    jobs = self.pending_jobs()
+                    if not jobs:
+                        ok, why = self.budget_left()
+                        if not ok:
+                            self.log(f"[session] stopping: {why}")
+                            status = "paused"
+                            break
+                        self.state["step"] = self.state.get("step", 0) + 1
+                        planned = mode.plan(workers)
+                        if planned is None:
+                            status = "done"
+                            break
+                        self.save(new_jobs=planned)
+                        continue
                     ok, why = self.budget_left()
                     if not ok:
-                        self.log(f"[session] stopping: {why}")
+                        # Planned-but-unplayed jobs stay pending for the next resume.
+                        self.log(f"[session] stopping: {why} ({len(jobs)} planned job(s) kept)")
                         status = "paused"
                         break
-                    self.state["step"] = self.state.get("step", 0) + 1
-                    planned = mode.plan(workers)
-                    if planned is None:
-                        status = "done"
-                        break
-                    self.save(new_jobs=planned)
-                    continue
-                ok, why = self.budget_left()
-                if not ok:
-                    # Planned-but-unplayed jobs stay pending for the next resume.
-                    self.log(f"[session] stopping: {why} ({len(jobs)} planned job(s) kept)")
-                    status = "paused"
-                    break
-                self._execute(jobs, workers)
+                    self._execute(jobs, workers)
+                    tick()
                 tick()
-            tick()
+                if status != "running" or not self.pause_flag.is_set() or self.quit_flag.is_set():
+                    break
+                if not self._wait_paused():
+                    break
+                mark = time.time()
         if self.stop_flag.is_set() and status == "running":
             status = "paused"
         self.save(status=status)
         summary = mode.summary()
         self.event("stopped", {"status": status, **summary})
         return {"status": status, **summary}
+
+    # ------------------------------------------------------------ warm pause
+    def pause(self) -> None:
+        """Stop the battles now and wait, with everything still loaded."""
+        self.pause_flag.set()
+        self.stop_flag.set()
+
+    def resume(self) -> None:
+        self.resume_flag.set()
+
+    def quit(self) -> None:
+        self.quit_flag.set()
+        self.stop_flag.set()
+        self.resume_flag.set()
+
+    def _wait_paused(self) -> bool:
+        """Paused in place. True when resumed, False to end the process (quit,
+        or idle so long that the memory is better freed; a later resume then
+        starts cold)."""
+        idle = float(self.params.get("pause_idle_s") or 1800)
+        self.save(status="paused")
+        self.event("paused", {"warm": True})
+        self.log("[session] paused (warm; resumes instantly)")
+        self.resume_flag.clear()
+        t0 = time.time()
+        while not self.resume_flag.wait(0.25):
+            if self.quit_flag.is_set() or time.time() - t0 > idle:
+                break
+        if self.quit_flag.is_set() or not self.resume_flag.is_set():
+            self.log("[session] paused; process ends" + (" (idle)" if not self.quit_flag.is_set() else ""))
+            return False
+        self.resume_flag.clear()
+        self.pause_flag.clear()
+        self.stop_flag.clear()
+        self.recover_orphans()
+        self.save(status="running")
+        self.event("resumed", {"warm": True})
+        self.log("[session] resumed")
+        return True
+
 
     def _execute(self, jobs: list[dict], workers: int) -> None:
         def one(j):

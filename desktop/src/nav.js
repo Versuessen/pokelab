@@ -23,4 +23,4 @@ export const NAV_EXPERT = [
   { id: "setup", label: "Components", icon: Wrench },
 ];
 export const ALL_NAV = [...NAV, ...NAV_LOWER, ...NAV_EXPERT, { id: "training", label: "Training" }, { id: "team", label: "Team files" }];
-export const titleOf = (id) => ALL_NAV.find((n) => n.id === id)?.label || "PokeLab";
+export const titleOf = (id) => ALL_NAV.find((n) => n.id === id)?.label || "PokéLab";

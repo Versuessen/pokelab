@@ -215,6 +215,8 @@ def roles(f: dict, team: TeamFacts) -> list[tuple[float, str, str]]:
             sig = setup[0]["name"] if setup else ab
         fast = (f.get("baseStats") or {}).get("spe", 0) >= 90 or team.trick_room or weather_speed
         role = "Sweeper" if setup or f.get("mega") or fast else "Attacker"
+        if team.trick_room and f.get("minSpeed") and not setup:
+            role, s = "Trick Room Sweeper", s + 1.5
         out.append((s if setup or f.get("mega") or weather_speed else s - 1.5, sig, role))
 
     piv = [k for k in mv if k in PIVOT_MOVES]
@@ -281,18 +283,74 @@ def sprite_id(species: str) -> str:
     return tid(base) + (f"-{tid(forme)}" if forme else "")
 
 
-def _centrality(f: dict, best: tuple[float, str, str]) -> float:
-    return best[0] + (5 if f.get("mega") else 0) + max(0, _offense(f) - 100) / 40
+def _centrality(f: dict, best: tuple[float, str, str], mega_bonus: float = 5.0,
+                ev: dict | None = None, mean_impact: float = 0.0) -> float:
+    c = best[0] + (mega_bonus if f.get("mega") else 0) + max(0, _offense(f) - 100) / 40
+    if ev:
+        # What the battles showed: a Pokémon that is rarely brought is not the
+        # centre of the team; one that takes KOs and deals damage is.
+        c -= 4 * (1 - min(1.0, ev.get("brought", 1.0)))
+        c += max(-1.5, min(2.5, 2.5 * (ev.get("impact", mean_impact) - mean_impact)))
+    return c
 
 
-def name_from_facts(facts: list[dict], doubles: bool, prefer: str | None = None) -> dict:
+def _base_of(f: dict) -> str:
+    return f.get("baseSpecies") or (f.get("species") or "").split("-")[0]
+
+
+def _mega_bonuses(facts: list[dict], evidence: dict | None) -> dict[str, float]:
+    """One Mega per battle: with several Mega Stones, the full bonus goes to the
+    one that Mega Evolved most in the battles (or, without battles, to all)."""
+    megas = [f for f in facts if f.get("mega")]
+    if len(megas) <= 1 or not evidence:
+        return {_base_of(f): 5.0 for f in megas}
+    counts = {_base_of(f): (evidence.get(_base_of(f)) or {}).get("mega", 0) for f in megas}
+    top = max(counts.values())
+    if top <= 0:
+        return {b: 5.0 for b in counts}
+    return {b: 5.0 if n == top else 5.0 * n / top * 0.5 for b, n in counts.items()}
+
+
+def archetype(team: "TeamFacts") -> str | None:
+    """A one- or two-word label for the whole team: Rain, Trick Room, Hyper Offense…"""
+    for w, word in (("rain", "Rain"), ("sun", "Sun"), ("sand", "Sand"), ("snow", "Snow")):
+        if w in team.weathers and team.abusers(w) >= 1:
+            return word
+    if team.trick_room and sum(1 for f in team.facts if (f.get("baseStats") or {}).get("spe", 100) <= 60) >= 2:
+        return "Trick Room"
+    if team.doubles and any("tailwind" in (f.get("moves") or {}) for f in team.facts):
+        fast_attackers = sum(1 for f in team.facts if _offense(f) >= 100)
+        if fast_attackers >= 3:
+            return "Tailwind"
+    terr = {TERRAIN_ABILITIES[f["ability"]] for f in team.facts if f.get("ability") in TERRAIN_ABILITIES}
+    for t in terr:
+        if any(k in (f.get("moves") or {}) for f in team.facts for k in TERRAIN_MOVES[t]):
+            return f"{t.title()} Terrain"
+    off = sum(1 for f in team.facts if _offense(f) >= 110 and len(_attacks(f)) >= 3)
+    walls = sum(1 for f in team.facts if any(m.get("heal") and m.get("category") == "Status"
+                                             for m in (f.get("moves") or {}).values()))
+    if not team.doubles and walls >= 3 and off <= 1:
+        return "Stall"
+    if off >= max(4, len(team.facts) - 1):
+        return "Hyper Offense"
+    if team.sweepers >= 2:
+        return "Setup Offense"
+    return "Balance" if walls >= 2 else "Bulky Offense" if off <= 2 else "Offense"
+
+
+def name_from_facts(facts: list[dict], doubles: bool, prefer: str | None = None,
+                    evidence: dict | None = None) -> dict:
     team = TeamFacts(facts, doubles)
     ranked = []
+    bonus = _mega_bonuses(team.facts, evidence)
+    impacts = [e.get("impact", 0) for e in (evidence or {}).values()]
+    mean_impact = sum(impacts) / len(impacts) if impacts else 0.0
     for f in team.facts:
         best = roles(f, team)[0]
-        ranked.append((_centrality(f, best), f, best))
+        ev = (evidence or {}).get(_base_of(f))
+        ranked.append((_centrality(f, best, bonus.get(_base_of(f), 5.0), ev, mean_impact), f, best))
     if not ranked:
-        return {"name": "", "key": None, "signature": None, "role": None, "source": "empty"}
+        return {"name": "", "key": None, "signature": None, "role": None, "source": "empty", "archetype": None}
     ranked.sort(key=lambda r: -r[0])
     source = "model"
     pick = ranked[0]
@@ -307,6 +365,7 @@ def name_from_facts(facts: list[dict], doubles: bool, prefer: str | None = None)
         words.append(sig)
     words.append(role)
     return {"name": " ".join(w for w in words if w), "key": f.get("baseSpecies") or f.get("species"),
+            "archetype": archetype(team), "evidence": bool(evidence),
             "species": display_species(f), "sprite": sprite_id(f.get("species") or ""), "signature": sig, "role": role, "source": source,
             "ranking": [{"species": display_species(r[1]), "score": round(r[0], 2),
                          "role": f"{r[2][1]} {r[2][2]}"} for r in ranked]}
@@ -324,12 +383,15 @@ def is_doubles(fmt: str, game_type: str | None = None) -> bool:
     return "doubles" in f or "vgc" in f or "2v2" in f
 
 
-def team_name(fmt: str, sets: list[dict], game_type: str | None = None, use_meta: bool = True) -> dict:
-    """Name a team. Cached by set; uses the library's meta teams when they match."""
+def team_name(fmt: str, sets: list[dict], game_type: str | None = None, use_meta: bool = True,
+              evidence: dict | None = None) -> dict:
+    """Name a team. Cached by set; uses the library's meta teams when they match,
+    and the training's battles (evidence: per base species brought share,
+    impact, Mega Evolutions) when there are some."""
     sets = [s for s in sets or [] if s and s.get("species")]
     if not sets:
-        return {"name": "", "key": None, "source": "empty"}
-    fp = _fingerprint(fmt, sets)
+        return {"name": "", "key": None, "source": "empty", "archetype": None}
+    fp = _fingerprint(fmt, sets) + (json.dumps(evidence, sort_keys=True) if evidence else "")
     with _cache_lock:
         if fp in _cache:
             return _cache[fp]
@@ -341,7 +403,7 @@ def team_name(fmt: str, sets: list[dict], game_type: str | None = None, use_meta
             prefer = meta_key(fmt, [s["species"] for s in sets])
         except Exception:
             prefer = None
-    out = name_from_facts(facts, is_doubles(fmt, game_type), prefer)
+    out = name_from_facts(facts, is_doubles(fmt, game_type), prefer, evidence)
     with _cache_lock:
         if len(_cache) > 4000:
             _cache.clear()

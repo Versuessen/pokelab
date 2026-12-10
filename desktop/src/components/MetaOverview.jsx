@@ -58,7 +58,7 @@ export function MetaOverview({ format }) {
   if (error) return <>{controls}<p className="muted">The meta overview could not be loaded ({error}).</p></>;
   if (!data) return <>{controls}<Spinner /></>;
   if (!data.appearances) {
-    return <>{controls}<EmptyState title="No games in this time window" center>Try a longer window, or open the Teams tab so PokeLab reads recent replays of this format.</EmptyState></>;
+    return <>{controls}<EmptyState title="No games in this time window" center>Try a longer window, or open the Teams tab so PokéLab reads recent replays of this format.</EmptyState></>;
   }
   const list = all ? data.species : data.species.slice(0, 15);
   const maxU = Math.max(...data.species.map((s) => s.usage), 0.01);

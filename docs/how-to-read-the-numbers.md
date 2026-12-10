@@ -1,6 +1,6 @@
 # How to read the numbers
 
-Every number PokeLab shows comes from battles played on your own computer, between bots, on a local Showdown server. This page explains what each kind of number means and how much to trust it.
+Every number PokéLab shows comes from battles played on your own computer, between bots, on a local Showdown server. This page explains what each kind of number means and how much to trust it.
 
 ## Win rates always come with an interval and n
 
@@ -22,7 +22,7 @@ Opponents are a *field*: real sample teams plus synthesized teams, each weighted
 A training changes one thing at a time and keeps a change only when a paired, sequential test on fresh battles says it wins more (5% false-positive rate; it is built to detect gains of about 5 points). When a whole pass over the team finds nothing, the team is at a *local optimum*: no single tested change improves it. Training then rebuilds the team a different way (keeping your locked Pokémon), improves that version too, and the two meet in a head-to-head test. It stops by itself when two rebuilt teams in a row end up worse.
 
 - **The result is measured on opponents the training never used.** A quarter of the opponent teams is kept aside; only the final, fresh battles against them make the headline win rate and its interval. The win rate shown *during* training is flattered, because it is the best of many candidates.
-- **"Done" is not "perfect".** Teams have far too many possible combinations to test them all, and every battle has luck in it. "Done" means: from this team, none of the changes PokeLab tested won reliably more, and other starting points did not lead anywhere better. A change worth less than about 5 points can still exist.
+- **"Done" is not "perfect".** Teams have far too many possible combinations to test them all, and every battle has luck in it. "Done" means: from this team, none of the changes PokéLab tested won reliably more, and other starting points did not lead anywhere better. A change worth less than about 5 points can still exist.
 - **If you set a time limit**, the result says so: training stopped before it had converged, and more time may still help.
 - **Your own team** is measured in the same final battles when you started from a complete team, so the two numbers can be compared directly. If their intervals overlap, the difference may be smaller than it looks.
 
@@ -43,11 +43,11 @@ In formats where you bring only part of your team, the training ends with a test
 
 ## The team library
 
-The library holds teams from public Showdown replays (the ones players chose to save), Smogon sample teams and, for VGC formats, the open team sheets of recent online tournaments (Limitless) with each player's record. Showdown publishes no list of every team played. "Played" counts public replays, "won" counts their results, and "best rating" is the highest ladder rating among those replays. A replay shows all six Pokémon at team preview but only the moves, items and abilities that came up in that battle; formats with open team sheets show complete sets. For a format too new to have Smogon's monthly statistics, the same replays tell PokeLab how the format is played.
+The library holds teams from public Showdown replays (the ones players chose to save), Smogon sample teams and, for VGC formats, the open team sheets of recent online tournaments (Limitless) with each player's record. Showdown publishes no list of every team played. "Played" counts public replays, "won" counts their results, and "best rating" is the highest ladder rating among those replays. A replay shows all six Pokémon at team preview but only the moves, items and abilities that came up in that battle; formats with open team sheets show complete sets. For a format too new to have Smogon's monthly statistics, the same replays tell PokéLab how the format is played.
 
 ## Selected numbers are flattered; confirmed numbers are not
 
-Whenever PokeLab picks the best of several candidates, the winner's number is optimistic: it was picked partly because it got lucky. So:
+Whenever PokéLab picks the best of several candidates, the winner's number is optimistic: it was picked partly because it got lucky. So:
 
 - **Optimize** keeps a change only when a paired test on *fresh* battles says it is better (a sequential test that controls false positives at 5%).
 - **Build / Explore** report win rates of the final teams from a *fresh final round*, not from the battles that selected them.
@@ -59,7 +59,7 @@ A humanlike check plays each team twice against the *same* opponents: once pilot
 
 - **Humanlike** is the number to choose teams by: it is closer to what you will experience.
 - **Gap** = ceiling − humanlike, paired draw by draw. A small gap means the team is **forgiving**: it does not need precise play. A large gap means it rewards precise play.
-- Verdicts need at least 10 paired draws. With fewer, PokeLab shows the gap without an interval.
+- Verdicts need at least 10 paired draws. With fewer, PokéLab shows the gap without an interval.
 
 ## Game-plan rules
 
@@ -75,6 +75,6 @@ Rules such as "Kingambit alive at turn 5: +10 pts [+3, +16], n=2353+251, q=0.059
 
 The cheat sheet uses @smogon/calc against each threat's most common set. Next to each calc it shows how often that answer actually KO'd the threat in your logged battles. When the two disagree strongly, the answer is marked and demoted: trust the logs over the calc.
 
-## What PokeLab never does
+## What PokéLab never does
 
 It never connects to the public ladder or to a game in progress. Replay review only accepts finished games.

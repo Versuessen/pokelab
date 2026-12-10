@@ -99,8 +99,8 @@ def trainings_view() -> list[dict]:
             row = con.execute("SELECT export FROM session_candidates WHERE session_id=? AND key=?",
                               (d["session_id"], best)).fetchone()
             export = row[0] if row else ""
-        d["team_name"] = (_team_name(d["format"], _sets(export), st.get("game_type")) or {}).get("name") \
-            if export and d.get("status") in ("running", "paused", "queued") else None
+        d["team_name"] = _LAST_NAMES.get(d["session_id"]) or ((
+            _team_name(d["format"], _sets(export), st.get("game_type")) or {}).get("name") if export else None)
         d.update(format_name=st.get("format_name") or d["format"],
                  species=[l.split(" @ ")[0].split(" (")[0].strip()
                           for l in export.split("\n\n") if l.strip()][:6] if export else [],
@@ -177,7 +177,8 @@ def training_view(sid: str, since_event: int = 0) -> dict:
             "settings": clean_settings(s.params.get("settings")),
             "game_type": st.get("game_type"),
             "bots": _bots_of(s.row.get("opp_engine")),
-            "team_name": _team_name(fmt, best_sets or start_sets, st.get("game_type")),
+            "team_name": _remember_name(sid, _team_name(fmt, best_sets or start_sets, st.get("game_type"),
+                                                        _evidence(s, best))),
             "presence": _presence_info(s, best, best_sets, w, st.get("game_type")),
             "progress": autotrain.progress(s), "phase": st.get("phase"),
             "battles": s.battles_played(), "rate": _rate(s),
@@ -187,7 +188,86 @@ def training_view(sid: str, since_event: int = 0) -> dict:
             "bring": ({"plan": st.get("bring_plan"), "pick": (st.get("bring") or {}).get("pick"),
                        "leads": (st.get("bring") or {}).get("leads")} if st.get("bring_plan") else None),
             "routes": st.get("routes") or [], "tested": tested, "accepted": accepted,
+            "search": _search_view(s, w),
+            "phase_plan": autotrain.phase_plan(s),
             "events": events, "field": f}
+
+
+_search_cache: dict = {}
+
+
+def _search_view(s, w: dict) -> dict | None:
+    """What the search is deciding right now, with its numbers.
+
+    screen: the versions of one Pokémon being compared. Each gets a share of
+    battles by Thompson sampling; P(best) is the chance it is the best of them,
+    P(beats current) the chance its true win rate is above the current team's.
+    It moves on to a head-to-head when one version reaches P(best) >= stop, or
+    gives up on the slot when P(beats current) < prune.
+    challenge: the best version and the current team play the same opponents
+    in pairs; only pairs with different results count. A sequential test (SPRT)
+    adds up the evidence (LLR) after every pair and keeps the change when the
+    LLR reaches the upper bound, rejects it at the lower bound."""
+    from . import autotrain
+    from .seqstats import prob_best, prob_greater
+    st = s.state
+    ph = st.get("phase")
+    if ph not in ("screen", "challenge", "route_duel"):
+        return None
+    ck = (s.id, ph, st.get("step"), s.battles_played() // 10)
+    if ck in _search_cache:
+        return _search_cache[ck]
+    try:
+        m = autotrain.AutoMode(s)
+    except Exception:
+        return None
+    p, out = m.p, {"phase": ph}
+    try:
+        if ph == "screen":
+            neigh = st.get("neighbours") or []
+            recs = {k: s.records(k, ("screen",)) for k in neigh}
+            kw = m.obj_kw()
+            ready = all(sum(r.n for r in recs[k].values()) >= int(p["screen_min_per_cand"]) for k in neigh)
+            pb = prob_best(recs, w, s.rng, draws=300, **kw) if ready and neigh else {}
+            inc = s.records(st["incumbent"])
+            rows = []
+            for k in neigh:
+                n = sum(r.n for r in recs[k].values())
+                wins = sum(r.wins for r in recs[k].values())
+                rows.append({"change": m._change(k), "battles": n, "wins": round(wins, 1),
+                             "p_best": round(pb.get(k, 0.0), 3) if pb else None})
+            best = max(pb, key=pb.get) if pb else None
+            if best:
+                out["p_beats_current"] = round(prob_greater(recs[best], inc, w, s.rng, draws=300, **kw), 3)
+            rows.sort(key=lambda r: -(r["p_best"] or 0) * 1000 - r["battles"])
+            sl = m._slot()
+            sets = _sets(s.candidate_export(st["incumbent"]))
+            out.update(slot=sl, species=sets[sl]["species"] if sl < len(sets) else None,
+                       versions=rows, used=st.get("screen_used", 0),
+                       budget=max(int(p["screen_battles_per_slot"]),
+                                  int(p.get("screen_battles_per_neighbour", 0)) * len(neigh)),
+                       min_each=int(p["screen_min_per_cand"]),
+                       stop_at=float(p["screen_stop_prob"]), prune_below=float(p["prune_prob"]),
+                       sweep=st.get("sweep", 0), sweeps=int(p.get("sweeps") or 0))
+        else:
+            test = m._sprt() if ph == "challenge" else None
+            if ph == "challenge":
+                pairs, ca, cb = m.challenge_counts()
+                change = m._change(st["challenger"])
+            else:
+                pairs, ca, cb = m._duel_counts(st["challenger"], st["champion"])
+                change = "the rebuilt team against the best team"
+                test = m._sprt()
+            out.update(change=change, pairs=pairs, cand_only=ca, current_only=cb,
+                       llr=round(test.llr(ca, cb), 3), lower=round(test.lower, 3),
+                       upper=round(test.upper, 3), alpha=test.alpha, beta=test.beta,
+                       delta1=test.delta1, base=round(test.base, 3), max_pairs=test.max_pairs)
+    except Exception as e:
+        out["error"] = str(e)[:200]
+    if len(_search_cache) > 100:
+        _search_cache.clear()
+    _search_cache[ck] = out
+    return out
 
 
 WEATHER_WORDS = {"Drizzle": "Rain", "Drought": "Sun", "Sand Stream": "Sand", "Snow Warning": "Snow",
@@ -369,12 +449,64 @@ def myteam_delete(tid: str) -> dict:
 
 
 # ---------------------------------------------------------------------- router
-def _team_name(fmt: str, sets: list[dict], game_type=None) -> dict | None:
+def _team_name(fmt: str, sets: list[dict], game_type=None, evidence=None) -> dict | None:
     from . import teamname
     try:
-        return teamname.team_name(fmt, sets, game_type) if sets else None
+        return teamname.team_name(fmt, sets, game_type, evidence=evidence) if sets else None
     except Exception:
         return None
+
+
+_evidence_cache: dict = {}
+_LAST_NAMES: dict[str, str] = {}      # the name the training screen showed, reused by the list
+
+
+def _remember_name(sid: str, r: dict | None) -> dict | None:
+    if r and r.get("name"):
+        _LAST_NAMES[sid] = r["name"]
+    return r
+
+
+def _evidence(s, cand: str | None) -> dict | None:
+    """Per base species, from the battles this team version played: how often it
+    was brought, its impact (KOs + damage) and how often it Mega Evolved.
+    None until 40 battles, so early names do not swing on noise."""
+    if not cand:
+        return None
+    n_all = s.battles_played()
+    ck = (s.id, cand, n_all // 50)
+    if ck in _evidence_cache:
+        return _evidence_cache[ck]
+    out = None
+    try:
+        rows = s.con.execute(
+            "SELECT m.species, COUNT(*) n, SUM(m.brought) br, AVG(m.kos) k, AVG(m.dmg_dealt_pct) d "
+            "FROM mon_battle m JOIN battles b ON b.battle_id=m.battle_id JOIN session_jobs j "
+            "ON j.job_id=b.job_id WHERE j.session_id=? AND j.candidate_key=? AND m.side='me' "
+            "GROUP BY m.species", (s.id, cand)).fetchall()
+        total = s.con.execute(
+            "SELECT COUNT(*) FROM battles b JOIN session_jobs j ON j.job_id=b.job_id "
+            "WHERE j.session_id=? AND j.candidate_key=?", (s.id, cand)).fetchone()[0]
+        if total >= 40:
+            out = {}
+            for r in rows:
+                sp = r["species"] or ""
+                base = sp.split("-Mega")[0].split("-")[0] if "-Mega" in sp else sp.split("-")[0]
+                e = out.setdefault(base, {"brought": 0.0, "impact": 0.0, "mega": 0, "_n": 0})
+                if "-Mega" in sp:
+                    e["mega"] += int(r["n"])
+                e["brought"] += (r["br"] or 0) / total
+                e["impact"] += ((r["k"] or 0) + (r["d"] or 0) / 150) * r["n"]
+                e["_n"] += r["n"]
+            for e in out.values():
+                e["impact"] = round(e["impact"] / max(1, e.pop("_n")), 2)
+                e["brought"] = round(min(1.0, e["brought"]), 2)
+    except Exception:
+        out = None
+    if len(_evidence_cache) > 200:
+        _evidence_cache.clear()
+    _evidence_cache[ck] = out
+    return out
 
 
 def route(method: str, path: str, q: dict, body) -> tuple[int, object] | None:

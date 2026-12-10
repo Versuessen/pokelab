@@ -100,6 +100,8 @@ def main(argv: list[str]) -> int:
         cfg, rest = _raw_config(argv[1:])
         return serve(cfg, rest)
     args = build_parser().parse_args(argv)
+    from . import control
+    control.watch()                      # pause/quit files from the app (no console needed)
     cfg = cfgmod.load(args.config)
     if args.format:
         cfg.set("battle_format", args.format)
@@ -599,9 +601,12 @@ def _session_cmd(cfg, args) -> int:
             res_kw = {}
         signal.signal(signal.SIGINT, lambda *_: (print("\nstopping after current jobs "
                                                        "(Ctrl-C again to kill)"),
-                                                 sess.stop(),
+                                                 sess.quit(),
                                                  signal.signal(signal.SIGINT,
                                                                signal.default_int_handler)))
+        from . import control
+        control.set_handlers(pause=sess.pause, resume=sess.resume, quit=sess.quit)
+        control.watch()
         res = sess.run(**res_kw)
         print(sm.status_text(cfg, sess.id))
         if res["status"] == "paused":

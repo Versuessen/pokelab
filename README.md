@@ -1,4 +1,4 @@
-# PokeLab
+# PokéLab
 
 Local Pokémon team testing and optimization. Run your team against a gauntlet of
 meta teams in thousands of automated bot-vs-bot battles, log every game, and get
@@ -16,7 +16,7 @@ Download the installer for your system from the
 | Ubuntu / Debian | `PokeLab_<version>_amd64.deb` |
 | Any Linux | `PokeLab_<version>_amd64.AppImage` |
 
-On first start PokeLab sets itself up: its own Python, the Pokémon Showdown
+On first start PokéLab sets itself up: its own Python, the Pokémon Showdown
 battle simulator, the damage calculator and the Pokémon icons (a few minutes,
 once, with nothing to choose). After that everything runs on your computer, and
 the app updates itself when a new release is published.
@@ -28,7 +28,7 @@ the app updates itself when a new release is published.
 2. **Pick a team:** start empty, from a team in the **Library** (what people
    actually play, from public replays), from **My teams**, or build it right in
    the app. Lock 🔒 the Pokémon you want to keep.
-3. **Start.** PokeLab plays thousands of battles against the current meta,
+3. **Start.** PokéLab plays thousands of battles against the current meta,
    changes one thing at a time (Pokémon, moves, item, ability, nature,
    EVs/Stat Points, IVs, Tera), keeps only what wins more, tries other routes
    when it gets stuck, and stops by itself. The result is the best team it found,
@@ -47,7 +47,7 @@ Components** on Linux; on Windows they need the WSL install below. Details:
 
 **Windows, full engines through WSL:** extract the zip to a real folder,
 double-click **`Install-PokeLab.bat`** and follow the wizard. Everything goes
-into WSL Ubuntu; no Python is needed on Windows. Run it with the `PokeLab`
+into WSL Ubuntu; no Python is needed on Windows. Run it with the `PokéLab`
 Desktop shortcut or `PokeLab.bat`; remove it with `Uninstall-PokeLab.bat`.
 If the server fails with `UNC paths are not supported`, run
 `bash setup/fix-npm.sh`. If the window is invisible or shows
@@ -89,7 +89,7 @@ Docs: [`docs/INSTALL.md`](docs/INSTALL.md) (installers) ·
 
 | Engine | Character |
 |---|---|
-| `scripted` | poke-env heuristic plus PokeLab's gimmick patch, in-process. Always available, not humanlike. Uses Tera, Mega, Z-moves and Dynamax (measured 6/6, 4/4, 4/4, 4/4 in `probe-caps`). |
+| `scripted` | poke-env heuristic plus PokéLab's gimmick patch, in-process. Always available, not humanlike. Uses Tera, Mega, Z-moves and Dynamax (measured 6/6, 4/4, 4/4, 4/4 in `probe-caps`). |
 | `subproc` | The same heuristic in its own process: uses more CPU cores. |
 | `metamon` | Policies trained on human ladder replays plus self-play (UT Austin). The humanlike seat. Own Python 3.11 venv; CPU works. |
 | `foulplay` | MCTS search. Tactically strong, slow, plays like a computer. Needs a poke-engine build matching the format. |
@@ -128,7 +128,7 @@ prints them. Opponent teams come from the hold-out split, which the search never
 Seats can be any policy string: `scripted`, `foulplay`, `metamon:Abra`,
 `metamon:Kakuna@temperature=0.8`. Change them in `config/*.yaml` under
 `evaluation:` or per run (`--pool ladder-1800 --humanlike metamon:SmallRLGen9Beta`).
-With Metamon on both seats, each battle needs about 3.5 GB of RAM, and PokeLab runs
+With Metamon on both seats, each battle needs about 3.5 GB of RAM, and PokéLab runs
 only as many parallel workers as fit in free memory.
 
 ## Game plan

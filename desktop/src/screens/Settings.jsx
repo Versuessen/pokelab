@@ -27,7 +27,7 @@ export default function Settings() {
         <Card title="Appearance and app">
           <div className="form-grid">
             <Field label="Theme"><Segmented value={theme} onChange={setTheme} options={[["system", "System"], ["dark", "Dark"], ["light", "Light"]]} /></Field>
-            <Field label="Updates" hint="PokeLab also checks on every start"><Button icon={RefreshCw} onClick={() => window.dispatchEvent(new Event("pokelab:check-updates"))}>Check for updates</Button></Field>
+            <Field label="Updates" hint="PokéLab also checks on every start"><Button icon={RefreshCw} onClick={() => window.dispatchEvent(new Event("pokelab:check-updates"))}>Check for updates</Button></Field>
             <Field label="Data folder" hint="Teams, trainings, reports">
               <Button icon={FolderOpen} disabled={!status?.root} onClick={() => openPath(status.root).catch((e) => toast(`Could not open the folder: ${e?.message || e}`, "negative"))}>Open folder</Button></Field>
             <Field label="Pokémon icons" hint="Showdown's pixel icons, downloaded once and refreshed monthly"><IconStatus /></Field>
@@ -40,7 +40,7 @@ export default function Settings() {
           <Checkbox label="Show expert tools in the sidebar" checked={expert} onChange={setExpert} />
         </Card>
         {expert && <>
-        <PageHeader aside="Expert settings are saved to config/current.yaml in the PokeLab folder" />
+        <PageHeader aside="Expert settings are saved to config/current.yaml in the PokéLab folder" />
         <Card title="Battles (expert)" actions={<Button variant="primary" icon={Save} onClick={save}>Save</Button>}>
           <div className="form-grid">
             <Field label="Format"><Select value={v.battle_format} onChange={set("battle_format")}
@@ -68,9 +68,9 @@ export default function Settings() {
 function DiscordCard() {
   const [d, setD] = useDiscordSettings();
   return (
-    <Card title="Discord status" sub="Shows what you are doing in PokeLab on your Discord profile, like a game does. Sent to the Discord app on this computer only, while it is running.">
+    <Card title="Discord status" sub="Shows what you are doing in PokéLab on your Discord profile, like a game does. Sent to the Discord app on this computer only, while it is running.">
       <div className="stack">
-        <Checkbox label="Show my PokeLab activity on Discord" checked={d.on} onChange={(on) => setD({ on })} />
+        <Checkbox label="Show my PokéLab activity on Discord" checked={d.on} onChange={(on) => setD({ on })} />
         <Field label="Show" hint={d.privacy === "format" ? "e.g. Training · Champions VGC Reg M-D, without Pokémon" : "e.g. Training Incineroar Fake Out Pivot, with its artwork"}>
           <Segmented value={d.privacy} onChange={(privacy) => setD({ privacy })}
             options={[["team", "Team name and Pokémon"], ["format", "Only the format"]]} />

@@ -66,7 +66,7 @@ def probe_network(cfg) -> int:
     else:
         print("1. The server isn't running. Start it from the Setup tab,")
         print("   or: cd external/pokemon-showdown && node pokemon-showdown start --no-security")
-        print("2. Something else owns the port. PokeLab auto-picks a free one on start.")
+        print("2. Something else owns the port. PokéLab auto-picks a free one on start.")
     return 1
 
 

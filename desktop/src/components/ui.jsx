@@ -4,7 +4,7 @@ import { AlertTriangle, CircleAlert, Info, X } from "lucide-react";
 
 export const ICON = { size: 16, strokeWidth: 1.5 };
 
-/** PokeLab mark: three result intervals of rising strength (a forest plot),
+/** PokéLab mark: three result intervals of rising strength (a forest plot),
  *  the shape every number in the app takes. */
 export function BrandMark({ className = "brand__mark" }) {
   return (

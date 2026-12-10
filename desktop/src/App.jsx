@@ -7,11 +7,12 @@ import { UpdateNotice } from "./components/UpdateNotice.jsx";
 import { IconProvider } from "./lib/dex.js";
 import { LegalityProvider } from "./components/Legality.jsx";
 import TrainHome from "./screens/TrainHome.jsx";
+import Training from "./screens/Training.jsx";
 import { DiscordPresence } from "./lib/discord.js";
 import { ErrorBoundary, lazyRetry } from "./components/ErrorBoundary.jsx";
 
 const SCREENS = {
-  training: lazy(lazyRetry(() => import("./screens/Training.jsx"))),
+  training: Training,                         // bundled: opening a training must not wait for a download
   teams: lazy(lazyRetry(() => import("./screens/Teams.jsx"))),
   library: lazy(lazyRetry(() => import("./screens/Library.jsx"))),
   review: lazy(lazyRetry(() => import("./screens/Review.jsx"))),
@@ -34,8 +35,8 @@ function Boot() {
     <div className="page"><div className="boot">
       {!failed && <Spinner label="Starting" />}
       <div>
-        <h2>{failed ? "PokeLab could not start" : "Getting PokeLab ready"}</h2>
-        <p className="muted">{failed ? backend.error : backend.phase === "preparing" ? "First start: setting up PokeLab on this computer. This takes a minute or two, once." : "Starting…"}</p>
+        <h2>{failed ? "PokéLab could not start" : "Getting PokéLab ready"}</h2>
+        <p className="muted">{failed ? backend.error : backend.phase === "preparing" ? "First start: setting up PokéLab on this computer. This takes a minute or two, once." : "Starting…"}</p>
       </div>
       {failed && backend.log?.length > 0 && <pre className="pre-block">{backend.log.slice(-14).join("\n")}</pre>}
     </div></div>
@@ -54,8 +55,8 @@ function SetupScreen() {
   return (
     <div className="page"><div className="boot setup">
       <div>
-        <h2>{failed ? "Setup stopped" : "Getting PokeLab ready"}</h2>
-        <p className="muted">{failed ? "Something went wrong while installing. Check the internet connection and try again." : "PokeLab is installing the battle simulator and everything it needs. This happens once and takes a few minutes; there is nothing to choose."}</p>
+        <h2>{failed ? "Setup stopped" : "Getting PokéLab ready"}</h2>
+        <p className="muted">{failed ? "Something went wrong while installing. Check the internet connection and try again." : "PokéLab is installing the battle simulator and everything it needs. This happens once and takes a few minutes; there is nothing to choose."}</p>
       </div>
       <div className="progress" role="progressbar" aria-valuenow={done} aria-valuemin={0} aria-valuemax={steps.length || 5}>
         <span style={{ width: `${Math.max(4, (100 * done) / (steps.length || 5))}%` }} />
@@ -86,6 +87,13 @@ function Shell() {
   const narrow = useNarrow();
   const [collapsed, setCollapsed] = useState(() => { try { return localStorage.getItem("pokelab.sidebar") === "collapsed"; } catch { return false; } });
   useEffect(() => { try { localStorage.setItem("pokelab.sidebar", collapsed ? "collapsed" : "open"); } catch { /* */ } }, [collapsed]);
+  // Fetch the other screens' code while idle, so switching screens shows no loading flash.
+  useEffect(() => {
+    const t = setTimeout(() => {
+      for (const f of [() => import("./screens/Teams.jsx"), () => import("./screens/Library.jsx"), () => import("./screens/Settings.jsx"), () => import("./screens/Help.jsx")]) f().catch(() => {});
+    }, 2500);
+    return () => clearTimeout(t);
+  }, []);
   const S = SCREENS[screen];
   const ready = engineUp && setup?.phase === "ready";
   return (
@@ -99,7 +107,7 @@ function Shell() {
             {!engineUp ? <Boot /> : !ready ? <SetupScreen /> : (
               <ErrorBoundary screen={screen} resetKey={screen + JSON.stringify(params)} version={backend.version}
                 onHome={screen === "home" ? null : () => setScreen("home")}>
-                <Suspense fallback={<div className="page"><Spinner /></div>}>
+                <Suspense fallback={<div className="page page--loading"><Spinner label="Opening" /></div>}>
                   {S ? <S key={screen} /> : <TrainHome />}
                 </Suspense>
               </ErrorBoundary>

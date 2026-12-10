@@ -24,7 +24,7 @@ export function UpdateNotice() {
     try {
       const u = await checkForUpdate();
       if (u) { setUpdate(u); setDismissed(false); }
-      else if (manual) toast("PokeLab is up to date.", "positive", 3000);
+      else if (manual) toast("PokéLab is up to date.", "positive", 3000);
     } catch (e) {
       // Start-up checks stay silent (offline, no release yet); manual checks explain.
       if (manual) toast(`Could not check for updates: ${e?.message || e}`, "warning", 8000);
@@ -61,7 +61,7 @@ export function UpdateNotice() {
       <div className="update__head">
         <Download {...ICON} size={16} aria-hidden="true" />
         <div style={{ minWidth: 0 }}>
-          <div className="update__title">PokeLab {update.version} is available</div>
+          <div className="update__title">PokéLab {update.version} is available</div>
           <div className="update__sub">You have {update.current}.{linux ? " Installing asks for your system password." : ""}</div>
         </div>
         {!busy && (
@@ -91,7 +91,7 @@ export function UpdateNotice() {
       {busy ? (
         <div className="update__progress" aria-live="polite">
           <div className="update__bar"><span style={{ width: `${typeof progress === "number" ? Math.round(progress * 100) : 100}%` }} /></div>
-          <span className="mono">{typeof progress === "number" && progress < 1 ? `Downloading ${Math.round(progress * 100)}%` : "Installing — PokeLab will restart"}</span>
+          <span className="mono">{typeof progress === "number" && progress < 1 ? `Downloading ${Math.round(progress * 100)}%` : "Installing — PokéLab will restart"}</span>
         </div>
       ) : (
         <div className="row" style={{ gap: 8, justifyContent: "flex-end" }}>
@@ -105,7 +105,7 @@ export function UpdateNotice() {
 
 /**
  * Release notes, one line per change: "- Area · Name: what changed".
- * Written as plain text so they also read well in older PokeLab versions, which
+ * Written as plain text so they also read well in older PokéLab versions, which
  * show each line as it is; here the area becomes a heading and the name is
  * bold. "## " headings and **bold** from older notes still work.
  * See docs/releasing.md → Writing release notes.

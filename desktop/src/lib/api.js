@@ -1,4 +1,4 @@
-// Talking to the local PokeLab backend.
+// Talking to the local PokéLab backend.
 //
 // In the app every request goes through the Rust command `api_request`, which
 // forwards it to the backend on 127.0.0.1 with the per-launch token. The

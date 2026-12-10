@@ -2,6 +2,9 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { api, backendInfo, onBackendEvent } from "../lib/api.js";
 import { useTheme } from "../lib/theme.js";
 
+/** Task states with a process behind them (a paused training waits warm). */
+export const LIVE = ["running", "stopping", "pausing", "paused", "resuming"];
+
 const Ctx = createContext(null);
 export const useApp = () => useContext(Ctx);
 
@@ -102,7 +105,17 @@ export function AppProvider({ children }) {
     return t;
   }, []);
   const stopTask = useCallback(async (id) => {
+    setTasks((m) => (m[id] ? { ...m, [id]: { ...m[id], status: "stopping" } } : m));
     await api("POST", `/api/tasks/${id}/stop`);
+  }, []);
+  // Pause keeps the training's process warm; resume continues it in a second.
+  const pauseTask = useCallback(async (id) => {
+    setTasks((m) => (m[id] ? { ...m, [id]: { ...m[id], status: "pausing" } } : m));
+    try { await api("POST", `/api/tasks/${id}/pause`); } catch { /* next poll shows the truth */ }
+  }, []);
+  const resumeTask = useCallback(async (id) => {
+    setTasks((m) => (m[id] ? { ...m, [id]: { ...m[id], status: "resuming" } } : m));
+    try { await api("POST", `/api/tasks/${id}/resume`); } catch { /* next poll shows the truth */ }
   }, []);
 
   useEffect(() => {
@@ -121,7 +134,7 @@ export function AppProvider({ children }) {
         }
       } catch { /* ignore */ }
       for (const t of Object.values(tasksRef.current)) {
-        if (!["running", "stopping"].includes(t.status) && t.fetched) continue;   // finished and read once
+        if (!LIVE.includes(t.status) && t.fetched) continue;   // finished and read once
         try {
           const u = await api("GET", `/api/tasks/${t.id}?since=${t.seq_seen || 0}`);
           const unchanged = t.fetched && !(u.lines || []).length && u.status === t.status && u.session === t.session;
@@ -129,7 +142,7 @@ export function AppProvider({ children }) {
           setTasks((m) => {
             const old = m[t.id] || t;
             const lines = [...(old.lines || []), ...(u.lines || [])].slice(-3000);
-            if (old.status === "running" && u.status !== "running" && u.status !== "stopping") {
+            if (LIVE.includes(old.status) && !LIVE.includes(u.status)) {
               toast(`${u.title}: ${u.status === "done" ? "finished" : u.status}`,
                 u.status === "done" ? "positive" : u.status === "stopped" ? "neutral" : "negative", 6000);
             }
@@ -143,11 +156,11 @@ export function AppProvider({ children }) {
     return () => { stop = true; };
   }, [ready, toast]);
 
-  const running = useMemo(() => Object.values(tasks).filter((t) => ["running", "stopping"].includes(t.status)), [tasks]);
+  const running = useMemo(() => Object.values(tasks).filter((t) => LIVE.includes(t.status)), [tasks]);
 
   const value = {
     backend, ready, status, refreshStatus, screen, setScreen, params, tasks, running,
-    startTask, stopTask, toast, toasts, dismissToast, theme, setTheme,
+    startTask, stopTask, pauseTask, resumeTask, toast, toasts, dismissToast, theme, setTheme,
     draft, setDraft, expert, setExpert, setup, retrySetup, engineUp,
   };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

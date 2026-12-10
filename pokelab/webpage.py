@@ -6,7 +6,7 @@ gradients, chunky bevelled buttons, and the right-hand log column.
 """
 
 PAGE = r"""<!doctype html><html><head><meta charset="utf-8">
-<title>PokeLab</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PokéLab</title><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{
   /* topbar */

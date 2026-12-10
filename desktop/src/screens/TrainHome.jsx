@@ -59,6 +59,7 @@ export default function TrainHome() {
 
   const start = async () => {
     setBusy(true);
+    setScreen("training", { starting: true });          // show progress at once, not after the request
     try {
       const t = await startTask("auto", {
         format: d.format, sets: d.team.slice(0, size), locks: d.locks,
@@ -67,7 +68,7 @@ export default function TrainHome() {
         name: `${formatLabel(pool?.format?.name || d.format)}`,
       });
       setScreen("training", { task: t.id });
-    } catch (e) { toast(e.message, "negative", 9000); }
+    } catch (e) { setScreen("home"); toast(e.message, "negative", 9000); }
     finally { setBusy(false); }
   };
 
@@ -82,8 +83,8 @@ export default function TrainHome() {
             <FormatPicker value={d.format} onChange={(f) => { setDraft({ ...d, format: f, team: emptyTeam(), locks: {}, opponents: { kind: "meta", keys: [] } }); setStep(2); }} />
           </Step>
           <Step n={2} title="Team" open={step === 2} onOpen={() => setStep(2)}
-            summary={filled ? <TeamStrip species={d.team.filter(Boolean).map((s) => s.species)} size={size} /> : "PokeLab builds the whole team"}>
-            <p className="muted">Start empty and PokeLab builds the whole team, or start from a team and lock (🔒) the Pokémon you want to keep. Everything else is open to change: Pokémon, moves, items, abilities, natures and {pool?.format?.statSystem === "statpoints" ? "Stat Points" : "EVs/IVs"}.</p>
+            summary={filled ? <TeamStrip species={d.team.filter(Boolean).map((s) => s.species)} size={size} /> : "PokéLab builds the whole team"}>
+            <p className="muted">Start empty and PokéLab builds the whole team, or start from a team and lock (🔒) the Pokémon you want to keep. Everything else is open to change: Pokémon, moves, items, abilities, natures and {pool?.format?.statSystem === "statpoints" ? "Stat Points" : "EVs/IVs"}.</p>
             <div className="actions" style={{ marginBottom: 12 }}>
               <Button icon={Library} onClick={() => setLibOpen(true)}>Start from a library team</Button>
               <Button icon={BookMarked} onClick={() => setMineOpen(true)}>Start from my teams</Button>
@@ -116,7 +117,7 @@ export default function TrainHome() {
             <div className="field-row">
               <span className="field-row__label">Battle bots</span>
               {pool?.format?.gameType === "doubles" ? (
-                <span className="muted small">Fast: in doubles the fast bots are the strongest PokeLab has (a smarter version tested no better).</span>
+                <span className="muted small">Fast: in doubles the fast bots are the strongest PokéLab has (a smarter version tested no better).</span>
               ) : (
                 <Segmented value={d.bots} onChange={(v) => set("bots", v)} options={BOTS} label="Battle bots" />
               )}
@@ -199,7 +200,7 @@ function Trainings() {
         <Sparkles {...ICON} size={22} aria-hidden="true" />
         <div>
           <h2 className="hero__title">Find the strongest version of your team</h2>
-          <p className="muted">Pick a format, start from a team or from nothing, and PokeLab plays thousands of battles on this computer, changes one thing at a time, keeps only what wins more, and shows you the best team it found.</p>
+          <p className="muted">Pick a format, start from a team or from nothing, and PokéLab plays thousands of battles on this computer, changes one thing at a time, keeps only what wins more, and shows you the best team it found.</p>
         </div>
       </div>
     );
@@ -225,8 +226,8 @@ function Trainings() {
             <button type="button" className="list-btn listrow" onClick={() => setScreen("training", { id: t.session_id })}>
               <TeamStrip species={t.species || []} />
               <span className="listrow__main">
-                <span>{t.format_name ? formatLabel(t.format_name) : t.format}</span>
-                <span className="muted small">{t.created_at ? new Date(t.created_at).toLocaleString() : ""}</span>
+                <span>{t.team_name || (t.format_name ? formatLabel(t.format_name) : t.format)}</span>
+                <span className="muted small">{t.team_name ? `${t.format_name ? formatLabel(t.format_name) : t.format} · ` : ""}{t.created_at ? new Date(t.created_at).toLocaleString() : ""}</span>
               </span>
               <IllegalChip kind="training" id={t.session_id} />
               <span className={`chip chip--${t.status === "done" ? "pos" : t.status === "running" ? "info" : "neutral"}`}>

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Square } from "lucide-react";
 import { api, apiText } from "../lib/api.js";
-import { useApp } from "../state/store.jsx";
+import { LIVE, useApp } from "../state/store.jsx";
 import { Button, ICON, Select } from "./ui.jsx";
 
 /** Load data from the backend; `reload` re-fetches. Re-runs when deps change. */
@@ -82,7 +82,7 @@ export function TaskLog({ task, height = 260 }) {
   const ref = useRef(null);
   useEffect(() => { if (ref.current) ref.current.scrollTop = ref.current.scrollHeight; }, [task?.lines?.length]);
   if (!task) return null;
-  const live = ["running", "stopping"].includes(task.status);
+  const live = LIVE.includes(task.status);
   return (
     <div className="tasklog">
       <div className="tasklog__bar">
@@ -91,7 +91,7 @@ export function TaskLog({ task, height = 260 }) {
         <span className="spacer" />
         {live && (
           <Button onClick={() => stopTask(task.id)} disabled={task.status === "stopping"}
-            title="Finish the battles in progress, save, and pause (resumable)">
+            title="Stop the battles in progress and end this task (a training can be continued later)">
             <Square {...ICON} size={13} /> {task.status === "stopping" ? "Stopping…" : "Stop"}
           </Button>
         )}

@@ -1,6 +1,6 @@
-# Install PokeLab
+# Install PokéLab
 
-There are two ways to install PokeLab. Both run everything on your own computer.
+There are two ways to install PokéLab. Both run everything on your own computer.
 
 | | Desktop app | Command line (WSL on Windows) |
 |---|---|---|
@@ -19,13 +19,13 @@ There are two ways to install PokeLab. Both run everything on your own computer.
    - **Fedora / openSUSE:** `PokeLab-<version>-1.x86_64.rpm` (`sudo dnf install ./PokeLab-*.rpm`).
    - **Ubuntu / Debian:** `PokeLab_<version>_amd64.deb` (`sudo apt install ./PokeLab_*.deb`).
    - **Any other Linux:** `PokeLab_<version>_amd64.AppImage` (`chmod +x`, then run it).
-2. Start PokeLab. The first start sets everything up by itself and shows its
+2. Start PokéLab. The first start sets everything up by itself and shows its
    progress: a private Python 3.12 for the lab engine (about a minute), then the
    Pokémon Showdown battle simulator (a few minutes), the damage calculator and
    the Pokémon icons. Node.js is used from your system when it is version 20 or
    newer; otherwise a portable copy is downloaded and checked against its
    published SHA-256. There is nothing to choose.
-3. Showdown stays up to date on its own: PokeLab checks for a newer version in
+3. Showdown stays up to date on its own: PokéLab checks for a newer version in
    the background and switches to it at the next start, before any battle runs,
    so new formats and regulations appear without an app update. Every result
    records the exact Showdown version it was played with.
@@ -55,7 +55,7 @@ The same folder works with the command line:
 
 The window shows what failed and a **Try again** button (Show details has the
 log). The usual cause is no internet on first start: Python, Showdown and the
-icons are downloaded once. Icons are optional: without them PokeLab shows names.
+icons are downloaded once. Icons are optional: without them PokéLab shows names.
 
 ## Command line
 
@@ -129,7 +129,7 @@ You can cancel safely. Re-running resumes rather than restarting.
 
 ## After installing
 
-**Launch:** the `PokeLab` Desktop shortcut, or `PokeLab.bat` in the install folder.
+**Launch:** the `PokéLab` Desktop shortcut, or `PokeLab.bat` in the install folder.
 
 The window appears on your Windows desktop like a normal program — that's WSLg
 forwarding the GUI out of WSL. First launch takes a few seconds longer.

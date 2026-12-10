@@ -42,7 +42,7 @@ export class ErrorBoundary extends Component {
   }
   details() {
     const { error, info } = this.state;
-    return [`PokeLab ${this.props.version || ""} · screen: ${this.props.screen || "-"}`, String(error?.stack || error),
+    return [`PokéLab ${this.props.version || ""} · screen: ${this.props.screen || "-"}`, String(error?.stack || error),
       info?.componentStack ? `Components:${info.componentStack}` : ""].join("\n\n").trim();
   }
   render() {
@@ -58,7 +58,7 @@ export class ErrorBoundary extends Component {
           <h2 className="card__title">{chunk ? "This screen could not be loaded" : "Something went wrong on this screen"}</h2>
           <p className="muted">
             {chunk ? "Part of the app did not load. Reloading the window usually fixes this."
-              : "The rest of PokeLab still works, and no training was affected. The details below were saved to the log in the data folder (logs/ui-errors.log)."}
+              : "The rest of PokéLab still works, and no training was affected. The details below were saved to the log in the data folder (logs/ui-errors.log)."}
           </p>
           <p className="crash__msg mono small">{String(error?.message || error)}</p>
           <div className="actions">

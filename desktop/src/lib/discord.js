@@ -1,7 +1,7 @@
 /**
- * Discord status ("rich presence"): what you are doing in PokeLab, shown on
+ * Discord status ("rich presence"): what you are doing in PokéLab, shown on
  * your Discord profile. Sent to the Discord app on this PC over its local pipe
- * (the Rust side); nothing goes over the network from PokeLab.
+ * (the Rust side); nothing goes over the network from PokéLab.
  *
  * Screens describe themselves with `useDiscord(hint)`; <DiscordPresence/>
  * turns the current screen and hint into a status and, during a training,
@@ -95,6 +95,7 @@ export function trainingLines(t, privacy) {
 }
 
 const SCREEN_TEXT = {
+  training: "Checking on a training",
   home: "Planning a training",
   teams: "Organizing teams",
   library: "Browsing teams",
@@ -114,8 +115,8 @@ const SCREEN_TEXT = {
  * for one moment. `lines` has one entry, or several that rotate.
  */
 export function buildStatus({ screen, hint, privacy, appStart, ready }) {
-  const base = { large_image: LOGO, large_text: "PokeLab", start: appStart };
-  if (!ready) return { ...base, details: "Setting up PokeLab", lines: [] };
+  const base = { large_image: LOGO, large_text: "PokéLab", start: appStart };
+  if (!ready) return { ...base, details: "Setting up PokéLab", lines: [] };
   const h = hint || {};
   const fmt = h.format_name;
   const named = (name, sprite) => (privacy !== "format" && name ? { name, sprite } : null);
@@ -123,13 +124,16 @@ export function buildStatus({ screen, hint, privacy, appStart, ready }) {
   if (h.kind === "preparing") {
     return { ...base, details: "Preparing a training", small_image: "training", small_text: "Getting ready",
       lines: [h.replays ? `Reading replays ${num(h.replays[0])} of ${num(h.replays[1])}` : (h.stage || "Getting ready")],
-      large_text: fmt || "PokeLab" };
+      large_text: fmt || "PokéLab" };
+  }
+  if (h.kind === "training" && h.status === "loading") {
+    return { ...base, details: "Checking on a training", lines: [] };
   }
   if (h.kind === "training") {
     const team = named(h.team_name, h.sprite);
     const label = team ? team.name : (fmt || "a team");
     const img = team?.sprite ? SPRITE(team.sprite) : LOGO;
-    const largeText = [fmt, `${num(h.battles)} battles`, h.estimate != null && h.battles >= 50 ? `${pct(h.estimate)} wins` : null]
+    const largeText = [privacy !== "format" ? h.archetype : null, fmt, `${num(h.battles)} battles`, h.estimate != null && h.battles >= 50 ? `${pct(h.estimate)} wins` : null]
       .filter(Boolean).join(" · ");
     if (h.status === "running") {
       return { details: team ? `Training ${label}` : `Training · ${label}`, lines: trainingLines(h, privacy),
@@ -154,12 +158,12 @@ export function buildStatus({ screen, hint, privacy, appStart, ready }) {
   }
   if (h.kind === "build") return { ...base, details: "Building a team", lines: fmt ? [fmt] : [] };
   if (h.kind === "meta") {
-    return { ...base, details: "Studying the meta", large_text: fmt || "PokeLab",
+    return { ...base, details: "Studying the meta", large_text: fmt || "PokéLab",
       lines: h.rising && privacy !== "format" ? [`Rising: ${h.rising}`] : (fmt ? [fmt] : []) };
   }
-  if (h.kind === "library") return { ...base, details: "Browsing teams", large_text: fmt || "PokeLab", lines: fmt ? [fmt] : [] };
+  if (h.kind === "library") return { ...base, details: "Browsing teams", large_text: fmt || "PokéLab", lines: fmt ? [fmt] : [] };
   if (h.kind === "repair") return { ...base, details: "Updating teams for new rules", lines: [] };
-  return { ...base, details: SCREEN_TEXT[screen] || "Using PokeLab", lines: fmt ? [fmt] : [] };
+  return { ...base, details: SCREEN_TEXT[screen] || "Using PokéLab", lines: fmt ? [fmt] : [] };
 }
 
 // ------------------------------------------------------------------ the driver

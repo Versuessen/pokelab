@@ -8,11 +8,11 @@ This is the shortest path out.
 ## TL;DR — do this
 
 ```bash
-# inside WSL, from wherever you unzipped PokeLab
+# inside WSL, from wherever you unzipped PokéLab
 bash setup/setup-wsl.sh
 ```
 
-Everything — Showdown server, PokeLab, Metamon — installs **inside WSL**. The GUI
+Everything — Showdown server, PokéLab, Metamon — installs **inside WSL**. The GUI
 appears on your Windows desktop via WSLg. No boundary to cross, so none of the
 three problems can occur.
 
@@ -89,7 +89,7 @@ earlier instead of writing "install it in WSL" as though it were a small step.
 A Python venv contains **compiled platform-specific binaries**. `.venv/Scripts/python.exe`
 is a Windows executable; Linux cannot run it. PyTorch, numpy and friends ship
 entirely different wheels per platform. There is no way to share one venv across
-the boundary — not a PokeLab limitation, just how Python packaging works.
+the boundary — not a PokéLab limitation, just how Python packaging works.
 
 What I can do is make it one command instead of a manual slog. `setup-wsl.sh`
 installs the whole Linux side unattended.
@@ -156,7 +156,7 @@ pip install amago
 pip install -e external\metamon
 ```
 
-Then, from your PokeLab venv:
+Then, from your PokéLab venv:
 
 ```powershell
 python pokelab.py --probe-metamon
@@ -185,7 +185,7 @@ While checking this I found the entry point changed again:
 | Paper release | `python -m metamon.rl.eval_pretrained` | `--n_challenges` |
 | **Current** | `python -m metamon.rl.evaluate` | `--total_battles` |
 
-PokeLab now **auto-detects** which one your install has. `--probe-metamon` prints
+PokéLab now **auto-detects** which one your install has. `--probe-metamon` prints
 the detected module plus the real flag list. If detection ever picks wrong,
 override it in `config/current.yaml`:
 
@@ -198,7 +198,7 @@ engines:
     extra_args: []          # appended verbatim to every launch
 ```
 
-`extra_args` is the escape hatch — anything the probe reveals that PokeLab
+`extra_args` is the escape hatch — anything the probe reveals that PokéLab
 doesn't set, you can add there without touching code.
 
 ---

@@ -4,7 +4,7 @@ import { ICON, useDismiss } from "./ui.jsx";
 
 /**
  * A button that opens a searchable list. options: [{value, label, hint, icon}].
- * `auto` adds a first "Auto" entry (value ""), meaning: PokeLab decides.
+ * `auto` adds a first "Auto" entry (value ""), meaning: PokéLab decides.
  */
 export function SearchSelect({ value, onChange, options, placeholder = "Choose…", auto, label, limit = 120, wide }) {
   const [open, setOpen] = useState(false);
@@ -14,7 +14,7 @@ export function SearchSelect({ value, onChange, options, placeholder = "Choose�
   useDismiss(open, setOpen, ref, btn);
   const list = useMemo(() => {
     const t = q.trim().toLowerCase();
-    const all = auto ? [{ value: "", label: "Auto", hint: "PokeLab decides" }, ...options] : options;
+    const all = auto ? [{ value: "", label: "Auto", hint: "PokéLab decides" }, ...options] : options;
     return (t ? all.filter((o) => o.label.toLowerCase().includes(t) || (o.hint || "").toLowerCase().includes(t)) : all).slice(0, limit);
   }, [q, options, auto, limit]);
   const cur = options.find((o) => o.value === value);

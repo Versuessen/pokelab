@@ -1376,6 +1376,43 @@ def progress(s) -> dict:
             "routes_needed_to_stop": int(p["routes_without_gain"])}
 
 
+def phase_plan(s) -> list[dict]:
+    """The stages of a training in order, each done / now / later, for the app."""
+    st = s.state
+    p = {**PARAMS, **s.params}
+    ph = st.get("phase", "init")
+    route = int(st.get("route", 0))
+    order = ["measure", "improve", "routes", "bring", "final"]
+    now = {"init": "measure", "measuring": "measure", "slot_start": "improve", "screen": "improve",
+           "challenge": "improve", "done": "improve", "reopen": "improve",
+           "route_duel": "routes", "bring": "bring", "final": "final", "finished": None}.get(ph, "improve")
+    if now == "improve" and route > 0:
+        now = "routes"
+    titles = {"measure": "Measure your team", "improve": "Improve one Pokémon at a time",
+              "routes": f"Try other routes (up to {int(p['max_routes'])})",
+              "bring": "Choose what to bring", "final": "Final check on unseen teams"}
+    wants_bring = bool(st.get("bring")) or bool(st.get("bring_plan"))
+    if not wants_bring and not p.get("bring_off"):
+        try:
+            from . import appdata
+            pick = int(appdata.format_meta(s.row["format"]).get("pickedTeamSize") or 0)
+            wants_bring = 0 < pick < 6
+        except Exception:
+            pass
+    out, seen_now = [], now is None
+    for k in order:
+        if k == "bring" and not wants_bring and ph != "bring":
+            continue
+        state = "now" if k == now else ("done" if not seen_now else "later")
+        if k == now:
+            seen_now = True
+        out.append({"key": k, "title": titles[k], "state": state})
+    if ph == "finished":
+        for o in out:
+            o["state"] = "done"
+    return out
+
+
 def species_of_export(text: str) -> list[str]:
     out = []
     for block in (text or "").strip().split("\n\n"):
@@ -1448,7 +1485,10 @@ def cli_main(cfg, argv: list[str]) -> int:
                   name=spec.get("name") or "", params=spec.get("params"),
                   settings=spec.get("settings"), log=print)
         signal.signal(signal.SIGINT, lambda *_: (print("\nstopping after current battles"),
-                                                 s.stop()))
+                                                 s.quit()))
+        from . import control
+        control.set_handlers(pause=s.pause, resume=s.resume, quit=s.quit)
+        control.watch()
         res = s.run()
         print(f"[auto] session {s.id} {res['status']}")
         return 0

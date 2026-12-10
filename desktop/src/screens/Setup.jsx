@@ -13,9 +13,9 @@ export default function Setup() {
   const fieldTask = useLatestTask("build-field");
   return (
     <div className="page">
-      <PageHeader aside={status ? `PokeLab folder: ${status.root}` : null} />
+      <PageHeader aside={status ? `PokéLab folder: ${status.root}` : null} />
       <div className="stack">
-        <Card title="Components" sub="Installed into the PokeLab folder only; nothing system-wide. Required ones first.">
+        <Card title="Components" sub="Installed into the PokéLab folder only; nothing system-wide. Required ones first.">
           {comps.map((c) => <ComponentRow key={c.name} c={c} onInstall={() => install(c.name)} />)}
           {!comps.length && <p className="muted">Waiting for the lab to start…</p>}
         </Card>

@@ -51,7 +51,7 @@ export function Sidebar({ collapsed, narrow, onToggle }) {
       <div className="sidebar__top">
         <div className="brand">
           <BrandMark />
-          <span className="brand__name">PokeLab</span>
+          <span className="brand__name">PokéLab</span>
           <button type="button" className="btn btn--ghost btn--icon brand__toggle" onClick={onToggle}
             aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} aria-pressed={narrow ? undefined : collapsed}>
             <PanelLeft {...ICON} />
@@ -72,17 +72,19 @@ export function Sidebar({ collapsed, narrow, onToggle }) {
 
 export function Topbar() {
   const { screen, backend, running, setScreen, setup } = useApp();
-  const busy = running.length > 0;
+  const active = running.filter((t) => !["paused", "pausing"].includes(t.status));
+  const busy = active.length > 0;
+  const paused = !busy && running.length > 0;
   const ok = backend.phase === "running" && setup?.phase === "ready";
-  const label = backend.phase === "failed" ? "Stopped" : !ok ? "Getting ready…" : busy ? "Training" : "Ready";
+  const label = backend.phase === "failed" ? "Stopped" : !ok ? "Getting ready…" : busy ? "Training" : paused ? "Paused" : "Ready";
   return (
     <header className="topbar">
       <h1 className="topbar__title">{titleOf(screen)}</h1>
       <span id="page-context" className="topbar__slot" />
       <div className="topbar__actions">
-        <button type="button" className={`status-pill${ok ? "" : " status-pill--warn"}`} onClick={() => busy && setScreen("home")}
+        <button type="button" className={`status-pill${ok ? "" : " status-pill--warn"}`} onClick={() => (busy || paused) && setScreen("home")}
           title={ok ? "Everything runs on this computer" : backend.error || setup?.error || ""}>
-          {busy ? <span className="spinner" aria-hidden="true" /> : <span className="dot" style={{ background: ok ? "var(--positive)" : "var(--warning)" }} />}
+          {busy ? <span className="spinner" aria-hidden="true" /> : <span className="dot" style={{ background: !ok ? "var(--warning)" : paused ? "var(--text-3)" : "var(--positive)" }} />}
           {label}
         </button>
       </div>

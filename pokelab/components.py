@@ -358,7 +358,7 @@ def _status_engine(cfg, name: str, title: str, note: str) -> Status:
     ok, why = engine_available(name, cfg)
     return Status(name, title, ok, why, required=False, available=not IS_WIN,
                   note=note if not IS_WIN else
-                  note + " On Windows, install PokeLab's WSL version (Install-PokeLab.bat) "
+                  note + " On Windows, install PokéLab's WSL version (Install-PokeLab.bat) "
                          "to use this engine.")
 
 

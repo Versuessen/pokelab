@@ -88,7 +88,7 @@ def calibrate(cfg, my_engine: str, opp_engine: str | None = None, battles: int =
     log(f"calibration: {n} battles in {secs:.1f}s with {workers} worker(s) = "
         f"{row['battles_per_hour']:,.0f} battles/h "
         f"({row['sec_per_battle']:.2f} s/battle/worker); peak seat RSS: {mem}; "
-        f"PokeLab process tree peak {row['rss_total_mb'] or 0:.0f} MB")
+        f"PokéLab process tree peak {row['rss_total_mb'] or 0:.0f} MB")
     return row
 
 

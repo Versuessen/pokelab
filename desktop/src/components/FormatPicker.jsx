@@ -5,7 +5,7 @@ import { useApi } from "./lab.jsx";
 import { ICON, Spinner } from "./ui.jsx";
 
 /**
- * Every Showdown format, straight from the simulator. Formats PokeLab can
+ * Every Showdown format, straight from the simulator. Formats PokéLab can
  * train for (singles and doubles) are selectable; new formats
  * (first seen in the last weeks) carry a badge.
  */

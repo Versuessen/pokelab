@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { ClipboardCopy, Play, ShieldCheck, Square, Timer } from "lucide-react";
 import { api } from "../lib/api.js";
-import { useApp } from "../state/store.jsx";
+import { LIVE, useApp } from "../state/store.jsx";
 import { Button, Card, Field, Notice, Select } from "../components/ui.jsx";
 import { PageHeader } from "../components/Shell.jsx";
 import { BUDGETS, Heatmap, Interval, ReportFrame, TaskLog, pct, useApi } from "../components/lab.jsx";
@@ -35,7 +35,7 @@ export default function Sessions() {
 
 function SessionDetail({ id }) {
   const { startTask, tasks, toast, stopTask } = useApp();
-  const live = Object.values(tasks).find((t) => (t.session === id || t.argv?.includes(id)) && ["running", "stopping"].includes(t.status));
+  const live = Object.values(tasks).find((t) => (t.session === id || t.argv?.includes(id)) && LIVE.includes(t.status));
   const { data: s, error } = useApi(`/api/sessions/${id}`, [id], { every: live ? 5000 : 0 });
   const [budget, setBudget] = useState("1h");
   if (error) return <Card><Notice tone="neg">{error}</Notice></Card>;

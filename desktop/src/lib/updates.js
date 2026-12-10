@@ -1,7 +1,7 @@
 // Self-update from GitHub Releases (tauri-plugin-updater).
 //
 // Every push to `main` makes CI build signed installers and publish
-// `latest.json`. On start-up PokeLab asks for that file once; the plugin checks
+// `latest.json`. On start-up PokéLab asks for that file once; the plugin checks
 // the signature against the public key compiled into the app before anything
 // is installed. Fixture/dev mode simulates an update with `?update=1`.
 
