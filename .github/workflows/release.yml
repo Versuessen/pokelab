@@ -114,6 +114,10 @@ jobs:
       - name: Build (signed when the updater key is configured)
         shell: bash
         run: |
+          # Pasted secrets often carry a stray space or line break: trim both
+          # (a key file is one base64 line; the password has no spaces).
+          export TAURI_SIGNING_PRIVATE_KEY="$(printf '%s' "$TAURI_SIGNING_PRIVATE_KEY" | tr -d ' \r\n\t')"
+          export TAURI_SIGNING_PRIVATE_KEY_PASSWORD="$(printf '%s' "$TAURI_SIGNING_PRIVATE_KEY_PASSWORD" | tr -d ' \r\n\t')"
           if [ -n "$TAURI_SIGNING_PRIVATE_KEY" ]; then
             npx tauri build --bundles ${{ matrix.bundles }}
           else
@@ -126,7 +130,9 @@ jobs:
         run: |
           shopt -s nullglob
           for f in src-tauri/target/release/bundle/{deb/*.deb,rpm/*.rpm,appimage/*.AppImage,nsis/*-setup.exe}; do
-            [ -f "$f.sig" ] || npx tauri signer sign "$f"
+            [ -f "$f.sig" ] || TAURI_SIGNING_PRIVATE_KEY="$(printf '%s' "$TAURI_SIGNING_PRIVATE_KEY" | tr -d ' \r\n\t')" \
+              TAURI_SIGNING_PRIVATE_KEY_PASSWORD="$(printf '%s' "$TAURI_SIGNING_PRIVATE_KEY_PASSWORD" | tr -d ' \r\n\t')" \
+              npx tauri signer sign "$f"
           done
       - name: Collect
         shell: bash
