@@ -4,6 +4,7 @@ for the command line and the advanced views."""
 from __future__ import annotations
 
 import json
+import os
 import re
 import time
 import uuid
@@ -370,7 +371,7 @@ def apply_settings(sid: str, body: dict) -> dict:
     want_continue = bool(body.get("continue"))
     cur = apimod.CURRENT
     live = [t for t in (cur.tasks.values() if cur else [])
-            if (t.session == sid or sid in t.argv) and t.proc.poll() is None]
+            if (t.session == sid or sid in t.argv) and t.alive()]
 
     def write() -> bool:
         s = sm.Session.open(_cfg(), sid, log=lambda m: None)
@@ -388,11 +389,11 @@ def apply_settings(sid: str, body: dict) -> dict:
         for t in live:
             t.stop()
         deadline = time.time() + 240
-        while any(t.proc.poll() is None for t in live) and time.time() < deadline:
+        while any(t.alive() for t in live) and time.time() < deadline:
             time.sleep(1)
         write()
         if cur:
-            cur.start_task("resume", {"session": sid, "budget": "6h"})
+            cur.start_task("resume", {"session": sid, "budget": "6h", "now": True})
 
     if live:
         threading.Thread(target=restart, name=f"settings-{sid}", daemon=True).start()
@@ -449,6 +450,111 @@ def myteam_delete(tid: str) -> dict:
 
 
 # ---------------------------------------------------------------------- router
+EXPORTS = Path(__file__).resolve().parent.parent / "exports"
+
+
+def pokepaste_upload(text: str, title: str = "", notes: str = "") -> str:
+    """Upload a team to pokepast.es (only when the user presses the button) and
+    return its link. The site answers a form post with a redirect to the paste."""
+    import urllib.error
+    import urllib.parse
+    import urllib.request
+    if not text.strip():
+        raise ValueError("the team is empty")
+    data = urllib.parse.urlencode({"paste": text.replace("\r\n", "\n").replace("\n", "\r\n"),
+                                   "title": title[:100], "author": "", "notes": notes[:500]}).encode()
+
+    class NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, *a, **k):
+            return None
+    opener = urllib.request.build_opener(NoRedirect)
+    req = urllib.request.Request("https://pokepast.es/create", data=data, method="POST",
+                                 headers={"User-Agent": "PokeLab (local team lab)",
+                                          "Content-Type": "application/x-www-form-urlencoded"})
+    try:
+        r = opener.open(req, timeout=20)
+        loc = r.headers.get("Location") or r.geturl()
+    except urllib.error.HTTPError as e:
+        loc = e.headers.get("Location")
+        if not loc:
+            raise ValueError(f"PokéPaste answered {e.code}") from None
+    except OSError as e:
+        raise ValueError(f"PokéPaste could not be reached: {e}") from None
+    if not loc:
+        raise ValueError("PokéPaste did not return a link")
+    return urllib.parse.urljoin("https://pokepast.es/", loc)
+
+
+def support_file(client: dict | None = None) -> dict:
+    """A zip for asking for help: logs, settings, versions, self-check style
+    diagnostics and recent task output. No teams and no battle data."""
+    import platform
+    import sys
+    import zipfile
+    from . import api as apimod
+    from . import doctor
+    root = Path(__file__).resolve().parent.parent
+    EXPORTS.mkdir(parents=True, exist_ok=True)
+    p = EXPORTS / f"PokeLab-support-{time.strftime('%Y%m%d-%H%M%S')}.zip"
+
+    def tail(path: Path, n: int = 400_000) -> bytes:
+        try:
+            b = path.read_bytes()
+            return b[-n:]
+        except OSError:
+            return b""
+    with zipfile.ZipFile(p, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("README.txt", "PokéLab support file: logs, settings, versions and diagnostics.\n"
+                                 "It contains no teams and no battle data.\n")
+        info = [f"PokéLab {apimod.app_version()}", f"platform: {platform.platform()}",
+                f"python: {sys.version.split()[0]}", f"cores: {os.cpu_count()}", ""]
+        try:
+            info.append(doctor.diagnostics_text(_cfg()))
+        except Exception as e:
+            info.append(f"diagnostics failed: {e}")
+        z.writestr("diagnostics.txt", "\n".join(info))
+        for f in sorted((root / "data" / "logs").glob("*.log")):
+            z.writestr(f"logs/{f.name}", tail(f))
+        for rel in ("config/current.yaml", "data/app/settings.json"):
+            if (root / rel).exists():
+                z.writestr(rel, tail(root / rel))
+        cur = apimod.CURRENT
+        if cur is not None:
+            for t in sorted(cur.tasks.values(), key=lambda t: t.started)[-8:]:
+                d = t.as_dict(tail=600)
+                z.writestr(f"tasks/{t.id}-{t.kind}.txt", "\n".join(
+                    [f"{d['title']} · {d['status']} · code {d['code']}", " ".join(d["argv"][:2]), ""]
+                    + [l for _, l in d["lines"]]))
+        try:
+            from . import db
+            con = db.connect(_cfg().path_of("storage.db"))
+            rows = con.execute("SELECT session_id, mode, format, status, created_at, used_s FROM sessions "
+                               "ORDER BY created_at DESC LIMIT 30").fetchall()
+            z.writestr("trainings.txt", "\n".join(" | ".join(str(x) for x in tuple(r)) for r in rows))
+            con.close()
+        except Exception:
+            pass
+        if client:
+            z.writestr("app.json", json.dumps(client, indent=1, default=str)[:400_000])
+    return {"path": str(p), "folder": str(EXPORTS), "name": p.name}
+
+
+def save_export(name: str, text: str | None = None, b64: str | None = None) -> dict:
+    """Write an exported file into the PokéLab folder's exports/ (pictures, sheets)."""
+    import base64
+    import re as _re
+    safe = _re.sub(r"[^\w .()-]", "_", name).strip()[:120] or "export"
+    if not _re.search(r"\.(png|txt|html|json)$", safe, _re.I):
+        raise ValueError("unsupported file type")
+    EXPORTS.mkdir(parents=True, exist_ok=True)
+    p = EXPORTS / safe
+    if b64 is not None:
+        p.write_bytes(base64.b64decode(b64.split(",", 1)[-1]))
+    else:
+        p.write_text(text or "", "utf-8")
+    return {"path": str(p), "folder": str(EXPORTS)}
+
+
 def _team_name(fmt: str, sets: list[dict], game_type=None, evidence=None) -> dict | None:
     from . import teamname
     try:
@@ -572,6 +678,15 @@ def route(method: str, path: str, q: dict, body) -> tuple[int, object] | None:
         return 200, {"problems": appdata.validate(b["format"], b.get("sets") or [])}
     if method == "POST" and path == "/api/import":
         return 200, {"sets": appdata.import_text(body().get("text") or "")}
+    if method == "POST" and path == "/api/export/pokepaste":
+        b = body()
+        return 200, {"url": pokepaste_upload(b.get("text") or "", b.get("title") or "",
+                                             b.get("notes") or "")}
+    if method == "POST" and path == "/api/support-file":
+        return 200, support_file(body())
+    if method == "POST" and path == "/api/export/save":
+        b = body()
+        return 200, save_export(b.get("name") or "", b.get("text"), b.get("base64"))
     if method == "POST" and path == "/api/team-name":
         b = body()
         sets = b.get("sets") or appdata.import_text(b.get("text") or "")

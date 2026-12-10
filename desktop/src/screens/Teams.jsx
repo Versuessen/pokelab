@@ -7,7 +7,22 @@ import { useApp } from "../state/store.jsx";
 import { FormatPicker } from "../components/FormatPicker.jsx";
 import { TeamEditor } from "../components/TeamEditor.jsx";
 import { TeamStrip } from "../components/poke.jsx";
+import { ExportPanel } from "../components/Export.jsx";
 import { Button, Card, Dialog, EmptyState, Input } from "../components/ui.jsx";
+
+function TeamExport({ team }) {
+  const sets = (team.sets || []).filter((s) => s && s.species);
+  const [text, setText] = useState("");
+  const key = JSON.stringify(sets);
+  useEffect(() => { api("POST", "/api/export", { sets }).then((r) => setText(r.text)).catch(() => {}); }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [name, setName] = useState(null);
+  useEffect(() => {
+    if (!sets.length) return;
+    api("POST", "/api/team-name", { format: team.format, sets }).then((r) => setName(r)).catch(() => {});
+  }, [key, team.format]); // eslint-disable-line react-hooks/exhaustive-deps
+  return <ExportPanel sets={sets} text={text} name={team.name || name?.name} format={formatLabel(team.formatName || team.format_name || team.format)}
+    formatId={team.format} archetype={name?.archetype} />;
+}
 
 /** Teams the user saved: build one from scratch, edit, or send it to training. */
 export default function Teams() {
@@ -57,6 +72,9 @@ export default function Teams() {
             <Button variant="primary" icon={Save} onClick={save}>Save</Button>
             <Button icon={Play} onClick={() => train(edit)}>Train this team</Button>
           </div>
+        </Card>
+        <Card title="Share and export" sub="Copy or upload the team, save a picture of it, or print a guide for entering it in the game.">
+          <TeamExport team={edit} />
         </Card>
       </div>
     );

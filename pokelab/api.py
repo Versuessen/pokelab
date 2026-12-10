@@ -48,6 +48,41 @@ def app_version() -> str:
 CONTROL = ROOT / "data" / "app" / "control"
 
 
+APP_SETTINGS = ROOT / "data" / "app" / "settings.json"
+
+
+def app_settings() -> dict:
+    """Settings the app keeps for the lab engine (not the expert config)."""
+    try:
+        d = json.loads(APP_SETTINGS.read_text("utf-8"))
+    except (OSError, ValueError):
+        d = {}
+    cores = os.cpu_count() or 2
+    d.setdefault("reserve_cores", 1 if cores <= 8 else 2)
+    d["cores"] = cores
+    return d
+
+
+def save_app_settings(patch: dict) -> dict:
+    d = app_settings()
+    if "reserve_cores" in patch:
+        d["reserve_cores"] = max(0, min(int(patch["reserve_cores"]), d["cores"] - 1))
+    for k in ("notify", "auto_update", "helper_on"):
+        if k in patch:
+            d[k] = bool(patch[k])
+    for k in ("helper_code", "helpers"):
+        if k in patch:
+            d[k] = patch[k]
+    APP_SETTINGS.parent.mkdir(parents=True, exist_ok=True)
+    APP_SETTINGS.write_text(json.dumps({k: v for k, v in d.items() if k != "cores"}, indent=1), "utf-8")
+    return d
+
+
+def _task_env() -> dict:
+    d = app_settings()
+    return {"POKELAB_CORES": str(max(1, d["cores"] - int(d["reserve_cores"])))}
+
+
 def kill_tree(proc) -> None:
     """Kill a task and everything it started (simulator, battle bots)."""
     try:
@@ -64,27 +99,36 @@ def kill_tree(proc) -> None:
 
 
 class Task:
-    def __init__(self, kind: str, argv: list[str], title: str):
+    def __init__(self, kind: str, argv: list[str], title: str, queued: bool = False):
         self.id = uuid.uuid4().hex[:10]
         self.kind, self.argv, self.title = kind, argv, title
         self.lines: deque[tuple[int, str]] = deque(maxlen=4000)
         self.seq = 0
-        self.status = "running"
+        self.status = "queued" if queued else "running"
+        self.proc = None
         self.code: int | None = None
         self.started = time.time()
         self.ended: float | None = None
         self.session: str | None = None
         self.outputs: list[str] = []
         self.lock = threading.Lock()
-        CONTROL.mkdir(parents=True, exist_ok=True)
         self.control = CONTROL / self.id
+        if not queued:
+            self.spawn()
+
+    def spawn(self):
+        """Start the process (now, or when a queued training's turn comes)."""
+        self.status = "running"
+        self.started = time.time()
+        CONTROL.mkdir(parents=True, exist_ok=True)
         for k in ("pause", "resume", "quit"):
             Path(f"{self.control}.{k}").unlink(missing_ok=True)
         env = dict(os.environ, PYTHONUNBUFFERED="1", PYTHONIOENCODING="utf-8", PYTHONUTF8="1",
-                   POKELAB_CONTROL=str(self.control))
+                   POKELAB_CONTROL=str(self.control), POKELAB_PARENT_PID=str(os.getpid()),
+                   **_task_env())
         kw = ({"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP | 0x08000000}
               if IS_WIN else {"start_new_session": True})
-        self.proc = subprocess.Popen([sys.executable, str(ROOT / "pokelab.py"), *argv],
+        self.proc = subprocess.Popen([sys.executable, str(ROOT / "pokelab.py"), *self.argv],
                                      cwd=str(ROOT), env=env, stdout=subprocess.PIPE,
                                      stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
                                      text=True, encoding="utf-8", errors="replace", bufsize=1,
@@ -122,21 +166,27 @@ class Task:
         except OSError:
             pass
 
+    def alive(self) -> bool:
+        return self.proc is not None and self.proc.poll() is None
+
     def pause(self):
         """Stop battling now; the process waits warm and resumes instantly."""
-        if self.proc.poll() is not None or self.status not in ("running", "resuming"):
+        if not self.alive() or self.status not in ("running", "resuming"):
             return
         self.status = "pausing"
         self._signal("pause")
 
     def resume(self):
-        if self.proc.poll() is not None or self.status not in ("paused", "pausing"):
+        if not self.alive() or self.status not in ("paused", "pausing"):
             return
         self.status = "resuming"
         self._signal("resume")
 
     def stop(self):
-        if self.proc.poll() is not None:
+        if self.status == "queued":
+            self.status, self.ended = "stopped", time.time()     # taken off the queue
+            return
+        if not self.alive():
             return
         self.status = "stopping"
         self._signal("quit")              # works without a console (Windows)
@@ -155,7 +205,11 @@ class Task:
     def as_dict(self, since: int = 0, tail: int = 400) -> dict:
         with self.lock:
             lines = [(s, l) for s, l in self.lines if s > since][-tail:]
-        return {"id": self.id, "kind": self.kind, "title": self.title, "argv": self.argv,
+        pos = None
+        if self.status == "queued" and CURRENT is not None:
+            q = CURRENT.queue()
+            pos = q.index(self) + 1 if self in q else None
+        return {"id": self.id, "kind": self.kind, "title": self.title, "argv": self.argv, "queue": pos,
                 "status": self.status, "code": self.code, "started": self.started,
                 "ended": self.ended, "session": self.session, "outputs": self.outputs,
                 "seq": self.seq, "lines": lines}
@@ -194,6 +248,8 @@ def build_argv(kind: str, p: dict) -> tuple[list[str], str]:
         _opt(a, "--battles", p.get("battles"))
         _opt(a, "--name", p.get("name"))
         return a, f"Train ({mode})"
+    if kind == "selfcheck":
+        return ["selfcheck"], "Self-check"
     if kind in ("resume", "confirm"):
         a = [kind, str(p["session"])]
         _opt(a, "--budget", p.get("budget"))
@@ -301,7 +357,7 @@ def _mark_stale(d: dict, max_age_s: float = 900) -> dict:
         cur = CURRENT
         mine = [t for t in (cur.tasks.values() if cur is not None else [])
                 if t.session == sid or (sid and sid in t.argv)]
-        owned = any(t.proc.poll() is None for t in mine)
+        owned = any(t.alive() or t.status == "queued" for t in mine)
         # Its process ended here (stopped, crashed): interrupted now. Not run by this app
         # (closed, restarted): interrupted after 5 min without news.
         if age > max_age_s or (cur is not None and not owned and (mine or age > 300)):
@@ -530,13 +586,95 @@ class API:
         global CURRENT
         self.token = token
         self.tasks: dict[str, Task] = {}
+        self.helper = None                       # this PC's helper server, when switched on
         CURRENT = self
+
+    # ---- second-PC helper
+    def helper_status(self) -> dict:
+        from . import helper as hp
+        d = app_settings()
+        here = self.helper.status() if self.helper else {"on": False, "addresses": hp.local_addresses(),
+                                                         "port": hp.PORT}
+        remotes = []
+        for r in hp.configured():
+            ok, why = r.usable()
+            remotes.append({"host": r.host, "ok": ok, "detail": why, "info": r.info})
+        return {"here": here, "remotes": remotes, "simulator": hp.simulator_version()[:7],
+                "cores": d["cores"] - int(d["reserve_cores"])}
+
+    def set_helper(self, on: bool) -> dict:
+        from . import helper as hp
+        d = app_settings()
+        if on and not self.helper:
+            code = d.get("helper_code") if d.get("helper_on") and d.get("helper_code") else hp.new_code()
+            self.helper = hp.HelperServer(code, max(1, d["cores"] - int(d["reserve_cores"])))
+            try:
+                self.helper.start()
+            except OSError as e:
+                self.helper = None
+                raise ValueError(f"the helper could not start: {e}") from None
+            save_app_settings({"helper_on": True, "helper_code": code})
+        elif not on and self.helper:
+            self.helper.stop()
+            self.helper = None
+            save_app_settings({"helper_on": False})
+        return self.helper_status()
+
+    def add_remote(self, host: str, code: str) -> dict:
+        from . import helper as hp
+        host = host.strip()
+        if not hp.private_address(host):
+            try:
+                import socket as _s
+                ip = _s.gethostbyname(host)
+            except OSError:
+                raise ValueError(f"{host} could not be found on the network") from None
+            if not hp.private_address(ip):
+                raise ValueError("only computers on your home network can help")
+        r = hp.RemoteHelper(host, code)
+        try:
+            r.hello()
+        except ConnectionError as e:
+            raise ValueError(str(e)) from None
+        helpers = [h for h in app_settings().get("helpers") or [] if h.get("host") != host]
+        helpers.append({"host": host, "code": code.strip().upper(), "port": hp.PORT})
+        save_app_settings({"helpers": helpers})
+        return self.helper_status()
+
+    def remove_remote(self, host: str) -> dict:
+        helpers = [h for h in app_settings().get("helpers") or [] if h.get("host") != host]
+        save_app_settings({"helpers": helpers})
+        return self.helper_status()
+
+    TRAINING_KINDS = ("auto", "resume")
+
+    def busy_training(self) -> bool:
+        """A training is battling (a paused one uses no CPU, so the next may start)."""
+        return any(t.kind in self.TRAINING_KINDS and t.alive() and
+                   t.status in ("running", "resuming", "stopping") for t in self.tasks.values())
 
     def start_task(self, kind: str, params: dict) -> dict:
         argv, title = build_argv(kind, params)
-        t = Task(kind, argv, title)
+        queued = kind in self.TRAINING_KINDS and not params.get("now") and self.busy_training()
+        t = Task(kind, argv, title, queued=queued)
+        if kind == "resume" and params.get("session"):
+            t.session = str(params["session"])
         self.tasks[t.id] = t
         return t.as_dict()
+
+    def queue(self) -> list:
+        return sorted((t for t in self.tasks.values() if t.status == "queued"), key=lambda t: t.started)
+
+    def run_queue(self) -> None:
+        """Start the next queued training when none is battling (runs every second)."""
+        while True:
+            time.sleep(1.0)
+            try:
+                q = self.queue()
+                if q and not self.busy_training():
+                    q[0].spawn()
+            except Exception:
+                pass
 
 
 def make_handler(api: API):
@@ -616,6 +754,19 @@ def make_handler(api: API):
                     from . import session as sm
                     s = sm.Session.open(_cfg(), m.group(1), log=lambda x: None)
                     return self._send(200, {"export": s.candidate_export(m.group(2))})
+                if method == "GET" and path == "/api/helper":
+                    return self._send(200, api.helper_status())
+                if method == "PUT" and path == "/api/helper":
+                    return self._send(200, api.set_helper(bool(self._body().get("on"))))
+                if method == "POST" and path == "/api/helper/remote":
+                    b = self._body()
+                    return self._send(200, api.add_remote(str(b.get("host") or ""), str(b.get("code") or "")))
+                if method == "DELETE" and path == "/api/helper/remote":
+                    return self._send(200, api.remove_remote(str(self._body().get("host") or "")))
+                if method == "GET" and path == "/api/app-settings":
+                    return self._send(200, app_settings())
+                if method == "PUT" and path == "/api/app-settings":
+                    return self._send(200, save_app_settings(self._body()))
                 if method == "GET" and path == "/api/tasks":
                     return self._send(200, [t.as_dict(tail=0) for t in api.tasks.values()])
                 if method == "POST" and path == "/api/tasks":
@@ -745,9 +896,17 @@ def serve(cfg, argv: list[str]) -> int:
         print(f"token: {token}", flush=True)
     if a.parent_pid:
         threading.Thread(target=_watch_parent, args=(a.parent_pid, httpd), daemon=True).start()
+    threading.Thread(target=api.run_queue, daemon=True, name="queue").start()
+    if app_settings().get("helper_on"):
+        try:
+            api.set_helper(True)                 # stays on across restarts, same pairing code
+        except Exception:  # noqa: BLE001
+            pass
     try:
         httpd.serve_forever(poll_interval=0.5)
     finally:
+        if api.helper:
+            api.helper.stop()
         for t in api.tasks.values():
             t.stop()
         # Stop any Showdown server this process started indirectly via tasks.

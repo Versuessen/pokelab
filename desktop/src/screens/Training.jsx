@@ -7,6 +7,7 @@ import { LIVE, useApp } from "../state/store.jsx";
 import { MonCard, PokeIcon, setDiff, TeamStrip } from "../components/poke.jsx";
 import { Interval, pct, ReportFrame, TaskLog } from "../components/lab.jsx";
 import { Button, Card, ICON, Notice, Segmented, Spinner, Stat, Tabs } from "../components/ui.jsx";
+import { ExportPanel } from "../components/Export.jsx";
 import { changedCount, TrainingSettings, useSettingDefs } from "../components/TrainingSettings.jsx";
 
 /** The most telling line of a failed task's output (the exception, not the traceback). */
@@ -32,7 +33,7 @@ export default function Training() {
   const task = params.task ? tasks[params.task] : null;
   const id = params.id || task?.session;
   if (!id) {
-    const failed = task && !["running", "stopping"].includes(task.status);
+    const failed = task && !LIVE.includes(task.status);
     return (
       <div className="page">
         <Card title="Preparing the training">
@@ -242,6 +243,7 @@ function TrainingView({ id }) {
           </Card>
 
           {d.bring?.plan?.length > 0 && <Fold title={`What to bring (${d.bring.pick || 4} of 6)`} open><BringPlan bring={d.bring} bare /></Fold>}
+          {done && <ExportCard id={id} d={d} sets={best.sets} />}
           {done && <HowToPlay id={id} format={session.format} />}
           {done && <Fold title="How human the battle bots played"><BotBehaviour id={id} bots={d.bots} bare /></Fold>}
           <Fold title="Training settings (weights)" sub={done ? "Change what counts as a good result, then continue from the best team." : "Change what counts as a good result for the rest of this training."}>
@@ -642,6 +644,17 @@ function Changes({ start, best, accepted, done }) {
   );
 }
 
+function ExportCard({ id, d, sets }) {
+  const [text, setText] = useState("");
+  useEffect(() => { api("GET", `/api/trainings/${id}/export`).then((r) => setText(r.export)).catch(() => {}); }, [id]);
+  return (
+    <Card title="Share and export" sub="Copy or upload the team, save a picture of it, or print a guide for entering it in the game.">
+      <ExportPanel sets={sets} text={text} name={d.team_name?.name || formatLabel(d.format_name)}
+        format={formatLabel(d.format_name)} formatId={d.session?.format} archetype={d.team_name?.archetype} />
+    </Card>
+  );
+}
+
 function HowToPlay({ id, format }) {
   const { startTask, tasks } = useApp();
   const [taskId, setTaskId] = useState(null);
@@ -664,7 +677,7 @@ function HowToPlay({ id, format }) {
   };
   return (
     <Card title="How to play it">
-      {path ? <ReportFrame path={path} height={720} title="Game plan" /> : t && t.status === "running" ? (
+      {path ? <ReportFrame path={path} height={720} title="Game plan" printable /> : t && t.status === "running" ? (
         <div className="prep"><Spinner /><span>Writing the game plan from the training's battles…</span></div>
       ) : (
         <>

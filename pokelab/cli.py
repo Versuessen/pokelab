@@ -8,6 +8,7 @@ The UIs call the same functions as these commands.
 from __future__ import annotations
 
 import argparse
+import os
 import json
 import re
 import time
@@ -20,7 +21,7 @@ COMMANDS = ["run", "analyze", "report", "teams", "export", "check-team", "metate
             "leaderboard", "serve", "datasheet", "probe-caps", "probe-metamon",
             "formats", "caps", "build-field", "field", "candidates",
             "train", "resume", "sessions", "status", "confirm", "ablate", "sprt-sim",
-            "humanize", "pools", "plan", "review", "components", "api", "auto"]
+            "humanize", "pools", "plan", "review", "components", "api", "auto", "selfcheck"]
 
 
 def _server(cfg, need: bool = True):
@@ -103,6 +104,8 @@ def main(argv: list[str]) -> int:
     from . import control
     control.watch()                      # pause/quit files from the app (no console needed)
     cfg = cfgmod.load(args.config)
+    if os.environ.get("POKELAB_CORES") and args.command in ("resume", "train", "confirm"):
+        cfg.set("batch.workers", max(1, min(16, int(os.environ["POKELAB_CORES"]))))
     if args.format:
         cfg.set("battle_format", args.format)
     cmd = args.command
@@ -199,6 +202,10 @@ def main(argv: list[str]) -> int:
         print(f"\n{len(rows)} singles formats. Current: {info.id} (mod {info.mod}, "
               f"mechanics: {', '.join(info.active_mechanics) or 'none'})")
         return 0
+
+    if cmd == "selfcheck":
+        from .selfcheck import main as selfcheck
+        return selfcheck(cfg)
 
     if cmd == "smoke":
         import asyncio

@@ -67,7 +67,10 @@ export default function TrainHome() {
         bots: pool?.format?.gameType === "doubles" ? "fast" : d.bots,
         name: `${formatLabel(pool?.format?.name || d.format)}`,
       });
-      setScreen("training", { task: t.id });
+      if (t.status === "queued") {
+        setScreen("home");
+        toast(`Queued (number ${t.queue || 1}): it starts by itself when the current training pauses or finishes.`, "neutral", 8000);
+      } else setScreen("training", { task: t.id });
     } catch (e) { setScreen("home"); toast(e.message, "negative", 9000); }
     finally { setBusy(false); }
   };
@@ -190,11 +193,12 @@ function MyTeamsDialog({ open, format, onClose, onPick }) {
 
 /** Running and recent trainings. */
 function Trainings() {
-  const { setScreen, running } = useApp();
+  const { setScreen, running, stopTask } = useApp();
   const { data } = useApi("/api/trainings", [running.length], { every: 5000 });
+  const queued = running.filter((t) => t.status === "queued").sort((a, b) => (a.queue || 0) - (b.queue || 0));
   const list = Array.isArray(data) ? data : [];
-  const preparing = running.filter((t) => t.kind === "auto" && !t.session);
-  if (!list.length && !preparing.length) {
+  const preparing = running.filter((t) => t.kind === "auto" && !t.session && t.status !== "queued");
+  if (!list.length && !preparing.length && !queued.length) {
     return (
       <div className="hero">
         <Sparkles {...ICON} size={22} aria-hidden="true" />
@@ -208,6 +212,19 @@ function Trainings() {
   return (
     <Card title="Your trainings" flush>
       <ul className="plainlist">
+        {queued.map((t) => (
+          <li key={t.id}>
+            <div className="listrow">
+              <TeamStrip species={[]} />
+              <span className="listrow__main">
+                <span>{t.kind === "resume" ? "Continue a training" : "New training"}</span>
+                <span className="muted small">Starts by itself when the current training pauses or finishes</span>
+              </span>
+              <span className="chip">Queued · {t.queue || 1}</span>
+              <Button variant="ghost" onClick={() => stopTask(t.id)}>Remove</Button>
+            </div>
+          </li>
+        ))}
         {preparing.map((t) => (
           <li key={t.id}>
             <button type="button" className="list-btn listrow" onClick={() => setScreen("training", { task: t.id })}>

@@ -516,3 +516,27 @@ Smogon's monthly statistics cover far more games than public replays but lag beh
 - **Rotation every 15 s, not 3 s.** Discord accepts about 5 activity updates per 20 s and other clients refresh roughly every 15 s; a 3 s rotation would be throttled and look frozen. The elapsed timer is Discord's own and costs no update. The shell sends at most one update per 4 s and always the newest wish.
 - **Line set.** Battle count, win rate (after 50 battles), the phase or the Pokémon being polished, the number of opponents, the weakest opponent group and the MVP. "Changes kept" was dropped as meaningless outside the app; detailed numbers (slot n of 6, minutes left) were dropped for charm.
 - **Team names are a model, not a lookup.** Roles come from what the set does in the simulator's data (forme after Mega Evolution, move effects, how rare a move or ability is), scored with team context. Meta teams only break near-ties for the key Pokémon (5 of 6 shared, within 2.5 points), so the name follows the team the training is actually building. Names are heuristics, like the role tags in reports.
+
+## D68. Pause by control file, and a warm pause (v2.5)
+
+Windows processes started without a console cannot receive Ctrl+Break, so the app's pause did nothing until a hard kill. Control files work the same everywhere and need no console. A paused training keeps its process (simulator, knowledge, caches) and only stops battling, because a cold resume costs 10 s here and more on slower PCs; after 30 minutes idle the process ends to free memory. Cancelled in-flight battles are not lost: finished battles are recorded and the job stays pending.
+
+## D69. Queue rather than parallel trainings (v2.5)
+
+Two trainings at once halve each other's speed and make battles-per-minute numbers meaningless. A second training waits; a paused training does not hold the queue, since it uses no CPU.
+
+## D70. Show the search's own numbers (v2.5)
+
+The overview shows what the training is deciding with the exact quantities it uses (P(best) from Thompson screening, the SPRT's LLR and bounds), not a simplified score, so "Better" means what the statistics mean. Bounds are labelled with their error rates (α, β) and the gain they look for.
+
+## D71. Names follow the battles (v2.5)
+
+With two Mega Stones only one Mega Evolves per battle; the name should follow the one that does. The battle evidence (Mega forms seen, KOs and damage, how often a Pokémon is brought) only adjusts the model's ranking, and only after 40 battles, so a name does not change on noise. Mega forms are under-counted in the battle records (the forme appears only on later switch-ins), so they are used as a comparison between Megas, never as a rate.
+
+## D72. Export leaves the PC only on request (v2.5)
+
+PokéPaste upload is the one feature that sends a team anywhere, and only when its button is pressed. Pictures and guides are made in the app; PDFs go through the system print dialog ("Save as PDF") instead of a bundled PDF engine.
+
+## D73. Second-PC helper: LAN only, signed, same simulator (v2.5)
+
+A helper is off by default and listens only while switched on. It refuses non-private addresses and unsigned requests; the pairing code is the key (8 characters from 32 symbols, about 40 bits) and brute force is stopped by a 10-attempt block. A helper must run the same simulator commit, otherwise its battles would not be comparable to local ones; its battle logs are recorded through the same parser so statistics and reproducibility are unchanged. It is a convenience for one's own PCs, not a server: no public exposure, no internet relay.

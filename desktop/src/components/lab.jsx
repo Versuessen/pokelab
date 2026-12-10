@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Square } from "lucide-react";
 import { api, apiText } from "../lib/api.js";
+import { printHtml } from "./Export.jsx";
 import { LIVE, useApp } from "../state/store.jsx";
 import { Button, ICON, Select } from "./ui.jsx";
 
@@ -104,7 +105,7 @@ export function TaskLog({ task, height = 260 }) {
 }
 
 /** A generated HTML report, shown inside the app. */
-export function ReportFrame({ path, height = 640, title }) {
+export function ReportFrame({ path, height = 640, title, printable }) {
   const [html, setHtml] = useState(null);
   const [err, setErr] = useState(null);
   useEffect(() => {
@@ -114,7 +115,16 @@ export function ReportFrame({ path, height = 640, title }) {
   }, [path]);
   if (err) return <p className="muted">Could not load the report: {err}</p>;
   if (!html) return <p className="muted">Loading report…</p>;
-  return <iframe className="report-frame" title={title || "Report"} srcDoc={html} sandbox="allow-same-origin" style={{ height }} />;
+  const frame = <iframe className="report-frame" title={title || "Report"} srcDoc={html} sandbox="allow-same-origin" style={{ height }} />;
+  if (!printable) return frame;
+  return (
+    <div>
+      <div className="actions" style={{ marginBottom: 8 }}>
+        <Button onClick={() => printHtml(html)} title="Opens the print dialog: choose Save as PDF to keep it as a file">Save as PDF or print</Button>
+      </div>
+      {frame}
+    </div>
+  );
 }
 
 /** Team file picker fed by /api/teams. */

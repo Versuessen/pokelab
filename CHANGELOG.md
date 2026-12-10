@@ -1,6 +1,28 @@
 # Changelog
 
-## Unreleased: Discord status (v2.5 in progress)
+## v2.5.0
+
+Design notes: `docs/DECISIONS.md` D67–D73.
+
+### Fixed
+- **Pause took minutes on Windows.** Tasks run without a console window, so the Ctrl+Break the backend sent never arrived; the training ran on until a hard kill after 90 s and then looked "running" until marked stale (300 s). Pause, resume and stop now go through control files (`pokelab/control.py`, `POKELAB_CONTROL`), polled 4× a second. The hard stop kills the whole process tree (`taskkill /T`) after 30 s.
+- **Trainings outlived the window.** The app kills its backend on exit, and task processes (own process groups) kept battling unseen. Tasks now watch the backend's PID (`POKELAB_PARENT_PID`) and save and stop when it is gone.
+- **Discord showed "Using PokeLab" on a training** while its data loaded (no fallback text for the training screen, and no hint until the first response). The last status of each training is reused at once.
+- **Blank moment when opening a training** (a lazy chunk plus a spinner in a squashed container): the training screen is bundled, other screens preload while idle, and a skeleton of the page shows while data loads. Start opens the training page immediately.
+- `web.py` (legacy WSL browser UI) bound 0.0.0.0; now 127.0.0.1.
+
+### Added
+- **Warm pause**: `Session.pause()` cancels in-flight battles and waits with everything loaded (`_wait_paused`); `resume()` continues in ~1 s (measured 0.8 s to paused, 0.2 s to running, first battle after 2.8 s). Idle for 30 min (`pause_idle_s`) the process ends; resume then starts cold as before. Task states: queued, running, pausing, paused, resuming, stopping.
+- **Queue**: `auto`/`resume` tasks wait while another training battles (`API.busy_training`, `run_queue`); a paused training does not block the queue.
+- **Cores for battles**: `data/app/settings.json` `reserve_cores` (default 1, or 2 above 8 cores) → `POKELAB_CORES` → `batch.workers`.
+- **Training overview rework**: tabs Overview / How it decides / Timeline / Console; `training_view.search` (screening: per-version battles, wins, P(best), P(beats current), thresholds, budget; head-to-head: pairs, discordant counts, LLR, bounds, α, β, δ, max pairs) and `phase_plan`; collapsible settings, bring plan and bot behaviour.
+- **Team names with evidence** (`appapi._evidence`): brought share, impact (KOs + damage) and Mega forms per base species from the team's own battles (≥ 40 battles); with several Mega Stones the bonus goes to the one that Mega Evolved most; `minSpeed` facts for Trick Room sweepers; `archetype()` labels.
+- **Export** (`components/Export.jsx`): Showdown text, PokéPaste upload (`/api/export/pokepaste`, the only time a team leaves the PC, on a button press), team picture (canvas PNG, clipboard + `exports/`), printable entry guide (Stat Points in Champions: Showdown's Champions mod stores them as EVs), game plan "Save as PDF or print".
+- **Notifications** (`tauri-plugin-notification`, `components/Notifier.jsx`), **close guard** (`components/CloseGuard.jsx`), **automatic updates** (installed while nothing battles; Windows; needs the signing secrets), update check every 6 h.
+- **Self-check** (`pokelab selfcheck`, Settings): doctor checks, writable folders, database integrity (`PRAGMA quick_check`), icons, and a test battle. **Support file** (`/api/support-file`): logs, settings, diagnostics, recent task output, training list; no teams or battle data.
+- **Second-PC helper** (`pokelab/helper.py`): helper server on port 8770 only while switched on; private-network clients only; HMAC-SHA256 signatures keyed by an 8-character pairing code over method, path, time, nonce and body; ±120 s clock window, replay cache, 10 bad signatures → 10 min block. Jobs play on the helper's simulator and return its battle logs, recorded here by `BatchRunner.record_remote` through the same parser (`battlelog.from_dict`). Helpers must run the same simulator commit. Helper slots are used first; a failed remote job is played locally; pause abandons remote jobs at once.
+
+## v2.5.0 (part 1): Discord status
 
 Design notes: `docs/DECISIONS.md` D67.
 

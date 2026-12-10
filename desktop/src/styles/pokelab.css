@@ -352,3 +352,15 @@
 .skel--card { min-height: 220px; margin-top: var(--space-section); display: grid; place-items: center; }
 .page > .tiles { margin-top: var(--space-section); }
 .page--loading { min-height: 60vh; display: grid; place-items: center; width: 100%; }
+.exportpanel { display: flex; flex-wrap: wrap; gap: 8px; }
+.checklist { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 4px; }
+.checklist__item { display: grid; grid-template-columns: 22px minmax(140px, 220px) 1fr; gap: 8px; align-items: baseline; font-size: var(--fs-small); }
+.checklist__mark { font-weight: 700; text-align: center; }
+.checklist__item--ok .checklist__mark { color: var(--positive); }
+.checklist__item--warn .checklist__mark { color: var(--warning); }
+.checklist__item--fail .checklist__mark { color: var(--negative); }
+.checklist__name { font-weight: 500; }
+.pairing { display: flex; flex-wrap: wrap; gap: 24px; margin: 10px 0 6px; }
+.pairing__code { font-size: 22px; font-weight: 600; letter-spacing: 0.08em; }
+.pairing__form { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+.pairing__form input { max-width: 200px; }

@@ -429,5 +429,25 @@ class BatchRunner:
                     n += cur.rowcount
         return n
 
+    def record_remote(self, battles: list[dict], my_name: str, *, mine, opp_team, run_id: str,
+                      matchup: str, job_id: str, engines: tuple[str, str], host: str) -> int:
+        """Record battles a helper PC played (its simulator's log JSON), exactly
+        like local ones."""
+        from pathlib import Path as _P
+        from .battlelog import from_dict
+        from .telemetry import record_server_battle
+        n = 0
+        with self.db_lock:
+            for d in battles:
+                b = from_dict(d, _P(f"helper/{host}/{d.get('roomid', '')}"))
+                if b is None:
+                    continue
+                n += record_server_battle(
+                    self.con, b, run_id=run_id, matchup_id=matchup, my_username=my_name,
+                    my_engine=engines[0], opp_engine=engines[1], my_team_id=mine.team_id,
+                    opp_team_id=opp_team.team_id, shard=0, job_id=job_id)
+            self.con.commit()
+        return n
+
     def stop(self) -> None:
         self.stop_flag.set()

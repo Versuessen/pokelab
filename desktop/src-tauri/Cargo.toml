@@ -1,6 +1,6 @@
 [package]
 name = "pokelab"
-version = "2.4.0"
+version = "2.5.0"
 description = "PokeLab — a local lab that finds, improves and explains competitive Pokémon Showdown teams"
 authors = ["Jonas Bluhm"]
 edition = "2021"
@@ -21,6 +21,7 @@ tauri-plugin-dialog = "2"
 tauri-plugin-opener = "2"
 tauri-plugin-updater = "2.10.1"
 tauri-plugin-process = "2"
+tauri-plugin-notification = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 # Requests from the window to the local lab engine (127.0.0.1 only).

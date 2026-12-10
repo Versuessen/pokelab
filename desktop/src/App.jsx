@@ -9,6 +9,8 @@ import { LegalityProvider } from "./components/Legality.jsx";
 import TrainHome from "./screens/TrainHome.jsx";
 import Training from "./screens/Training.jsx";
 import { DiscordPresence } from "./lib/discord.js";
+import { CloseGuard } from "./components/CloseGuard.jsx";
+import { Notifier } from "./components/Notifier.jsx";
 import { ErrorBoundary, lazyRetry } from "./components/ErrorBoundary.jsx";
 
 const SCREENS = {
@@ -117,6 +119,8 @@ function Shell() {
         <UpdateNotice />
         <Toasts />
         <DiscordPresence screen={screen} ready={ready} />
+        <CloseGuard />
+        <Notifier />
       </div>
      </LegalityProvider>
     </IconProvider>

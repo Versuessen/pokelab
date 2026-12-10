@@ -45,6 +45,23 @@ def _interrupt() -> None:
         os._exit(130)
 
 
+def _alive(pid: int) -> bool:
+    if os.name == "nt":
+        import ctypes
+        h = ctypes.windll.kernel32.OpenProcess(0x1000, False, pid)
+        if not h:
+            return False
+        code = ctypes.c_ulong()
+        ctypes.windll.kernel32.GetExitCodeProcess(h, ctypes.byref(code))
+        ctypes.windll.kernel32.CloseHandle(h)
+        return code.value == 259
+    try:
+        os.kill(pid, 0)
+        return True
+    except OSError:
+        return False
+
+
 _handlers: dict = {"pause": None, "resume": None, "quit": None}
 _started = False
 
@@ -62,9 +79,19 @@ def watch() -> None:
         return
     _started = True
 
+    parent = int(os.environ.get("POKELAB_PARENT_PID") or 0)
+    checks = 0
+
     def loop():
+        nonlocal checks
         ev = threading.Event()
         while not ev.wait(POLL_S):
+            checks += 1
+            if parent and checks % 8 == 0 and not _alive(parent):
+                # The app's backend is gone (window closed, app quit): save and stop,
+                # instead of battling on unseen. Continue picks it up next time.
+                (_handlers["quit"] or _interrupt)()
+                return
             if _take(p, "quit"):
                 (_handlers["quit"] or _interrupt)()
             if _take(p, "pause"):

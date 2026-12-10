@@ -2,7 +2,9 @@
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
   "description": "Main window: lab-engine commands, events, file picker, opening reports and the data folder, self-update.",
-  "windows": ["main"],
+  "windows": [
+    "main"
+  ],
   "permissions": [
     "core:default",
     "core:window:allow-set-theme",
@@ -11,9 +13,18 @@
     "opener:allow-open-url",
     {
       "identifier": "opener:allow-open-path",
-      "allow": [{ "path": "$LOCALDATA/PokeLab" }, { "path": "$LOCALDATA/PokeLab/**" }]
+      "allow": [
+        {
+          "path": "$LOCALDATA/PokeLab"
+        },
+        {
+          "path": "$LOCALDATA/PokeLab/**"
+        }
+      ]
     },
     "updater:default",
-    "process:allow-restart"
+    "process:allow-restart",
+    "core:window:allow-destroy",
+    "notification:default"
   ]
 }

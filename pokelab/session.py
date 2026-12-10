@@ -437,7 +437,7 @@ class Session:
                             status = "paused"
                             break
                         self.state["step"] = self.state.get("step", 0) + 1
-                        planned = mode.plan(workers)
+                        planned = mode.plan(workers + self.helper_slots())
                         if planned is None:
                             status = "done"
                             break
@@ -505,6 +505,15 @@ class Session:
 
 
     def _execute(self, jobs: list[dict], workers: int) -> None:
+        import queue as _q
+        helpers = self._helpers()
+        slots: _q.Queue = _q.Queue()
+        for h in helpers:                                # helper PCs first, so small batches use them
+            for _ in range(max(1, int(h.info.get("cores") or 1))):
+                slots.put(h)
+        for _ in range(workers):
+            slots.put(None)                              # a local battle slot
+
         def one(j):
             remaining = j["target"] - j["done"]
             if remaining <= 0:
@@ -518,23 +527,39 @@ class Session:
             opp_teams = self._opp_cache()
             mine = self.team(j["candidate_key"])
             opp = opp_teams[j["matchup_id"]]
-            n, err = self.runner.play_job(mine, opp, remaining, run_id=self.id,
-                                          matchup=j["matchup_id"], job_id=j["job_id"],
-                                          my_engine=j.get("my_engine"),
-                                          opp_engine=j.get("opp_engine"))
-            return j, n, err
+            slot = slots.get()
+            try:
+                if slot is not None and not self.stop_flag.is_set():
+                    try:
+                        return (j, *self._play_remote(slot, j, mine, opp, remaining))
+                    except Exception as e:                # noqa: BLE001 - played here instead
+                        self.log(f"[helper] {slot.host}: {e}; playing this job here")
+                n, err = self.runner.play_job(mine, opp, remaining, run_id=self.id,
+                                              matchup=j["matchup_id"], job_id=j["job_id"],
+                                              my_engine=j.get("my_engine"),
+                                              opp_engine=j.get("opp_engine"))
+                return j, n, err
+            finally:
+                slots.put(slot)
 
         # Materialise team files and opponent teams HERE, on the thread that owns
         # self.con. Worker threads then only read caches (found in the Phase 3
         # build acceptance run: a worker reading self.con while the main thread
         # wrote raised sqlite3.InterfaceError).
-        workers = self._mem_workers(jobs, workers)
-        batch = jobs[: workers * 2]
+        local = self._mem_workers(jobs, workers)
+        remote = sum(max(1, int(h.info.get("cores") or 1)) for h in helpers)
+        if local < workers:                               # memory cap: fewer local slots
+            keep = [slots.get() for _ in range(slots.qsize())]
+            slots = _q.Queue()
+            for x in [x for x in keep if x is not None] + [None] * local:
+                slots.put(x)
+        total = local + remote
+        batch = jobs[: total * 2]
         self._check_engines(batch)
         self._opp_cache()
         for j in batch:
             self.team(j["candidate_key"])
-        with ThreadPoolExecutor(max_workers=workers) as pool:
+        with ThreadPoolExecutor(max_workers=total) as pool:
             futs = [pool.submit(one, j) for j in batch]
             for fut in as_completed(futs):
                 j, n, err = fut.result()
@@ -552,6 +577,53 @@ class Session:
                 with self.lock:
                     self.con.execute("UPDATE session_jobs SET status=?, error=? WHERE job_id=?",
                                      (st, msg, j["job_id"]))
+
+    # ------------------------------------------------------------ helper PCs
+    def _helpers(self) -> list:
+        """Helper PCs that answer (checked every 5 minutes; none unless set up)."""
+        now = time.time()
+        if now - getattr(self, "_helpers_at", 0) > 300:
+            self._helpers_at = now
+            try:
+                from . import helper
+                self._helper_list = helper.available(log=self.log) if helper.configured() else []
+            except Exception as e:                    # noqa: BLE001
+                self.log(f"[helper] not used: {e}")
+                self._helper_list = []
+        return [h for h in getattr(self, "_helper_list", []) if time.time() >= h.down_until]
+
+    def helper_slots(self) -> int:
+        return sum(max(1, int(h.info.get("cores") or 1)) for h in self._helpers())
+
+    def _play_remote(self, h, j: dict, mine, opp, k: int) -> tuple[int, BaseException | None]:
+        my_eng = j.get("my_engine") or self.cfg.get("engines.my_seat")
+        opp_eng = j.get("opp_engine") or self.cfg.get("engines.opp_seat")
+        box: dict = {}
+
+        def call():
+            try:
+                box["r"] = h.play({"format": self.row["format"], "my_export": mine.export,
+                                   "opp_export": opp.export, "k": k, "my_engine": my_eng,
+                                   "opp_engine": opp_eng})
+            except BaseException as e:            # noqa: BLE001
+                box["e"] = e
+        t = threading.Thread(target=call, daemon=True)
+        t.start()
+        while t.is_alive():
+            if self.stop_flag.is_set():           # pause/stop at once; the job is replayed later
+                from .runner import Cancelled
+                return 0, Cancelled()
+            t.join(0.25)
+        if "e" in box:
+            raise box["e"]
+        r = box["r"]
+        if not r.get("my_name"):
+            raise RuntimeError(r.get("error") or "the helper played no battle")
+        n = self.runner.record_remote(r.get("battles") or [], r["my_name"], mine=mine, opp_team=opp,
+                                      run_id=self.id, matchup=j["matchup_id"], job_id=j["job_id"],
+                                      engines=(my_eng, opp_eng), host=h.host)
+        err = RuntimeError(r["error"]) if r.get("error") else None
+        return n, err
 
     def _check_engines(self, batch: list[dict]) -> None:
         """Fail fast (once, clearly) if a job needs an engine that isn't installed."""

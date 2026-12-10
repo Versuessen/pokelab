@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronDown, Download, RefreshCw, X } from "lucide-react";
+import { api } from "../lib/api.js";
 import { useApp } from "../state/store.jsx";
 import { checkForUpdate } from "../lib/updates.js";
 import { Button, ICON } from "./ui.jsx";
@@ -11,12 +12,15 @@ const STARTUP_DELAY_MS = 4000; // let the window settle before touching the netw
  * A manual check can be requested with `window.dispatchEvent(new Event("pokelab:check-updates"))`.
  */
 export function UpdateNotice() {
-  const { toast } = useApp();
+  const { toast, running } = useApp();
+  const battling = running.some((t) => ["running", "resuming", "stopping", "pausing"].includes(t.status));
+  const [auto, setAuto] = useState(false);
   const [update, setUpdate] = useState(null);
   const [open, setOpen] = useState(true);
   const [progress, setProgress] = useState(null); // null = idle, number 0..1, or "install"
   const [dismissed, setDismissed] = useState(false);
   const checking = useRef(false);
+  useEffect(() => { api("GET", "/api/app-settings").then((d) => setAuto(d.auto_update !== false)).catch(() => {}); }, [update]);
 
   const run = useCallback(async (manual) => {
     if (checking.current) return;
@@ -35,10 +39,27 @@ export function UpdateNotice() {
 
   useEffect(() => {
     const t = setTimeout(() => run(false), STARTUP_DELAY_MS);
+    const again = setInterval(() => run(false), 6 * 3600 * 1000);     // the app often stays open for days
     const onManual = () => run(true);
     window.addEventListener("pokelab:check-updates", onManual);
-    return () => { clearTimeout(t); window.removeEventListener("pokelab:check-updates", onManual); };
+    return () => { clearTimeout(t); clearInterval(again); window.removeEventListener("pokelab:check-updates", onManual); };
   }, [run]);
+
+  // Automatic install: only while no training battles (restarting would interrupt it;
+  // a paused one is saved and continues after the restart).
+  const autoStarted = useRef(false);
+  useEffect(() => {
+    if (!update || !auto || battling || autoStarted.current || /Linux/i.test(navigator.userAgent)) return;
+    autoStarted.current = true;
+    toast(`Installing PokéLab ${update.version}: the app restarts in a moment.`, "neutral", 8000);
+    setProgress(0);
+    update.install((f) => setProgress(f == null ? "install" : f)).catch((e) => {
+      setProgress(null);
+      autoStarted.current = false;
+      setAuto(false);
+      toast(`The update was not installed: ${e?.message || e}`, "negative", 0);
+    });
+  }, [update, auto, battling, toast]);
 
   if (!update || dismissed) return null;
   const busy = progress != null;

@@ -78,6 +78,11 @@ def read(path: Path) -> ServerBattle | None:
         d = json.loads(Path(path).read_text(encoding="utf-8", errors="replace"))
     except (OSError, ValueError):
         return None          # partially written; try again next scan
+    return from_dict(d, Path(path))
+
+
+def from_dict(d: dict, path: Path) -> ServerBattle | None:
+    """A battle from the simulator's log JSON (a file here, or sent by a helper PC)."""
     if not isinstance(d, dict) or "p1" not in d:
         return None
     return ServerBattle(

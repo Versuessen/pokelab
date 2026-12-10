@@ -1436,7 +1436,10 @@ def tune_workers(cfg) -> None:
     default), unless the user configured something else."""
     import os
     from .config import DEFAULTS
-    if int(cfg.get("batch.workers") or 0) == int(DEFAULTS["batch"]["workers"]):
+    allowed = int(os.environ.get("POKELAB_CORES") or 0)
+    if allowed:                                   # the app's "cores for battles" setting
+        cfg.set("batch.workers", max(1, min(16, allowed)))
+    elif int(cfg.get("batch.workers") or 0) == int(DEFAULTS["batch"]["workers"]):
         cfg.set("batch.workers", max(2, min(8, (os.cpu_count() or 2) - 1)))
     doubles = False
     try:

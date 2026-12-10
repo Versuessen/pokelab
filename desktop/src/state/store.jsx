@@ -3,7 +3,7 @@ import { api, backendInfo, onBackendEvent } from "../lib/api.js";
 import { useTheme } from "../lib/theme.js";
 
 /** Task states with a process behind them (a paused training waits warm). */
-export const LIVE = ["running", "stopping", "pausing", "paused", "resuming"];
+export const LIVE = ["queued", "running", "stopping", "pausing", "paused", "resuming"];
 
 const Ctx = createContext(null);
 export const useApp = () => useContext(Ctx);
