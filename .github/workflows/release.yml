@@ -119,6 +119,12 @@ jobs:
           export TAURI_SIGNING_PRIVATE_KEY="$(printf '%s' "$TAURI_SIGNING_PRIVATE_KEY" | tr -d ' \r\n\t')"
           export TAURI_SIGNING_PRIVATE_KEY_PASSWORD="$(printf '%s' "$TAURI_SIGNING_PRIVATE_KEY_PASSWORD" | tr -d ' \r\n\t')"
           if [ -n "$TAURI_SIGNING_PRIVATE_KEY" ]; then
+            # Check the key first: a wrong key or password fails here in seconds, with a clear message.
+            echo check > "$RUNNER_TEMP/keycheck.txt"
+            if ! npx tauri signer sign "$RUNNER_TEMP/keycheck.txt" > "$RUNNER_TEMP/keycheck.log" 2>&1; then
+              echo "::error::The updater key in the secrets could not be used: $(grep -io 'wrong password[^\n]*\|invalid[^\n]*\|failed[^\n]*' "$RUNNER_TEMP/keycheck.log" | head -1). TAURI_SIGNING_PRIVATE_KEY must be the whole contents of the .key file (one line). Delete TAURI_SIGNING_PRIVATE_KEY_PASSWORD if the key has no password. See docs/releasing.md."
+              exit 1
+            fi
             npx tauri build --bundles ${{ matrix.bundles }}
           else
             echo "::warning::TAURI_SIGNING_PRIVATE_KEY is not set: building unsigned installers (no auto-update). See docs/releasing.md."

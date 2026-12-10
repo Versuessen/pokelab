@@ -24,7 +24,7 @@ Add three repository secrets (Settings → Secrets and variables → Actions):
 | Secret | Value |
 |---|---|
 | `TAURI_SIGNING_PRIVATE_KEY` | the contents of the updater private key file |
-| `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` | its password |
+| `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` | its password; leave this secret out for a key without password (the current one) |
 | `RELEASE_TOKEN` | a fine-grained personal access token for this repository with **Contents: read and write** and **Workflows: read and write** |
 
 The public half of the key is in `tauri.conf.json` (`plugins.updater.pubkey`).
